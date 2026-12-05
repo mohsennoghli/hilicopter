@@ -8,15 +8,25 @@ import { AppComponent } from './app.component';
 import { UnitItemListComponent } from './unit-item-list/unit-item-list.component';
 import { UnitItemDetailComponent } from './unit-item-detail/unit-item-detail.component';
 import { DefectListComponent } from './defect-list/defect-list.component';
+import { DefectFormComponent } from './defect-form/defect-form.component';
 import { WorkOrderListComponent } from './work-order-list/work-order-list.component';
 import { PrintFormsComponent } from './print-forms/print-forms.component';
+import { ActivityCardListComponent } from './activity-card-list/activity-card-list.component';
+import { DirectiveListComponent } from './directive-list/directive-list.component';
+import { TestRecordListComponent } from './test-record-list/test-record-list.component';
+import { LifeExtensionListComponent } from './life-extension-list/life-extension-list.component';
 
 const routes: Routes = [
   { path: '', component: UnitItemListComponent },
   { path: 'unit-items/:id/print', component: PrintFormsComponent },
   { path: 'unit-items/:id', component: UnitItemDetailComponent },
+  { path: 'defects/new', component: DefectFormComponent },
   { path: 'defects', component: DefectListComponent },
   { path: 'work-orders', component: WorkOrderListComponent },
+  { path: 'activity-cards', component: ActivityCardListComponent },
+  { path: 'directives', component: DirectiveListComponent },
+  { path: 'test-records', component: TestRecordListComponent },
+  { path: 'life-extensions', component: LifeExtensionListComponent },
   { path: '**', redirectTo: '' }
 ];
 
@@ -26,8 +36,13 @@ const routes: Routes = [
     UnitItemListComponent,
     UnitItemDetailComponent,
     DefectListComponent,
+    DefectFormComponent,
     WorkOrderListComponent,
-    PrintFormsComponent
+    PrintFormsComponent,
+    ActivityCardListComponent,
+    DirectiveListComponent,
+    TestRecordListComponent,
+    LifeExtensionListComponent
   ],
   imports: [
     BrowserModule,

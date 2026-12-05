@@ -1,0 +1,37 @@
+<h1>ثبت اعلام خرابی — فرم -13 (Defect Report)</h1>
+<p>خرابی بالگرد این‌جا ثبت می‌شود. علامت خرابی (Status Symbol) اجباری است و بعد از ثبت پاک نمی‌شود؛ فقط می‌تواند شدیدتر شود، نه کمتر.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<div class="card">
+  <form (ngSubmit)="save()">
+    <label>Asset (بالگرد) *
+      <select [(ngModel)]="form.assetId" name="assetId" required>
+        <option [ngValue]="null">— Select —</option>
+        <option *ngFor="let a of assets" [ngValue]="a.id">{{ a.code }} — {{ a.name }} ({{ a.serialNumber }})</option>
+      </select>
+    </label>
+    <label>Title * <input type="text" [(ngModel)]="form.title" name="title" required></label>
+    <label>Description <input type="text" [(ngModel)]="form.description" name="description"></label>
+    <label>ATA Chapter * <input type="text" [(ngModel)]="form.ataChapter" name="ataChapter" required></label>
+    <label>Status Symbol (علامت خرابی) *
+      <select [(ngModel)]="form.statusSymbol" name="statusSymbol" required>
+        <option *ngFor="let s of symbols" [value]="s.value">{{ s.label }}</option>
+      </select>
+    </label>
+    <label>Reported By <input type="text" [(ngModel)]="form.reportedBy" name="reportedBy"></label>
+    <label>Flight Hours at Report <input type="number" step="0.1" [(ngModel)]="form.flightHoursAtReport" name="flightHoursAtReport"></label>
+    <label>Flight Cycles at Report <input type="number" [(ngModel)]="form.flightCyclesAtReport" name="flightCyclesAtReport"></label>
+    <label>Reported Date <input type="date" [(ngModel)]="form.reportedDate" name="reportedDate"></label>
+    <label>Work Order (optional)
+      <select [(ngModel)]="form.workOrderId" name="workOrderId">
+        <option [ngValue]="null">— None —</option>
+        <option *ngFor="let w of workOrders" [ngValue]="w.id">{{ w.woNumber }} — {{ w.assetCode }}</option>
+      </select>
+    </label>
+    <div class="form-actions">
+      <button type="submit">ثبت اعلام خرابی</button>
+    </div>
+  </form>
+</div>

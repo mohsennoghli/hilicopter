@@ -41,11 +41,12 @@
   <h2>Maintenance Programs</h2>
   <table>
     <thead>
-      <tr><th>Title</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th></tr>
+      <tr><th>Title</th><th>Activity Card</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th></tr>
     </thead>
     <tbody>
       <tr *ngFor="let p of programs">
         <td>{{ p.title }}</td>
+        <td>{{ cardTitle(p.activityCardId) }}</td>
         <td>{{ p.intervalHours }}</td>
         <td>{{ p.nextDueHours }}</td>
         <td>{{ p.nextDueDate }}</td>
@@ -53,6 +54,25 @@
       </tr>
     </tbody>
   </table>
+</div>
+
+<div *ngIf="item" class="card">
+  <h2>Directives (AD / SB / SOF / ASAM / MWO)</h2>
+  <table *ngIf="directives.length">
+    <thead>
+      <tr><th>Reference</th><th>Title</th><th>Type</th><th>Due Date</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let d of directives">
+        <td>{{ d.referenceNumber }}</td>
+        <td>{{ d.title }}</td>
+        <td>{{ d.type }}</td>
+        <td>{{ d.dueDate }}</td>
+        <td>{{ d.status }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="directives.length === 0" class="empty">No directives registered.</p>
 </div>
 
 <div *ngIf="item" class="card">

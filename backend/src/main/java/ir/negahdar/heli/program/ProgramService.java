@@ -10,6 +10,10 @@ public interface ProgramService {
 
     List<ActivityCardDto> listActivityCards(String ataChapter);
 
+    ActivityCardDto createActivityCard(ActivityCardRequest request);
+
+    ActivityCardDto updateActivityCard(Long id, ActivityCardRequest request);
+
     List<InspectionDto> listInspections(Long assetId);
 
     List<ModificationDto> listModifications(Long assetId);

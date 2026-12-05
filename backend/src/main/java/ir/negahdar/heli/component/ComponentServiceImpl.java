@@ -33,6 +33,20 @@ public class ComponentServiceImpl implements ComponentService {
     }
 
     @Override
+    public List<PartDto> listParts(Boolean lifeLimited) {
+        List<Part> parts = lifeLimited != null
+                ? partRepository.findByLifeLimited(lifeLimited)
+                : partRepository.findAll();
+        return parts.stream().map(this::toPartDto).toList();
+    }
+
+    private PartDto toPartDto(Part p) {
+        return new PartDto(p.getId(), p.getPartNumber(), p.getSerialNumber(), p.getNomenclature(),
+                p.getManufacturer(), p.getStatus(), p.getLifeLimitHours(), p.getLifeLimitCycles(),
+                p.getLifeLimitDate(), p.getLifeLimited());
+    }
+
+    @Override
     public List<CannibalizationDto> listCannibalizations(Long assetId) {
         List<Cannibalization> rows;
         if (assetId == null) {

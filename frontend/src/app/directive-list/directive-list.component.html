@@ -1,0 +1,55 @@
+<h1>مصوبات و دستورالعمل‌ها (Directives)</h1>
+<p>مصوبات استاندارد جدید کارهای تعمیراتی — AD ،SB ،SOF ،ASAM و MWO — که از مرجع صلاحیت پرواز و سازنده می‌آیند و انطباق آن‌ها روی بالگرد و قطعه پیگیری می‌شود.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="saved" class="saved">{{ saved }}</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr><th>Reference</th><th>Title</th><th>Type</th><th>Asset</th><th>Due Date</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let d of directives">
+      <td>{{ d.referenceNumber }}</td>
+      <td>{{ d.title }}</td>
+      <td>{{ d.type }}</td>
+      <td>{{ d.assetCode }}</td>
+      <td>{{ d.dueDate }}</td>
+      <td><span class="badge" [ngClass]="statusClass(d.status)">{{ d.status }}</span></td>
+      <td><button (click)="startEdit(d)">Edit</button></td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="!loading && !error && directives.length === 0" class="empty">No directives found.</p>
+
+<div class="card">
+  <h2>{{ editingId ? 'ویرایش مصوبه' : 'مصوبه جدید' }}</h2>
+  <form (ngSubmit)="save()">
+    <label>Asset
+      <select [(ngModel)]="form.assetId" name="assetId">
+        <option [ngValue]="null">— All / none —</option>
+        <option *ngFor="let a of assets" [ngValue]="a.id">{{ a.code }} — {{ a.name }}</option>
+      </select>
+    </label>
+    <label>Reference Number * <input type="text" [(ngModel)]="form.referenceNumber" name="referenceNumber" required></label>
+    <label>Title * <input type="text" [(ngModel)]="form.title" name="title" required></label>
+    <label>Type *
+      <select [(ngModel)]="form.type" name="type">
+        <option *ngFor="let t of types" [value]="t.value">{{ t.label }}</option>
+      </select>
+    </label>
+    <label>Applicability <input type="text" [(ngModel)]="form.applicability" name="applicability"></label>
+    <label>Due Date <input type="date" [(ngModel)]="form.dueDate" name="dueDate"></label>
+    <label>Status
+      <select [(ngModel)]="form.status" name="status">
+        <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+      </select>
+    </label>
+    <div class="form-actions">
+      <button type="submit">Save</button>
+      <button type="button" (click)="cancel()">Cancel</button>
+    </div>
+  </form>
+</div>

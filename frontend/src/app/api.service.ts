@@ -75,11 +75,103 @@ export interface WorkOrder {
 
 export interface MaintenanceProgram {
   id: number;
+  activityCardId: number;
   title: string;
   intervalHours: number;
   nextDueHours: number;
   nextDueDate: string;
   status: string;
+}
+
+export interface ActivityCard {
+  id: number;
+  taskNumber: string;
+  ataChapter: string;
+  title: string;
+  description: string;
+  reference: string;
+  estManHours: number;
+  source: string;
+  createdDate: string;
+}
+
+export interface AdSbRecord {
+  id: number;
+  assetId: number;
+  assetCode: string;
+  partId: number;
+  partSerialNumber: string;
+  referenceNumber: string;
+  title: string;
+  type: string;
+  applicability: string;
+  dueDate: string;
+  status: string;
+}
+
+export interface TestRecord {
+  id: number;
+  workOrderId: number;
+  woNumber: string;
+  defectId: number;
+  defectTitle: string;
+  testType: string;
+  performedBy: string;
+  testedBy: string;
+  inspector: string;
+  result: string;
+  remarks: string;
+  testDate: string;
+}
+
+export interface PartItem {
+  id: number;
+  partNumber: string;
+  serialNumber: string;
+  nomenclature: string;
+  manufacturer: string;
+  status: string;
+  lifeLimitHours: number;
+  lifeLimitCycles: number;
+  lifeLimitDate: string;
+  lifeLimited: boolean;
+}
+
+export interface LifeExtension {
+  id: number;
+  partId: number;
+  partNumber: string;
+  partSerialNumber: string;
+  partNomenclature: string;
+  previousLimitHours: number;
+  previousLimitCycles: number;
+  previousLimitDate: string;
+  newLimitHours: number;
+  newLimitCycles: number;
+  newLimitDate: string;
+  reason: string;
+  basis: string;
+  authority: string;
+  authorityReference: string;
+  approvedBy: string;
+  approvedDate: string;
+  effectiveDate: string;
+  status: string;
+}
+
+export interface DefectRequest {
+  assetId: number;
+  partId?: number;
+  title: string;
+  description: string;
+  ataChapter: string;
+  statusSymbol: string;
+  status: string;
+  reportedBy: string;
+  flightHoursAtReport: number;
+  flightCyclesAtReport: number;
+  reportedDate: string;
+  workOrderId?: number;
 }
 
 export interface Inspection {
@@ -206,5 +298,64 @@ export class ApiService {
   getCarryForwards(assetId: number): Observable<CarryForward[]> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<CarryForward[]>(`${this.base}/carry-forwards`, { params });
+  }
+
+  getActivityCards(): Observable<ActivityCard[]> {
+    return this.http.get<ActivityCard[]>(`${this.base}/activity-cards`);
+  }
+
+  createActivityCard(card: Partial<ActivityCard>): Observable<ActivityCard> {
+    return this.http.post<ActivityCard>(`${this.base}/activity-cards`, card);
+  }
+
+  updateActivityCard(id: number, card: Partial<ActivityCard>): Observable<ActivityCard> {
+    return this.http.put<ActivityCard>(`${this.base}/activity-cards/${id}`, card);
+  }
+
+  getDirectives(assetId?: number): Observable<AdSbRecord[]> {
+    let params = new HttpParams();
+    if (assetId != null) { params = params.set('assetId', String(assetId)); }
+    return this.http.get<AdSbRecord[]>(`${this.base}/directives`, { params });
+  }
+
+  createDirective(d: Partial<AdSbRecord>): Observable<AdSbRecord> {
+    return this.http.post<AdSbRecord>(`${this.base}/directives`, d);
+  }
+
+  updateDirective(id: number, d: Partial<AdSbRecord>): Observable<AdSbRecord> {
+    return this.http.put<AdSbRecord>(`${this.base}/directives/${id}`, d);
+  }
+
+  getTestRecords(workOrderId?: number): Observable<TestRecord[]> {
+    let params = new HttpParams();
+    if (workOrderId != null) { params = params.set('workOrderId', String(workOrderId)); }
+    return this.http.get<TestRecord[]>(`${this.base}/test-records`, { params });
+  }
+
+  createTestRecord(t: Partial<TestRecord>): Observable<TestRecord> {
+    return this.http.post<TestRecord>(`${this.base}/test-records`, t);
+  }
+
+  getLifeLimitedParts(): Observable<PartItem[]> {
+    const params = new HttpParams().set('lifeLimited', 'true');
+    return this.http.get<PartItem[]>(`${this.base}/parts`, { params });
+  }
+
+  getLifeExtensions(partId?: number): Observable<LifeExtension[]> {
+    let params = new HttpParams();
+    if (partId != null) { params = params.set('partId', String(partId)); }
+    return this.http.get<LifeExtension[]>(`${this.base}/life-extensions`, { params });
+  }
+
+  createLifeExtension(e: Partial<LifeExtension>): Observable<LifeExtension> {
+    return this.http.post<LifeExtension>(`${this.base}/life-extensions`, e);
+  }
+
+  updateLifeExtensionStatus(id: number, status: string): Observable<LifeExtension> {
+    return this.http.patch<LifeExtension>(`${this.base}/life-extensions/${id}`, { status });
+  }
+
+  createDefect(d: DefectRequest): Observable<Defect> {
+    return this.http.post<Defect>(`${this.base}/defects`, d);
   }
 }

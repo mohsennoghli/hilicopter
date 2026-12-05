@@ -11,4 +11,5 @@ public interface PartRepository extends JpaRepository<Part, Long> {
     Optional<Part> findBySerialNumber(String serialNumber);
     List<Part> findByAssemblyId(Long assemblyId);
     List<Part> findByStatus(PartStatus status);
+    List<Part> findByLifeLimited(Boolean lifeLimited);
 }

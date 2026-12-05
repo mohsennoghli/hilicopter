@@ -1,0 +1,46 @@
+<h1>کارت‌های فعالیت (Activity Cards)</h1>
+<p>مشخصات کار نگهداری و تعمیرات در کارت فعالیت ثبت می‌شود؛ برنامه‌های بالگرد (فرم -16) از همین کارت‌ها می‌آیند.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="saved" class="saved">{{ saved }}</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr><th>Task Number</th><th>ATA Chapter</th><th>Title</th><th>Reference</th><th>Est. Man-Hours</th><th>Source</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let c of cards">
+      <td>{{ c.taskNumber }}</td>
+      <td>{{ c.ataChapter }}</td>
+      <td>{{ c.title }}</td>
+      <td>{{ c.reference }}</td>
+      <td>{{ c.estManHours }}</td>
+      <td>{{ c.source }}</td>
+      <td><button (click)="startEdit(c)">Edit</button></td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="!loading && !error && cards.length === 0" class="empty">No activity cards found.</p>
+
+<div class="card">
+  <h2>{{ editingId ? 'ویرایش کارت فعالیت' : 'کارت فعالیت جدید' }}</h2>
+  <form (ngSubmit)="save()">
+    <label>Task Number * <input type="text" [(ngModel)]="form.taskNumber" name="taskNumber" required></label>
+    <label>ATA Chapter * <input type="text" [(ngModel)]="form.ataChapter" name="ataChapter" required></label>
+    <label>Title * <input type="text" [(ngModel)]="form.title" name="title" required></label>
+    <label>Description <input type="text" [(ngModel)]="form.description" name="description"></label>
+    <label>Reference <input type="text" [(ngModel)]="form.reference" name="reference"></label>
+    <label>Est. Man-Hours <input type="number" step="0.5" [(ngModel)]="form.estManHours" name="estManHours"></label>
+    <label>Source *
+      <select [(ngModel)]="form.source" name="source">
+        <option *ngFor="let s of sources" [value]="s">{{ s }}</option>
+      </select>
+    </label>
+    <div class="form-actions">
+      <button type="submit">Save</button>
+      <button type="button" (click)="cancel()">Cancel</button>
+    </div>
+  </form>
+</div>

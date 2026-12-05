@@ -34,10 +34,13 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 
     private final WorkOrderRepository workOrderRepository;
     private final AssetService assetService;
+    private final TestRecordRepository testRecordRepository;
 
-    public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository, AssetService assetService) {
+    public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository, AssetService assetService,
+                                TestRecordRepository testRecordRepository) {
         this.workOrderRepository = workOrderRepository;
         this.assetService = assetService;
+        this.testRecordRepository = testRecordRepository;
     }
 
     @Transactional(readOnly = true)
@@ -90,6 +93,14 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         if (!allowed.contains(target)) {
             throw new InvalidStateException("Invalid work order status transition: "
                     + order.getStatus() + " -> " + target);
+        }
+        // A work order is only VERIFIED when its repair result has been proven
+        // by at least one passed test / TI record (DA Pam 95-4: no CRS without
+        // inspection and, where required, a maintenance test flight).
+        if (target == WorkOrderStatus.VERIFIED
+                && !testRecordRepository.existsByWorkOrderIdAndResult(order.getId(), TestResult.PASS)) {
+            throw new InvalidStateException("Work order cannot be verified: no passed test/TI record found for "
+                    + order.getWoNumber());
         }
         order.setStatus(target);
         if (target == WorkOrderStatus.COMPLETED) {

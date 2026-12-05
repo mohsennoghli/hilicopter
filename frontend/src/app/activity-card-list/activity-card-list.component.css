@@ -1,0 +1,4 @@
+form label { display: block; margin-bottom: 10px; }
+form input, form select { display: block; width: 100%; max-width: 480px; margin-top: 4px; }
+.form-actions { margin-top: 12px; display: flex; gap: 8px; }
+.saved { color: #0c7566; padding: 12px; background: #d7efe9; border-radius: 4px; }

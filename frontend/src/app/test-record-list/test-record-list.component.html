@@ -1,0 +1,62 @@
+<h1>تست نتایج تعمیرات (Test Records)</h1>
+<p>نتیجه تعمیرات این‌جا تست و ثبت می‌شود: گراند ران، چک عملیاتی، پرواز آزمایشی تعمیراتی و بازرسی مستقل TI. بازرس TI نمی‌تواند همان کسی باشد که تعمیر را انجام داده است؛ بدون حداقل یک تست قبول‌شده، حکم کار به وضعیت VERIFIED نمی‌رسد.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="saved" class="saved">{{ saved }}</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr><th>Work Order</th><th>Defect</th><th>Test Type</th><th>Tested By</th><th>Inspector (TI)</th><th>Result</th><th>Test Date</th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let r of records">
+      <td>{{ r.woNumber }}</td>
+      <td>{{ r.defectTitle }}</td>
+      <td>{{ r.testType }}</td>
+      <td>{{ r.testedBy }}</td>
+      <td>{{ r.inspector }}</td>
+      <td><span class="badge" [ngClass]="resultClass(r.result)">{{ r.result }}</span></td>
+      <td>{{ r.testDate }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="!loading && !error && records.length === 0" class="empty">No test records found.</p>
+
+<div class="card">
+  <h2>ثبت تست جدید</h2>
+  <form (ngSubmit)="save()">
+    <label>Work Order *
+      <select [(ngModel)]="form.workOrderId" name="workOrderId" required>
+        <option [ngValue]="null">— Select —</option>
+        <option *ngFor="let w of workOrders" [ngValue]="w.id">{{ w.woNumber }} — {{ w.assetCode }}</option>
+      </select>
+    </label>
+    <label>Defect (optional)
+      <select [(ngModel)]="form.defectId" name="defectId">
+        <option [ngValue]="null">— None —</option>
+        <option *ngFor="let d of defects" [ngValue]="d.id">{{ d.title }} ({{ d.assetCode }})</option>
+      </select>
+    </label>
+    <label>Test Type *
+      <select [(ngModel)]="form.testType" name="testType">
+        <option *ngFor="let t of testTypes" [value]="t.value">{{ t.label }}</option>
+      </select>
+    </label>
+    <label>Performed By (who did the repair) <input type="text" [(ngModel)]="form.performedBy" name="performedBy"></label>
+    <label>Tested By <input type="text" [(ngModel)]="form.testedBy" name="testedBy"></label>
+    <label>Inspector (TI) <input type="text" [(ngModel)]="form.inspector" name="inspector"></label>
+    <label>Result *
+      <select [(ngModel)]="form.result" name="result">
+        <option value="PASS">PASS</option>
+        <option value="FAIL">FAIL</option>
+      </select>
+    </label>
+    <label>Remarks <input type="text" [(ngModel)]="form.remarks" name="remarks"></label>
+    <label>Test Date <input type="date" [(ngModel)]="form.testDate" name="testDate"></label>
+    <div class="form-actions">
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</div>

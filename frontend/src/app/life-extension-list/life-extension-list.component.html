@@ -1,0 +1,65 @@
+<h1>تمدید عمر قطعات (Life Extensions)</h1>
+<p>عمر قطعات دارای عمر (TC/RC/CC) فقط با تایید مرجع مهندسی تمدید می‌شود و تمدید روی سوابق 2408-16 قطعه ثبت می‌شود. رکورد تمدید، حد قبلی را به‌عنوان سوابق نگه می‌دارد؛ با تایید، حد جدید روی خود قطعه اعمال می‌شود.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="saved" class="saved">{{ saved }}</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr><th>Part</th><th>Previous Limit (h)</th><th>New Limit (h)</th><th>Basis</th><th>Authority</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let e of extensions">
+      <td>{{ e.partSerialNumber }} — {{ e.partNomenclature }}</td>
+      <td>{{ e.previousLimitHours }}</td>
+      <td>{{ e.newLimitHours }}</td>
+      <td>{{ e.basis }}</td>
+      <td>{{ e.authority }}</td>
+      <td><span class="badge" [ngClass]="statusClass(e.status)">{{ e.status }}</span></td>
+      <td>
+        <button *ngIf="e.status === 'REQUESTED'" (click)="approve(e)">Approve</button>
+        <button *ngIf="e.status === 'REQUESTED'" (click)="reject(e)">Reject</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="!loading && !error && extensions.length === 0" class="empty">No life extensions found.</p>
+
+<div class="card">
+  <h2>درخواست تمدید عمر جدید</h2>
+  <form (ngSubmit)="save()">
+    <label>Life-Limited Part *
+      <select [(ngModel)]="form.partId" name="partId" (change)="onPartChange()" required>
+        <option [ngValue]="null">— Select —</option>
+        <option *ngFor="let p of parts" [ngValue]="p.id">{{ p.serialNumber }} — {{ p.nomenclature }} (limit {{ p.lifeLimitHours }}h)</option>
+      </select>
+    </label>
+    <p *ngIf="selectedPart" class="hint">حد فعلی قطعه: {{ selectedPart.lifeLimitHours }} ساعت، {{ selectedPart.lifeLimitCycles }} سیکل، تا {{ selectedPart.lifeLimitDate }}</p>
+    <label>New Limit (Hours) <input type="number" step="0.5" [(ngModel)]="form.newLimitHours" name="newLimitHours"></label>
+    <label>New Limit (Cycles) <input type="number" [(ngModel)]="form.newLimitCycles" name="newLimitCycles"></label>
+    <label>New Limit (Date) <input type="date" [(ngModel)]="form.newLimitDate" name="newLimitDate"></label>
+    <label>Reason <input type="text" [(ngModel)]="form.reason" name="reason"></label>
+    <label>Basis *
+      <select [(ngModel)]="form.basis" name="basis">
+        <option *ngFor="let b of bases" [value]="b.value">{{ b.label }}</option>
+      </select>
+    </label>
+    <label>Authority <input type="text" [(ngModel)]="form.authority" name="authority"></label>
+    <label>Authority Reference <input type="text" [(ngModel)]="form.authorityReference" name="authorityReference"></label>
+    <label>Approved By <input type="text" [(ngModel)]="form.approvedBy" name="approvedBy"></label>
+    <label>Approved Date <input type="date" [(ngModel)]="form.approvedDate" name="approvedDate"></label>
+    <label>Effective Date <input type="date" [(ngModel)]="form.effectiveDate" name="effectiveDate"></label>
+    <label>Status
+      <select [(ngModel)]="form.status" name="status">
+        <option value="REQUESTED">REQUESTED</option>
+        <option value="APPROVED">APPROVED</option>
+        <option value="REJECTED">REJECTED</option>
+      </select>
+    </label>
+    <div class="form-actions">
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</div>

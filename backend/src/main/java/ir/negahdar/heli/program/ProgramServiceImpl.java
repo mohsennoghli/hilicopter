@@ -1,9 +1,12 @@
 package ir.negahdar.heli.program;
 
+import ir.negahdar.heli.common.exception.InvalidStateException;
+import ir.negahdar.heli.common.exception.ResourceNotFoundException;
 import ir.negahdar.heli.unititem.AssetService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -43,6 +46,41 @@ public class ProgramServiceImpl implements ProgramService {
                 ? activityCardRepository.findAll()
                 : activityCardRepository.findByAtaChapter(ataChapter);
         return cards.stream().map(this::toActivityCardDto).toList();
+    }
+
+    @Override
+    @Transactional
+    public ActivityCardDto createActivityCard(ActivityCardRequest request) {
+        if (activityCardRepository.findByTaskNumber(request.taskNumber()).isPresent()) {
+            throw new InvalidStateException("Activity card task number already exists: " + request.taskNumber());
+        }
+        ActivityCard card = new ActivityCard();
+        applyActivityCard(card, request);
+        card.setCreatedDate(request.createdDate() == null ? LocalDate.now() : request.createdDate());
+        return toActivityCardDto(activityCardRepository.save(card));
+    }
+
+    @Override
+    @Transactional
+    public ActivityCardDto updateActivityCard(Long id, ActivityCardRequest request) {
+        ActivityCard card = activityCardRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Activity card not found: " + id));
+        if (!card.getTaskNumber().equals(request.taskNumber())
+                && activityCardRepository.findByTaskNumber(request.taskNumber()).isPresent()) {
+            throw new InvalidStateException("Activity card task number already exists: " + request.taskNumber());
+        }
+        applyActivityCard(card, request);
+        return toActivityCardDto(activityCardRepository.save(card));
+    }
+
+    private void applyActivityCard(ActivityCard card, ActivityCardRequest request) {
+        card.setTaskNumber(request.taskNumber());
+        card.setAtaChapter(request.ataChapter());
+        card.setTitle(request.title());
+        card.setDescription(request.description());
+        card.setReference(request.reference());
+        card.setEstManHours(request.estManHours());
+        card.setSource(request.source());
     }
 
     @Override

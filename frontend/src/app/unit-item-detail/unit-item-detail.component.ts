@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
-import { ApiService, Assembly, HistoryRecord, Inspection, LogbookEntry, MaintenanceProgram, Modification, UnitItemDetail } from '../api.service';
+import { ActivityCard, AdSbRecord, ApiService, Assembly, HistoryRecord, Inspection, LogbookEntry, MaintenanceProgram, Modification, UnitItemDetail } from '../api.service';
 
 @Component({
   selector: 'app-unit-item-detail',
@@ -15,6 +15,8 @@ export class UnitItemDetailComponent implements OnInit {
   programs: MaintenanceProgram[] = [];
   inspections: Inspection[] = [];
   modifications: Modification[] = [];
+  directives: AdSbRecord[] = [];
+  activityCards: ActivityCard[] = [];
   loading = false;
   error = '';
   activeTab: 'logbook' | 'history' = 'logbook';
@@ -33,6 +35,14 @@ export class UnitItemDetailComponent implements OnInit {
     this.api.getPrograms(id).subscribe(list => this.programs = list);
     this.api.getInspections(id).subscribe(list => this.inspections = list);
     this.api.getModifications(id).subscribe(list => this.modifications = list);
+    this.api.getDirectives(id).subscribe(list => this.directives = list);
+    this.api.getActivityCards().subscribe(list => this.activityCards = list);
+  }
+
+  /** Title of the activity card a program (-16) comes from. */
+  cardTitle(activityCardId: number): string {
+    const card = this.activityCards.find(c => c.id === activityCardId);
+    return card ? card.taskNumber + ' — ' + card.title : '';
   }
 
   /** Photo for the asset type; all seed assets are UH-60s for now. */
