@@ -33,4 +33,40 @@ export class DefectListComponent implements OnInit {
       default: return '';
     }
   }
+
+  /**
+   * Status-symbol pill (CAMP status language): X grounds the aircraft
+   * (pink "Overdue"), circled X / dash need action (yellow "Update"),
+   * diagonal is a known non-urgent fault (neutral).
+   */
+  symbolClass(symbol: string): string {
+    switch ((symbol || '').toUpperCase().replace(/[_\s]/g, '')) {
+      case 'X': return 'pill-overdue';
+      case 'CIRCLEDX': case 'DASH': return 'pill-update';
+      case 'DIAGONAL': return 'pill-neutral';
+      default: return 'pill-neutral';
+    }
+  }
+
+  /** CAMP red left border: a grounding (X) defect needs attention. */
+  attentionRow(d: Defect): boolean {
+    return (d.statusSymbol || '').toUpperCase().replace(/[_\s]/g, '') === 'X';
+  }
+
+  private norm(s: string | null | undefined): string {
+    return (s || '').toUpperCase().replace(/[_\s]/g, '');
+  }
+
+  openCount(): number {
+    return this.defects.filter(d => ['OPEN', 'INPROGRESS'].indexOf(this.norm(d.status)) !== -1).length;
+  }
+
+  groundingCount(): number {
+    return this.defects.filter(d => this.norm(d.statusSymbol) === 'X').length;
+  }
+
+  deferredCount(): number {
+    return this.defects.filter(d =>
+      ['DEFERRED', 'CARRIEDFORWARD'].indexOf(this.norm(d.status)) !== -1).length;
+  }
 }

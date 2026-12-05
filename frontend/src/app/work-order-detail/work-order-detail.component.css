@@ -1,4 +1,4 @@
 /* Work order detail styles — global table/badge styles apply. */
 .kv th { text-align: left; width: 220px; }
 .clickable { cursor: pointer; }
-.clickable:hover { background: #f0f4f8; }
+.clickable:hover { background: #f0f7fc; }

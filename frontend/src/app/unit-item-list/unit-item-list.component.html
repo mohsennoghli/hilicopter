@@ -1,4 +1,43 @@
-<h1>Unit Items</h1>
+<div class="page-head">
+  <h1>Unit Items — Fleet Dashboard</h1>
+  <p>ناوگان بالگردها — وضعیت سلامت هر بالگرد در یک نگاه، مثل داشبورد CAMP AHM.</p>
+</div>
+
+<div class="kpi-grid" *ngIf="!loading && !error">
+  <div class="kpi-card">
+    <div class="kpi-head"><span class="kpi-title">Aircraft</span><span class="kpi-menu">⋮</span></div>
+    <div class="kpi-num">{{ kpiTotal }}</div>
+    <div class="kpi-cap">Total in fleet</div>
+    <span class="kpi-expand">›</span>
+  </div>
+  <div class="kpi-card" [class.attention]="kpiOpenDefects > 0">
+    <div class="kpi-head"><span class="kpi-title">Discrepancies</span><span class="kpi-menu">⋮</span></div>
+    <div class="kpi-num" [class.kpi-num--bad]="kpiOpenDefects > 0">{{ kpiOpenDefects }}</div>
+    <div class="kpi-cap">Open defects</div>
+    <span class="pill-overdue" *ngIf="kpiOpenDefects > 0">Overdue</span>
+    <span class="kpi-expand">›</span>
+  </div>
+  <div class="kpi-card" [class.attention]="kpiOverdueInspections > 0">
+    <div class="kpi-head"><span class="kpi-title">Due List</span><span class="kpi-menu">⋮</span></div>
+    <div class="kpi-num" [class.kpi-num--bad]="kpiOverdueInspections > 0">{{ kpiLoaded ? kpiOverdueInspections : '…' }}</div>
+    <div class="kpi-cap">Overdue inspections</div>
+    <span class="pill-overdue" *ngIf="kpiOverdueInspections > 0">Overdue</span>
+    <span class="kpi-expand">›</span>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-head"><span class="kpi-title">Work Orders</span><span class="kpi-menu">⋮</span></div>
+    <div class="kpi-num">{{ kpiWorkOrdersInProgress }}</div>
+    <div class="kpi-cap">In progress</div>
+    <span class="kpi-expand">›</span>
+  </div>
+  <div class="kpi-card" [class.attention]="kpiPartsNearLimit > 0">
+    <div class="kpi-head"><span class="kpi-title">Parts</span><span class="kpi-menu">⋮</span></div>
+    <div class="kpi-num" [class.kpi-num--bad]="kpiPartsNearLimit > 0">{{ kpiLoaded ? kpiPartsNearLimit : '…' }}</div>
+    <div class="kpi-cap">Near life limit (≤10% / 30 days)</div>
+    <span class="pill-update" *ngIf="kpiPartsNearLimit > 0">Update</span>
+    <span class="kpi-expand">›</span>
+  </div>
+</div>
 
 <div class="search-row">
   <input type="search" [(ngModel)]="searchText" (ngModelChange)="onSearchInput()"
@@ -24,7 +63,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let item of items" class="clickable" (click)="openDetail(item)">
+    <tr *ngFor="let item of items" class="clickable" [class.attention]="attentionRow(item)" (click)="openDetail(item)">
       <td><img [src]="imageFor(item)" [alt]="item.type" class="thumb"></td>
       <td>{{ item.code }}</td>
       <td>{{ item.type }}</td>
@@ -33,7 +72,7 @@
       <td><span class="badge" [ngClass]="statusClass(item.status)">{{ item.status }}</span></td>
       <td>{{ item.totalHours }}</td>
       <td>{{ item.nextMaintenanceDue }}</td>
-      <td>{{ item.openDefects }}</td>
+      <td><span *ngIf="item.openDefects > 0" class="pill-overdue">{{ item.openDefects }}</span><span *ngIf="!item.openDefects">{{ item.openDefects }}</span></td>
     </tr>
   </tbody>
 </table>

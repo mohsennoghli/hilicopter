@@ -1,5 +1,37 @@
-<h1>Defects</h1>
+<div class="page-head">
+  <h1>Defects — Fleet Discrepancies</h1>
+  <p>همه خرابی‌ها در یک جا — جدول متراکم به سبک CAMP AHM Fleet Discrepancies.</p>
+</div>
 <p><a routerLink="/defects/new">+ ثبت اعلام خرابی جدید (فرم -13)</a></p>
+
+<div class="kpi-grid" *ngIf="!loading && !error">
+  <div class="kpi-card">
+    <div class="kpi-head"><span class="kpi-title">Discrepancies</span><span class="kpi-menu">⋮</span></div>
+    <div class="kpi-num">{{ defects.length }}</div>
+    <div class="kpi-cap">Total logged</div>
+    <span class="kpi-expand">›</span>
+  </div>
+  <div class="kpi-card" [class.attention]="openCount() > 0">
+    <div class="kpi-head"><span class="kpi-title">Open</span><span class="kpi-menu">⋮</span></div>
+    <div class="kpi-num" [class.kpi-num--bad]="openCount() > 0">{{ openCount() }}</div>
+    <div class="kpi-cap">Non-deferred</div>
+    <span class="pill-overdue" *ngIf="openCount() > 0">Overdue</span>
+    <span class="kpi-expand">›</span>
+  </div>
+  <div class="kpi-card" [class.attention]="groundingCount() > 0">
+    <div class="kpi-head"><span class="kpi-title">Grounding (X)</span><span class="kpi-menu">⋮</span></div>
+    <div class="kpi-num" [class.kpi-num--bad]="groundingCount() > 0">{{ groundingCount() }}</div>
+    <div class="kpi-cap">Aircraft grounded</div>
+    <span class="pill-overdue" *ngIf="groundingCount() > 0">Overdue</span>
+    <span class="kpi-expand">›</span>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-head"><span class="kpi-title">Deferred / Carried</span><span class="kpi-menu">⋮</span></div>
+    <div class="kpi-num">{{ deferredCount() }}</div>
+    <div class="kpi-cap">Deferred or carried forward</div>
+    <span class="kpi-expand">›</span>
+  </div>
+</div>
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>
@@ -7,22 +39,24 @@
 <table *ngIf="!loading && !error">
   <thead>
     <tr>
-      <th>Asset</th>
+      <th>Reg #</th>
+      <th>Date Logged</th>
       <th>Title</th>
-      <th>ATA Chapter</th>
+      <th>Category</th>
       <th>Status Symbol</th>
       <th>Status</th>
-      <th>Reported Date</th>
+      <th>WO Number</th>
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let d of defects" [routerLink]="['/defects', d.id]" class="clickable">
+    <tr *ngFor="let d of defects" [routerLink]="['/defects', d.id]" class="clickable" [class.attention]="attentionRow(d)">
       <td>{{ d.assetCode }}</td>
+      <td>{{ d.reportedDate }}</td>
       <td>{{ d.title }}</td>
       <td>{{ d.ataChapter }}</td>
-      <td>{{ d.statusSymbol }}</td>
+      <td><span [ngClass]="symbolClass(d.statusSymbol)">{{ d.statusSymbol }}</span></td>
       <td><span class="badge" [ngClass]="statusClass(d.status)">{{ d.status }}</span></td>
-      <td>{{ d.reportedDate }}</td>
+      <td>{{ d.workOrderId || '—' }}</td>
     </tr>
   </tbody>
 </table>

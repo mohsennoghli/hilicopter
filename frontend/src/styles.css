@@ -1,32 +1,59 @@
-/* Global styles */
+/* Global styles — CAMP AHM / MTX inspired look.
+   CAMP publishes no hex values or font name, so the colours below are close
+   equivalents chosen from the public AHM screenshots (see README "Look & Feel"):
+   black top bar, bright cyan-blue accent, pale-grey page, white cards,
+   pink "Overdue" / yellow "Update" / green "OK" status language. */
+:root {
+  --camp-black: #111417;
+  --camp-accent: #0096e6;          /* bright cyan-blue: active tab, primary buttons */
+  --camp-accent-dark: #0277bd;     /* links */
+  --camp-teal: #0e7490;            /* teal/blue outline actions (CUSTOMIZE) */
+  --camp-page: #f4f6f8;            /* very pale grey page background */
+  --camp-card-border: #e3e8ee;
+  --camp-text: #1f2d3d;
+  --camp-muted: #5b6b7a;
+  --camp-overdue-bg: #fde8e8;      /* pink/salmon pill */
+  --camp-overdue-text: #b3261e;
+  --camp-overdue-border: #d64545;  /* red left border */
+  --camp-update-bg: #fff3cd;       /* yellow pill */
+  --camp-update-text: #7a5b00;
+  --camp-ok-bg: #e3f2e6;           /* green pill */
+  --camp-ok-text: #1e7e34;
+}
+
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 14px;
-  color: #1f2d3d;
-  background: #f2f5f8;
+  color: var(--camp-text);
+  background: var(--camp-page);
 }
 
-a { color: #0c7566; text-decoration: none; }
+a { color: var(--camp-accent-dark); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.container { max-width: 1280px; margin: 0 auto; padding: 20px; }
 
 .card {
   background: #fff;
-  border: 1px solid #dfe6ec;
+  border: 1px solid var(--camp-card-border);
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 20px;
-  box-shadow: 0 1px 3px rgba(11, 42, 74, 0.08);
+  box-shadow: 0 1px 3px rgba(17, 20, 23, 0.06);
 }
 
-h1, h2, h3 { color: #0b2a4a; margin-top: 0; }
-h1 { font-size: 22px; }
-h2 { font-size: 18px; }
+h1, h2, h3 { color: var(--camp-text); margin-top: 0; }
+h1 { font-size: 20px; }
+h2 { font-size: 16px; }
 
+/* Page head: title + one-line subtitle, CAMP-style small labels. */
+.page-head { margin-bottom: 16px; }
+.page-head p { margin: 4px 0 0; color: var(--camp-muted); font-size: 13px; }
+
+/* Dense data tables (CAMP Fleet Discrepancies style). */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -34,52 +61,115 @@ table {
 }
 
 th, td {
-  padding: 10px 12px;
+  padding: 8px 10px;
   text-align: left;
   border-bottom: 1px solid #e6ebef;
+  font-size: 13px;
 }
 
 th {
-  background: #0b2a4a;
-  color: #fff;
+  background: var(--camp-page);
+  color: #33475b;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 tr.clickable { cursor: pointer; }
-tr.clickable:hover td { background: #eef6f4; }
+tr.clickable:hover td { background: #f0f7fc; }
 
-input[type="text"], input[type="search"], select {
+/* Red left border on a row/card that needs attention (CAMP aircraft cards). */
+tr.attention td:first-child { box-shadow: inset 4px 0 0 var(--camp-overdue-border); }
+
+input[type="text"], input[type="search"], input[type="number"], input[type="date"], select {
   padding: 8px 10px;
   border: 1px solid #c4ced6;
   border-radius: 4px;
   font-size: 14px;
+  background: #fff;
 }
 
 button {
   padding: 8px 16px;
   border: none;
   border-radius: 4px;
-  background: #0c7566;
+  background: var(--camp-accent);
   color: #fff;
   font-size: 14px;
   cursor: pointer;
 }
-button:hover { background: #0a5f53; }
+button:hover { background: #0083c7; }
 
-.badge {
+/* Small outline action button (CAMP CUSTOMIZE style: white, teal/blue outline). */
+button.btn-outline {
+  background: #fff;
+  color: var(--camp-teal);
+  border: 1px solid var(--camp-teal);
+  padding: 5px 12px;
+  font-size: 13px;
+}
+button.btn-outline:hover { background: #eef7fa; }
+
+/* Status pills — CAMP MTX classic three-colour language + AHM pills. */
+.badge, .pill-overdue, .pill-update, .pill-ok, .pill-neutral {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
-  background: #e6ebef;
-  color: #33475b;
+  white-space: nowrap;
 }
-.badge-success { background: #d7efe9; color: #0c7566; }
-.badge-warning { background: #fdf0d3; color: #8a6d00; }
-.badge-danger { background: #fbe3e3; color: #a12b2b; }
-.badge-info { background: #dbeafe; color: #1d4ed8; }
+.badge { background: #e6ebef; color: #33475b; }
+.badge-success, .pill-ok { background: var(--camp-ok-bg); color: var(--camp-ok-text); }
+.badge-warning, .pill-update { background: var(--camp-update-bg); color: var(--camp-update-text); }
+.badge-danger, .pill-overdue { background: var(--camp-overdue-bg); color: var(--camp-overdue-text); }
+.badge-info { background: #e3f2fd; color: var(--camp-accent-dark); }
+.pill-neutral { background: #e6ebef; color: #33475b; }
+
+/* KPI cards — CAMP AHM: white card, title top-left, ⋮ top-right,
+   one large centred number, small grey caption, expand chevron bottom-right. */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--camp-card-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(17, 20, 23, 0.06);
+  padding: 12px 14px 18px;
+  min-height: 96px;
+}
+.kpi-card.attention { box-shadow: inset 4px 0 0 var(--camp-overdue-border), 0 1px 3px rgba(17, 20, 23, 0.06); }
+.kpi-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.kpi-title { font-size: 13px; font-weight: 600; color: var(--camp-text); }
+.kpi-menu { color: var(--camp-muted); font-size: 14px; line-height: 1; cursor: default; }
+.kpi-num {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--camp-text);
+  text-align: center;
+  margin: 8px 0 2px;
+  line-height: 1.1;
+}
+.kpi-num--text { font-size: 17px; padding-top: 6px; }
+.kpi-num--bad { color: var(--camp-overdue-text); }
+.kpi-cap { font-size: 11px; color: var(--camp-muted); text-align: center; }
+.kpi-expand {
+  position: absolute;
+  bottom: 6px;
+  right: 10px;
+  color: var(--camp-muted);
+  font-size: 14px;
+}
+.kpi-card .pill-overdue, .kpi-card .pill-update, .kpi-card .pill-ok, .kpi-card .pill-neutral {
+  position: absolute;
+  top: 34px;
+  right: 12px;
+}
 
 .tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 2px solid #dfe6ec; }
 .tabs button {
@@ -89,13 +179,13 @@ button:hover { background: #0a5f53; }
   padding: 10px 18px;
 }
 .tabs button.active {
-  background: #0b2a4a;
+  background: var(--camp-accent);
   color: #fff;
 }
 
 .error { color: #a12b2b; padding: 12px; background: #fbe3e3; border-radius: 4px; }
-.loading { color: #5b6b7a; padding: 12px; }
-.empty { color: #5b6b7a; padding: 12px; font-style: italic; }
+.loading { color: var(--camp-muted); padding: 12px; }
+.empty { color: var(--camp-muted); padding: 12px; font-style: italic; }
 
 /* Print: only the form sheets print — app header, nav and buttons are hidden. */
 @media print {

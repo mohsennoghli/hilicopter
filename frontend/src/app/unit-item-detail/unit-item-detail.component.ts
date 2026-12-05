@@ -101,6 +101,53 @@ export class UnitItemDetailComponent implements OnInit {
     return bits.length ? bits.join(' · ') : '—';
   }
 
+  /** Programs due soon or overdue (CAMP Due List language). */
+  programsDueCount(): number {
+    return this.programs.filter(p => {
+      const s = (p.status || '').toUpperCase().replace(/[_\s]/g, '');
+      return s === 'OVERDUE' || s === 'DUESOON' || s === 'DUE';
+    }).length;
+  }
+
+  /** Special inspections (-18) due or overdue. */
+  inspectionsDueCount(): number {
+    return this.inspections.filter(i => {
+      const s = (i.status || '').toUpperCase().replace(/[_\s]/g, '');
+      return s === 'OVERDUE' || s === 'DUE';
+    }).length;
+  }
+
+  /** Directives still pending review / compliance. */
+  directivesPendingCount(): number {
+    return this.directives.filter(d => {
+      const s = (d.status || '').toUpperCase().replace(/[_\s]/g, '');
+      return s === 'PENDING' || s === 'OVERDUE' || s === 'APPLICABLE';
+    }).length;
+  }
+
+  /** Life-limited parts within 10% of life or 30 days of the calendar limit. */
+  partsNearLimitCount(): number {
+    return this.parts.filter(p => this.lifeWarning(p)).length;
+  }
+
+  inspectionStatusClass(status: string): string {
+    switch ((status || '').toUpperCase().replace(/[_\s]/g, '')) {
+      case 'OVERDUE': return 'pill-overdue';
+      case 'DUE': return 'pill-update';
+      case 'COMPLETED': return 'pill-ok';
+      default: return 'pill-neutral';
+    }
+  }
+
+  directiveStatusClass(status: string): string {
+    switch ((status || '').toUpperCase().replace(/[_\s]/g, '')) {
+      case 'OVERDUE': return 'pill-overdue';
+      case 'PENDING': case 'APPLICABLE': return 'pill-update';
+      case 'COMPLIED': return 'pill-ok';
+      default: return 'pill-neutral';
+    }
+  }
+
   setTab(tab: 'logbook' | 'history'): void {
     this.activeTab = tab;
   }
@@ -115,11 +162,11 @@ export class UnitItemDetailComponent implements OnInit {
   }
 
   programStatusClass(status: string): string {
-    switch ((status || '').toUpperCase()) {
-      case 'DUE': case 'OVERDUE': return 'badge-danger';
-      case 'DUE SOON': return 'badge-warning';
-      case 'OK': return 'badge-success';
-      default: return '';
+    switch ((status || '').toUpperCase().replace(/[_\s]/g, '')) {
+      case 'OVERDUE': return 'pill-overdue';
+      case 'DUE': case 'DUESOON': return 'pill-update';
+      case 'COMPLETED': case 'ACTIVE': return 'pill-ok';
+      default: return 'pill-neutral';
     }
   }
 }
