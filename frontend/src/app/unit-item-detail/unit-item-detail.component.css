@@ -1,0 +1,10 @@
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px 24px;
+}
+.tree { list-style: none; padding-left: 0; }
+.tree ul { list-style: none; padding-left: 24px; border-left: 2px solid #dfe6ec; margin: 6px 0; }
+.tree li { margin: 6px 0; }
+.node-name { font-weight: 600; color: #0b2a4a; }
+.node-meta { color: #5b6b7a; font-size: 13px; margin-left: 8px; }

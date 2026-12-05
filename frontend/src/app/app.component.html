@@ -1,0 +1,13 @@
+<header class="app-header">
+  <div class="header-inner">
+    <a class="brand" routerLink="/">{{ title }}</a>
+    <nav>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Unit Items</a>
+      <a routerLink="/defects" routerLinkActive="active">Defects</a>
+      <a routerLink="/work-orders" routerLinkActive="active">Work Orders</a>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <router-outlet></router-outlet>
+</main>

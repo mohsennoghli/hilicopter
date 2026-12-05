@@ -1,0 +1,33 @@
+<h1>Work Orders</h1>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr>
+      <th>WO Number</th>
+      <th>Helicopter</th>
+      <th>Type</th>
+      <th>Priority</th>
+      <th>Status</th>
+      <th>Source</th>
+      <th>Est Hours</th>
+      <th>Actual Hours</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let wo of workOrders">
+      <td>{{ wo.woNumber }}</td>
+      <td>{{ wo.helicopterCode }}</td>
+      <td>{{ wo.type }}</td>
+      <td><span class="badge" [ngClass]="priorityClass(wo.priority)">{{ wo.priority }}</span></td>
+      <td><span class="badge" [ngClass]="statusClass(wo.status)">{{ wo.status }}</span></td>
+      <td>{{ wo.source }}</td>
+      <td>{{ wo.estHours }}</td>
+      <td>{{ wo.actualHours }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="!loading && !error && workOrders.length === 0" class="empty">No work orders found.</p>

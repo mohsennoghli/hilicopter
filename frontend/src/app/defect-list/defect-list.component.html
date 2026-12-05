@@ -1,0 +1,58 @@
+<h1>Defects</h1>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr>
+      <th>Helicopter</th>
+      <th>Title</th>
+      <th>ATA Chapter</th>
+      <th>Status Symbol</th>
+      <th>Status</th>
+      <th>Reported Date</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let d of defects">
+      <td>{{ d.helicopterCode }}</td>
+      <td>{{ d.title }}</td>
+      <td>{{ d.ataChapter }}</td>
+      <td>{{ d.statusSymbol }}</td>
+      <td><span class="badge" [ngClass]="statusClass(d.status)">{{ d.status }}</span></td>
+      <td>{{ d.reportedDate }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="!loading && !error && defects.length === 0" class="empty">No defects found.</p>
+
+<div class="card recurring">
+  <h2>Recurring Defects</h2>
+  <table *ngIf="recurring.length">
+    <thead>
+      <tr>
+        <th>Failure Mode</th>
+        <th>ATA Chapter</th>
+        <th>Occurrences</th>
+        <th>Flight Segments</th>
+        <th>Recurring</th>
+        <th>Status</th>
+        <th>Created Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let d of recurring">
+        <td>{{ d.failureMode }}</td>
+        <td>{{ d.ataChapter }}</td>
+        <td>{{ d.occurrenceCount }}</td>
+        <td>{{ d.flightSegmentsWindow }}</td>
+        <td>{{ d.recurring ? 'Yes' : 'No' }}</td>
+        <td><span class="badge" [ngClass]="statusClass(d.status)">{{ d.status }}</span></td>
+        <td>{{ d.createdDate }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="recurring.length === 0" class="empty">No recurring defects.</p>
+</div>

@@ -1,0 +1,20 @@
+.app-header { background: #0b2a4a; color: #fff; }
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 56px;
+}
+.brand { color: #fff; font-size: 18px; font-weight: 700; }
+.brand:hover { text-decoration: none; }
+nav { display: flex; gap: 4px; }
+nav a {
+  color: #c8d6e2;
+  padding: 8px 14px;
+  border-radius: 4px;
+}
+nav a:hover { color: #fff; text-decoration: none; background: rgba(255,255,255,0.1); }
+nav a.active { background: #0c7566; color: #fff; }

@@ -1,0 +1,39 @@
+<h1>Unit Items</h1>
+
+<div class="search-row">
+  <input type="search" [(ngModel)]="searchText" (ngModelChange)="onSearchInput()"
+    placeholder="Search by code, type, serial or registration...">
+  <button (click)="onSearchClick()">Search</button>
+</div>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Type</th>
+      <th>Serial</th>
+      <th>Registration</th>
+      <th>Status</th>
+      <th>Total Hours</th>
+      <th>Next Maintenance Due</th>
+      <th>Open Defects</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let item of items" class="clickable" (click)="openDetail(item)">
+      <td>{{ item.code }}</td>
+      <td>{{ item.type }}</td>
+      <td>{{ item.serialNumber }}</td>
+      <td>{{ item.registration }}</td>
+      <td><span class="badge" [ngClass]="statusClass(item.status)">{{ item.status }}</span></td>
+      <td>{{ item.totalHours }}</td>
+      <td>{{ item.nextMaintenanceDue }}</td>
+      <td>{{ item.openDefects }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="!loading && !error && items.length === 0" class="empty">No helicopters found.</p>

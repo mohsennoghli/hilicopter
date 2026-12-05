@@ -1,0 +1,140 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface UnitItem {
+  id: number;
+  code: string;
+  type: string;
+  serialNumber: string;
+  registration: string;
+  status: string;
+  totalHours: number;
+  totalCycles: number;
+  nextMaintenanceDue: string;
+  openDefects: number;
+}
+
+export interface Assembly {
+  id: number;
+  name: string;
+  assemblyType: string;
+  position: string;
+  code: string;
+  children: Assembly[];
+}
+
+export interface UnitItemDetail extends UnitItem {
+  assemblies: Assembly[];
+}
+
+export interface LogbookEntry {
+  id: number;
+  entryDate: string;
+  entryType: string;
+  description: string;
+  flightHours: number;
+  flightCycles: number;
+  crsReference: string;
+  createdBy: string;
+}
+
+export interface HistoryRecord {
+  id: number;
+  recordType: string;
+  eventDate: string;
+  description: string;
+  hoursAtEvent: number;
+  cyclesAtEvent: number;
+  reference: string;
+}
+
+export interface Defect {
+  id: number;
+  helicopterCode: string;
+  title: string;
+  ataChapter: string;
+  statusSymbol: string;
+  status: string;
+  reportedDate: string;
+}
+
+export interface WorkOrder {
+  id: number;
+  woNumber: string;
+  helicopterCode: string;
+  type: string;
+  priority: string;
+  status: string;
+  source: string;
+  station: string;
+  estHours: number;
+  actualHours: number;
+}
+
+export interface MaintenanceProgram {
+  id: number;
+  title: string;
+  intervalHours: number;
+  nextDueHours: number;
+  nextDueDate: string;
+  status: string;
+}
+
+export interface RecurringDefect {
+  id: number;
+  defectId: number;
+  helicopterId: number;
+  ataChapter: string;
+  failureMode: string;
+  occurrenceCount: number;
+  flightSegmentsWindow: number;
+  recurring: boolean;
+  status: string;
+  createdDate: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ApiService {
+  private base = '/api';
+
+  constructor(private http: HttpClient) { }
+
+  getUnitItems(): Observable<UnitItem[]> {
+    return this.http.get<UnitItem[]>(`${this.base}/unit-items`);
+  }
+
+  searchUnitItems(q: string): Observable<UnitItem[]> {
+    const params = new HttpParams().set('q', q);
+    return this.http.get<UnitItem[]>(`${this.base}/unit-items/search`, { params });
+  }
+
+  getUnitItem(id: number): Observable<UnitItemDetail> {
+    return this.http.get<UnitItemDetail>(`${this.base}/unit-items/${id}`);
+  }
+
+  getLogbook(id: number): Observable<LogbookEntry[]> {
+    return this.http.get<LogbookEntry[]>(`${this.base}/unit-items/${id}/logbook`);
+  }
+
+  getHistory(id: number): Observable<HistoryRecord[]> {
+    return this.http.get<HistoryRecord[]>(`${this.base}/unit-items/${id}/history`);
+  }
+
+  getDefects(): Observable<Defect[]> {
+    return this.http.get<Defect[]>(`${this.base}/defects`);
+  }
+
+  getRecurringDefects(): Observable<RecurringDefect[]> {
+    return this.http.get<RecurringDefect[]>(`${this.base}/defects/recurring`);
+  }
+
+  getWorkOrders(): Observable<WorkOrder[]> {
+    return this.http.get<WorkOrder[]>(`${this.base}/work-orders`);
+  }
+
+  getPrograms(helicopterId: number): Observable<MaintenanceProgram[]> {
+    const params = new HttpParams().set('helicopterId', String(helicopterId));
+    return this.http.get<MaintenanceProgram[]>(`${this.base}/programs`, { params });
+  }
+}

@@ -1,0 +1,99 @@
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<div *ngIf="item" class="card summary">
+  <h1>{{ item.code }} — {{ item.type }}</h1>
+  <div class="summary-grid">
+    <div><strong>Registration:</strong> {{ item.registration }}</div>
+    <div><strong>Serial Number:</strong> {{ item.serialNumber }}</div>
+    <div><strong>Status:</strong> <span class="badge" [ngClass]="statusClass(item.status)">{{ item.status }}</span></div>
+    <div><strong>Total Hours:</strong> {{ item.totalHours }}</div>
+    <div><strong>Total Cycles:</strong> {{ item.totalCycles }}</div>
+    <div><strong>Next Maintenance Due:</strong> {{ item.nextMaintenanceDue }}</div>
+    <div><strong>Open Defects:</strong> {{ item.openDefects }}</div>
+  </div>
+</div>
+
+<div *ngIf="item" class="card">
+  <h2>Assemblies</h2>
+  <ul class="tree">
+    <ng-container *ngFor="let a of item.assemblies">
+      <ng-container *ngTemplateOutlet="node; context: { $implicit: a }"></ng-container>
+    </ng-container>
+  </ul>
+  <ng-template #node let-a>
+    <li>
+      <span class="node-name">{{ a.name }}</span>
+      <span class="node-meta">{{ a.assemblyType }} · {{ a.position }} · {{ a.code }}</span>
+      <ul *ngIf="a.children && a.children.length">
+        <ng-container *ngFor="let c of a.children">
+          <ng-container *ngTemplateOutlet="node; context: { $implicit: c }"></ng-container>
+        </ng-container>
+      </ul>
+    </li>
+  </ng-template>
+  <p *ngIf="!item.assemblies || item.assemblies.length === 0" class="empty">No assemblies registered.</p>
+</div>
+
+<div *ngIf="item && programs.length" class="card">
+  <h2>Maintenance Programs</h2>
+  <table>
+    <thead>
+      <tr><th>Title</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of programs">
+        <td>{{ p.title }}</td>
+        <td>{{ p.intervalHours }}</td>
+        <td>{{ p.nextDueHours }}</td>
+        <td>{{ p.nextDueDate }}</td>
+        <td><span class="badge" [ngClass]="programStatusClass(p.status)">{{ p.status }}</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div *ngIf="item" class="card">
+  <div class="tabs">
+    <button [class.active]="activeTab === 'logbook'" (click)="setTab('logbook')">Log Book</button>
+    <button [class.active]="activeTab === 'history'" (click)="setTab('history')">Historical</button>
+  </div>
+
+  <div *ngIf="activeTab === 'logbook'">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Type</th><th>Description</th><th>Flight Hours</th><th>Cycles</th><th>CRS Ref</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of logbook">
+          <td>{{ e.entryDate }}</td>
+          <td>{{ e.entryType }}</td>
+          <td>{{ e.description }}</td>
+          <td>{{ e.flightHours }}</td>
+          <td>{{ e.flightCycles }}</td>
+          <td>{{ e.crsReference }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="logbook.length === 0" class="empty">No log book entries.</p>
+  </div>
+
+  <div *ngIf="activeTab === 'history'">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Type</th><th>Description</th><th>Hours</th><th>Cycles</th><th>Reference</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of history">
+          <td>{{ r.eventDate }}</td>
+          <td>{{ r.recordType }}</td>
+          <td>{{ r.description }}</td>
+          <td>{{ r.hoursAtEvent }}</td>
+          <td>{{ r.cyclesAtEvent }}</td>
+          <td>{{ r.reference }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="history.length === 0" class="empty">No historical records.</p>
+  </div>
+</div>
