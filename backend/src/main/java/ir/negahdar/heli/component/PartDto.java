@@ -14,5 +14,7 @@ public record PartDto(
         BigDecimal lifeLimitHours,
         Integer lifeLimitCycles,
         LocalDate lifeLimitDate,
-        Boolean lifeLimited) {
+        Boolean lifeLimited,
+        BigDecimal tsnHours,
+        Integer csnCycles) {
 }

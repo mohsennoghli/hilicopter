@@ -35,6 +35,11 @@ public class WorkOrderController {
         return workOrderService.getById(id);
     }
 
+    @GetMapping("/{id}/detail")
+    public WorkOrderDetailDto getDetail(@PathVariable Long id) {
+        return workOrderService.getDetail(id);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public WorkOrderDto create(@Valid @RequestBody WorkOrderRequest request) {

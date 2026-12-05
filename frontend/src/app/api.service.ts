@@ -58,6 +58,119 @@ export interface Defect {
   statusSymbol: string;
   status: string;
   reportedDate: string;
+  assetId?: number;
+  partId?: number;
+  description?: string;
+  reportedBy?: string;
+  flightHoursAtReport?: number;
+  flightCyclesAtReport?: number;
+  workOrderId?: number;
+  whenDiscovered?: string;
+  howRecognized?: string;
+  malfunctionEffect?: number;
+  systemCode?: string;
+  wuc?: string;
+  functionalGroupCode?: string;
+  delayReason?: string;
+  timeDiscovered?: string;
+  corrosionFlag?: boolean;
+  actionCode?: string;
+  actionText?: string;
+  correctedBy?: string;
+  correctingCategory?: string;
+  correctingManHours?: number;
+  correctedDate?: string;
+  tiPid?: string;
+  tiManHours?: number;
+  inspOk?: boolean;
+}
+
+export interface RelatedAction {
+  id: number;
+  defectId: number;
+  lineNo: number;
+  staSymbol: string;
+  relatedActionText: string;
+  actionText: string;
+  performerPid: string;
+  category: string;
+  mmh: number;
+  staInitialled: boolean;
+  satisfactory: boolean;
+  createdAt: string;
+}
+
+export interface TiFinding {
+  id: number;
+  defectId: number;
+  organization: string;
+  typeInspection: string;
+  inspectionContext: string;
+  findings: string;
+  tiPid: string;
+  tiManHours: number;
+  inspOk: boolean;
+  createdAt: string;
+}
+
+export interface DeferredFault {
+  id: number;
+  defectId: number;
+  defectTitle: string;
+  reasonForDelay: string;
+  authorisedBy: string;
+  authorisationDate: string;
+  reEnterByDate: string;
+  reEnteredFaultId: number;
+  status: string;
+  createdAt: string;
+}
+
+export interface DefectDetail {
+  defect: Defect;
+  relatedActions: RelatedAction[];
+  tiFindings: TiFinding[];
+  deferrals: DeferredFault[];
+}
+
+export interface MostSerious {
+  assetId: number;
+  assetCode: string;
+  symbol: string;
+  defectId: number;
+  defectTitle: string;
+}
+
+export interface WorkOrderTaskLine {
+  id: number;
+  workOrderId: number;
+  activityCardId: number;
+  sequence: number;
+  taskNumber: string;
+  ataChapter: string;
+  description: string;
+  reference: string;
+  estManHours: number;
+  status: string;
+}
+
+export interface WorkOrderPart {
+  id: number;
+  workOrderId: number;
+  partNumber: string;
+  quantity: number;
+  batchNumber: string;
+  releaseCert: string;
+  removedSerial: string;
+  installedSerial: string;
+}
+
+export interface WorkOrderDetail {
+  workOrder: WorkOrder;
+  taskLines: WorkOrderTaskLine[];
+  parts: WorkOrderPart[];
+  defects: Defect[];
+  testRecords: TestRecord[];
 }
 
 export interface WorkOrder {
@@ -69,8 +182,14 @@ export interface WorkOrder {
   status: string;
   source: string;
   station: string;
+  plannedStart: string;
+  plannedFinish: string;
   estHours: number;
   actualHours: number;
+  openedDate: string;
+  closedDate: string;
+  crsBy: string;
+  crsDate: string;
 }
 
 export interface MaintenanceProgram {
@@ -135,6 +254,8 @@ export interface PartItem {
   lifeLimitCycles: number;
   lifeLimitDate: string;
   lifeLimited: boolean;
+  tsnHours: number;
+  csnCycles: number;
 }
 
 export interface LifeExtension {
@@ -172,6 +293,15 @@ export interface DefectRequest {
   flightCyclesAtReport: number;
   reportedDate: string;
   workOrderId?: number;
+  whenDiscovered?: string;
+  howRecognized?: string;
+  malfunctionEffect?: number;
+  systemCode?: string;
+  wuc?: string;
+  functionalGroupCode?: string;
+  delayReason?: string;
+  timeDiscovered?: string;
+  corrosionFlag?: boolean;
 }
 
 export interface Inspection {
@@ -267,12 +397,61 @@ export class ApiService {
     return this.http.get<Defect[]>(`${this.base}/defects`);
   }
 
+  getDefect(id: number): Observable<DefectDetail> {
+    return this.http.get<DefectDetail>(`${this.base}/defects/${id}`);
+  }
+
+  getMostSerious(assetId: number): Observable<MostSerious> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.get<MostSerious>(`${this.base}/defects/most-serious`, { params });
+  }
+
+  getRelatedActions(defectId: number): Observable<RelatedAction[]> {
+    return this.http.get<RelatedAction[]>(`${this.base}/defects/${defectId}/related-actions`);
+  }
+
+  addRelatedAction(defectId: number, a: Partial<RelatedAction>): Observable<RelatedAction> {
+    return this.http.post<RelatedAction>(`${this.base}/defects/${defectId}/related-actions`, a);
+  }
+
+  getTiFindings(defectId: number): Observable<TiFinding[]> {
+    return this.http.get<TiFinding[]>(`${this.base}/defects/${defectId}/ti-findings`);
+  }
+
+  addTiFinding(defectId: number, f: Partial<TiFinding>): Observable<TiFinding> {
+    return this.http.post<TiFinding>(`${this.base}/defects/${defectId}/ti-findings`, f);
+  }
+
+  getDeferrals(defectId: number): Observable<DeferredFault[]> {
+    return this.http.get<DeferredFault[]>(`${this.base}/defects/${defectId}/deferrals`);
+  }
+
+  correctDefect(id: number, c: any): Observable<Defect> {
+    return this.http.post<Defect>(`${this.base}/defects/${id}/correct`, c);
+  }
+
+  deferDefect(id: number, d: any): Observable<DeferredFault> {
+    return this.http.post<DeferredFault>(`${this.base}/defects/${id}/defer`, d);
+  }
+
+  carryForwardDefect(id: number, c: any): Observable<Defect> {
+    return this.http.post<Defect>(`${this.base}/defects/${id}/carry-forward`, c || {});
+  }
+
+  reEnterDeferredFault(deferredFaultId: number): Observable<Defect> {
+    return this.http.post<Defect>(`${this.base}/defects/deferred-faults/${deferredFaultId}/re-enter`, {});
+  }
+
   getRecurringDefects(): Observable<RecurringDefect[]> {
     return this.http.get<RecurringDefect[]>(`${this.base}/defects/recurring`);
   }
 
   getWorkOrders(): Observable<WorkOrder[]> {
     return this.http.get<WorkOrder[]>(`${this.base}/work-orders`);
+  }
+
+  getWorkOrderDetail(id: number): Observable<WorkOrderDetail> {
+    return this.http.get<WorkOrderDetail>(`${this.base}/work-orders/${id}/detail`);
   }
 
   getPrograms(assetId: number): Observable<MaintenanceProgram[]> {
@@ -341,9 +520,15 @@ export class ApiService {
     return this.http.get<PartItem[]>(`${this.base}/parts`, { params });
   }
 
-  getLifeExtensions(partId?: number): Observable<LifeExtension[]> {
+  getParts(assetId: number): Observable<PartItem[]> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.get<PartItem[]>(`${this.base}/parts`, { params });
+  }
+
+  getLifeExtensions(partId?: number, assetId?: number): Observable<LifeExtension[]> {
     let params = new HttpParams();
     if (partId != null) { params = params.set('partId', String(partId)); }
+    if (assetId != null) { params = params.set('assetId', String(assetId)); }
     return this.http.get<LifeExtension[]>(`${this.base}/life-extensions`, { params });
   }
 

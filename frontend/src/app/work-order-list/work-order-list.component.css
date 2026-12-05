@@ -1,1 +1,3 @@
 /* Work order list styles — global table/badge styles apply. */
+.clickable { cursor: pointer; }
+.clickable:hover { background: #f0f4f8; }

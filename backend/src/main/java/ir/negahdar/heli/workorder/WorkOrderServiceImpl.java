@@ -2,6 +2,8 @@ package ir.negahdar.heli.workorder;
 
 import ir.negahdar.heli.common.exception.InvalidStateException;
 import ir.negahdar.heli.common.exception.ResourceNotFoundException;
+import ir.negahdar.heli.defect.DefectDto;
+import ir.negahdar.heli.defect.DefectRepository;
 import ir.negahdar.heli.unititem.AssetService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,14 +35,27 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     }
 
     private final WorkOrderRepository workOrderRepository;
+    private final WorkOrderTaskLineRepository taskLineRepository;
+    private final WorkOrderPartRepository workOrderPartRepository;
+    private final DefectRepository defectRepository;
     private final AssetService assetService;
     private final TestRecordRepository testRecordRepository;
+    private final TestRecordService testRecordService;
 
-    public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository, AssetService assetService,
-                                TestRecordRepository testRecordRepository) {
+    public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository,
+                                WorkOrderTaskLineRepository taskLineRepository,
+                                WorkOrderPartRepository workOrderPartRepository,
+                                DefectRepository defectRepository,
+                                AssetService assetService,
+                                TestRecordRepository testRecordRepository,
+                                TestRecordService testRecordService) {
         this.workOrderRepository = workOrderRepository;
+        this.taskLineRepository = taskLineRepository;
+        this.workOrderPartRepository = workOrderPartRepository;
+        this.defectRepository = defectRepository;
         this.assetService = assetService;
         this.testRecordRepository = testRecordRepository;
+        this.testRecordService = testRecordService;
     }
 
     @Transactional(readOnly = true)
@@ -61,6 +76,29 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     @Override
     public WorkOrderDto getById(Long id) {
         return toDto(findById(id));
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public WorkOrderDetailDto getDetail(Long id) {
+        WorkOrder order = findById(id);
+        List<WorkOrderTaskLineDto> lines = taskLineRepository
+                .findByWorkOrderIdOrderBySequenceAsc(id).stream()
+                .map(l -> new WorkOrderTaskLineDto(l.getId(), l.getWorkOrder().getId(),
+                        l.getActivityCard() == null ? null : l.getActivityCard().getId(),
+                        l.getSequence(), l.getTaskNumber(), l.getAtaChapter(),
+                        l.getDescription(), l.getReference(), l.getEstManHours(), l.getStatus()))
+                .toList();
+        List<WorkOrderPartDto> parts = workOrderPartRepository.findByWorkOrderId(id).stream()
+                .map(p -> new WorkOrderPartDto(p.getId(), p.getWorkOrder().getId(),
+                        p.getPartNumber(), p.getQuantity(), p.getBatchNumber(), p.getReleaseCert(),
+                        p.getPartRemoved() == null ? null : p.getPartRemoved().getSerialNumber(),
+                        p.getPartInstalled() == null ? null : p.getPartInstalled().getSerialNumber()))
+                .toList();
+        List<DefectDto> defects = defectRepository.findByWorkOrderId(id).stream()
+                .map(DefectDto::from).toList();
+        List<TestRecordDto> tests = testRecordService.list(id, null);
+        return new WorkOrderDetailDto(toDto(order), lines, parts, defects, tests);
     }
 
     @Override

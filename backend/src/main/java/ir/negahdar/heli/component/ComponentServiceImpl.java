@@ -1,9 +1,11 @@
 package ir.negahdar.heli.component;
 
 import ir.negahdar.heli.common.exception.ResourceNotFoundException;
+import ir.negahdar.heli.defect.Defect;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -40,10 +42,16 @@ public class ComponentServiceImpl implements ComponentService {
         return parts.stream().map(this::toPartDto).toList();
     }
 
+    @Override
+    public List<PartDto> listPartsByAsset(Long assetId) {
+        return partRepository.findByAssemblyAssetId(assetId).stream()
+                .map(this::toPartDto).toList();
+    }
+
     private PartDto toPartDto(Part p) {
         return new PartDto(p.getId(), p.getPartNumber(), p.getSerialNumber(), p.getNomenclature(),
                 p.getManufacturer(), p.getStatus(), p.getLifeLimitHours(), p.getLifeLimitCycles(),
-                p.getLifeLimitDate(), p.getLifeLimited());
+                p.getLifeLimitDate(), p.getLifeLimited(), p.getTsnHours(), p.getCsnCycles());
     }
 
     @Override
@@ -81,6 +89,21 @@ public class ComponentServiceImpl implements ComponentService {
             result.add(toDto(cf));
         }
         return result;
+    }
+
+    @Override
+    @Transactional
+    public CarryForwardDto recordCarryForward(Defect defect, String reason,
+                                              LocalDate carriedFromDate, CarryForwardStatus status) {
+        CarryForward cf = new CarryForward();
+        cf.setDefect(defect);
+        cf.setAsset(defect.getAsset());
+        cf.setReason(reason);
+        cf.setCarriedFromDate(carriedFromDate == null ? LocalDate.now() : carriedFromDate);
+        cf.setStatusSymbol(defect.getStatusSymbol());
+        cf.setStatus(status);
+        cf.setCreatedDate(LocalDate.now());
+        return toDto(carryForwardRepository.save(cf));
     }
 
     private CannibalizationDto toDto(Cannibalization c) {

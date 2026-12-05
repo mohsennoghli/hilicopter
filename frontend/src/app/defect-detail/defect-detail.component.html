@@ -1,0 +1,158 @@
+<h1 *ngIf="d">خرابی — {{ d.title }}</h1>
+<p *ngIf="d"><a routerLink="/defects">← همه خرابی‌ها</a></p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="notice" class="notice">{{ notice }}</div>
+
+<div *ngIf="detail && d" class="card">
+  <h2>بلوک اطلاعات خرابی (Fault Information Block — DA 2408-13-1)</h2>
+  <table class="kv">
+    <tr><th>Asset</th><td>{{ d.assetCode }}</td></tr>
+    <tr><th>Status Symbol</th><td><strong>{{ d.statusSymbol }}</strong></td></tr>
+    <tr><th>Status</th><td>{{ d.status }}</td></tr>
+    <tr><th>ATA Chapter</th><td>{{ d.ataChapter }}</td></tr>
+    <tr><th>Description</th><td>{{ d.description }}</td></tr>
+    <tr><th>Reported By</th><td>{{ d.reportedBy }}</td></tr>
+    <tr><th>Reported Date</th><td>{{ d.reportedDate }}</td></tr>
+    <tr><th>Flight Hours / Cycles at Report</th><td>{{ d.flightHoursAtReport }} / {{ d.flightCyclesAtReport }}</td></tr>
+    <tr><th>When Discovered</th><td>{{ d.whenDiscovered }}</td></tr>
+    <tr><th>How Recognized</th><td>{{ d.howRecognized }}</td></tr>
+    <tr><th>Malfunction Effect</th><td>{{ d.malfunctionEffect }}</td></tr>
+    <tr><th>System Code</th><td>{{ d.systemCode }}</td></tr>
+    <tr><th>WUC</th><td>{{ d.wuc }}</td></tr>
+    <tr><th>Functional Group Code</th><td>{{ d.functionalGroupCode }}</td></tr>
+    <tr><th>Time Discovered</th><td>{{ d.timeDiscovered }}</td></tr>
+    <tr><th>Delay Reason</th><td>{{ d.delayReason }}</td></tr>
+    <tr><th>Corrosion</th><td>{{ d.corrosionFlag ? 'Yes' : 'No' }}</td></tr>
+    <tr><th>Work Order</th><td>{{ d.workOrderId }}</td></tr>
+  </table>
+
+  <div *ngIf="d.status === 'CLOSED'">
+    <h3>اطلاعات اصلاح (Correcting Information — Part II)</h3>
+    <table class="kv">
+      <tr><th>Action Code</th><td>{{ d.actionCode }}</td></tr>
+      <tr><th>Action</th><td>{{ d.actionText }}</td></tr>
+      <tr><th>Corrected By</th><td>{{ d.correctedBy }}</td></tr>
+      <tr><th>Category</th><td>{{ d.correctingCategory }}</td></tr>
+      <tr><th>Man-Hours</th><td>{{ d.correctingManHours }}</td></tr>
+      <tr><th>Corrected Date</th><td>{{ d.correctedDate }}</td></tr>
+      <tr><th>TI PID</th><td>{{ d.tiPid }}</td></tr>
+      <tr><th>TI Man-Hours</th><td>{{ d.tiManHours }}</td></tr>
+      <tr><th>Insp OK</th><td>{{ d.inspOk ? 'Yes' : 'No' }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<div *ngIf="detail" class="card">
+  <h2>اقدامات مرتبط (Related Actions — فرم -13-2)</h2>
+  <p>هر فرم -13-2 فقط یک خرابی اصلی دارد؛ ساعت‌کار هر اقدام به خرابی اصلی جمع می‌شود. اقدامات مرتبط هرگز جداگانه منتقل (carry forward) نمی‌شوند.</p>
+  <table *ngIf="detail.relatedActions.length">
+    <thead><tr><th>#</th><th>Action</th><th>Action Text</th><th>Performer</th><th>CAT</th><th>MMH</th><th>Symbol Initialled</th><th>Satisfactory</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let a of detail.relatedActions">
+        <td>{{ a.lineNo }}</td><td>{{ a.relatedActionText }}</td><td>{{ a.actionText }}</td>
+        <td>{{ a.performerPid }}</td><td>{{ a.category }}</td><td>{{ a.mmh }}</td>
+        <td>{{ a.staInitialled ? 'Yes' : 'No' }}</td><td>{{ a.satisfactory ? 'Yes' : 'No' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="detail.relatedActions.length">مجموع ساعت‌کار اقدامات مرتبط: {{ totalRelatedMmh() }}</p>
+  <p *ngIf="!detail.relatedActions.length" class="empty">No related actions yet.</p>
+  <form (ngSubmit)="saveRelatedAction()" *ngIf="isOpen">
+    <label>Related Action * <input type="text" [(ngModel)]="actionForm.relatedActionText" name="raText" required></label>
+    <label>Action Text <input type="text" [(ngModel)]="actionForm.actionText" name="raAction" ></label>
+    <label>Performer PID <input type="text" [(ngModel)]="actionForm.performerPid" name="raPid"></label>
+    <label>Category (F = Field, D = Depot)
+      <select [(ngModel)]="actionForm.category" name="raCat"><option value="F">F — Field</option><option value="D">D — Depot</option></select>
+    </label>
+    <label>MMH <input type="number" step="0.1" [(ngModel)]="actionForm.mmh" name="raMmh"></label>
+    <div class="form-actions"><button type="submit">افزودن اقدام مرتبط</button></div>
+  </form>
+</div>
+
+<div *ngIf="detail" class="card">
+  <h2>یافته‌های بازرسی فنی (TI Findings — فرم -13-3)</h2>
+  <p>فرم QC/TI — برای بازرسی‌های پذیرش، پایان فاز، درون‌فرایندی و نهایی. بازرسی‌های برنامه‌ای و پرواز آزمایشی در سطح فیلد هرگز در -13-3 ثبت نمی‌شوند.</p>
+  <table *ngIf="detail.tiFindings.length">
+    <thead><tr><th>Organization</th><th>Type</th><th>Context</th><th>Findings</th><th>TI PID</th><th>TI Man-Hours</th><th>Insp OK</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let f of detail.tiFindings">
+        <td>{{ f.organization }}</td><td>{{ f.typeInspection }}</td><td>{{ f.inspectionContext }}</td>
+        <td>{{ f.findings }}</td><td>{{ f.tiPid }}</td><td>{{ f.tiManHours }}</td><td>{{ f.inspOk ? 'Yes' : 'No' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="!detail.tiFindings.length" class="empty">No TI findings yet.</p>
+  <form (ngSubmit)="saveTiFinding()" *ngIf="isOpen">
+    <label>Organization <input type="text" [(ngModel)]="tiForm.organization" name="tiOrg"></label>
+    <label>Type of Inspection <input type="text" [(ngModel)]="tiForm.typeInspection" name="tiType"></label>
+    <label>Context
+      <select [(ngModel)]="tiForm.inspectionContext" name="tiCtx">
+        <option *ngFor="let c of inspectionContexts" [value]="c.value">{{ c.label }}</option>
+      </select>
+    </label>
+    <label>Findings <input type="text" [(ngModel)]="tiForm.findings" name="tiFindings"></label>
+    <label>TI PID <input type="text" [(ngModel)]="tiForm.tiPid" name="tiPid"></label>
+    <label>TI Man-Hours <input type="number" step="0.1" [(ngModel)]="tiForm.tiManHours" name="tiMmh"></label>
+    <label class="checkbox"><input type="checkbox" [(ngModel)]="tiForm.inspOk" name="tiOk"> Insp OK</label>
+    <div class="form-actions"><button type="submit">افزودن یافته TI</button></div>
+  </form>
+</div>
+
+<div *ngIf="detail && detail.deferrals.length" class="card">
+  <h2>تعویق‌ها (Deferred Faults — فرم -14-1)</h2>
+  <table>
+    <thead><tr><th>Reason</th><th>Authorised By</th><th>Authorisation Date</th><th>Re-enter By</th><th>Status</th><th>Re-entered As</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let df of detail.deferrals">
+        <td>{{ df.reasonForDelay }}</td><td>{{ df.authorisedBy }}</td><td>{{ df.authorisationDate }}</td>
+        <td>{{ df.reEnterByDate }}</td><td>{{ df.status }}</td><td>{{ df.reEnteredFaultId }}</td>
+        <td><button *ngIf="df.status === 'DEFERRED'" (click)="reEnter(df.id)">بازگرداندن به -13-1</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div *ngIf="detail && isOpen" class="card gate">
+  <h2>دروازه اصلاح / تعویق / انتقال (Fix-or-Defer Gate)</h2>
+  <p>هر خرابی باز باید دقیقاً به یکی از این سه حالت برسد: اصلاح‌شده، تعویق‌شده (با مجوز فرمانده)، یا منتقل‌شده (با علامت «CF»).</p>
+
+  <h3>۱) اصلاح (Correct)</h3>
+  <p *ngIf="needsTi"><strong>این خرابی X یا Circled X است:</strong> تأیید مستقل TI الزامی است — بازرس TI باید با تعمیرکار متفاوت باشد و «Insp OK» بزند.</p>
+  <form (ngSubmit)="saveCorrect()">
+    <label>Action Code (جدول 1-8) *
+      <select [(ngModel)]="correctForm.actionCode" name="cAction" required>
+        <option *ngFor="let c of actionCodes" [value]="c.value">{{ c.label }}</option>
+      </select>
+    </label>
+    <label>Action Text <input type="text" [(ngModel)]="correctForm.actionText" name="cText"></label>
+    <label>Corrected By (PID) * <input type="text" [(ngModel)]="correctForm.correctedBy" name="cBy" required></label>
+    <label>Category (F = Field, D = Depot)
+      <select [(ngModel)]="correctForm.category" name="cCat"><option value="F">F — Field</option><option value="D">D — Depot</option></select>
+    </label>
+    <label>Man-Hours <input type="number" step="0.1" [(ngModel)]="correctForm.manHours" name="cMmh"></label>
+    <label>Corrected Date * <input type="date" [(ngModel)]="correctForm.correctedDate" name="cDate" required></label>
+    <label>TI PID <input type="text" [(ngModel)]="correctForm.tiPid" name="cTiPid"></label>
+    <label>TI Man-Hours <input type="number" step="0.1" [(ngModel)]="correctForm.tiManHours" name="cTiMmh"></label>
+    <label class="checkbox"><input type="checkbox" [(ngModel)]="correctForm.inspOk" name="cInspOk"> Insp OK (TI sign-off)</label>
+    <div class="form-actions"><button type="submit">ثبت اصلاح</button></div>
+  </form>
+
+  <h3>۲) تعویق (Defer to -14-1)</h3>
+  <p>فقط خرابی‌هایی که ایمنی پرواز را تحت تأثیر قرار نمی‌دهند قابل تعویق‌اند؛ خرابی X یا Circled X <strong>هرگز</strong> تعویق نمی‌شود.</p>
+  <form (ngSubmit)="saveDefer()">
+    <label>Reason for Delay * <input type="text" [(ngModel)]="deferForm.reasonForDelay" name="dReason" required></label>
+    <label>Authorised By (فرمانده) * <input type="text" [(ngModel)]="deferForm.authorisedBy" name="dAuth" required></label>
+    <label>Re-enter By Date * <input type="date" [(ngModel)]="deferForm.reEnterByDate" name="dDate" required></label>
+    <div class="form-actions"><button type="submit">ثبت تعویق</button></div>
+  </form>
+
+  <h3>۳) انتقال (Carry Forward — «CF»)</h3>
+  <p>خرابی با علامت «CF» بسته می‌شود و همه داده‌های آن در یک خرابی جدید -13-1 باز می‌شود.</p>
+  <form (ngSubmit)="saveCarryForward()">
+    <label>Reason <input type="text" [(ngModel)]="carryForm.reason" name="cfReason"></label>
+    <label>Carried From Date <input type="date" [(ngModel)]="carryForm.carriedFromDate" name="cfDate"></label>
+    <div class="form-actions"><button type="submit">انتقال با علامت CF</button></div>
+  </form>
+</div>

@@ -30,6 +30,37 @@
         <option *ngFor="let w of workOrders" [ngValue]="w.id">{{ w.woNumber }} — {{ w.assetCode }}</option>
       </select>
     </label>
+    <h2>بلوک اطلاعات خرابی — بخش اول (Fault Information Block, Part I)</h2>
+    <p>کدها از فرم DA 2408-13-1 (DA Pam 95-4) — فقط مقادیر تأییدشده در فهرست آمده است.</p>
+    <label>When Discovered (زمان کشف — جدول 1-4)
+      <select [(ngModel)]="form.whenDiscovered" name="whenDiscovered">
+        <option [ngValue]="null">— Select —</option>
+        <option *ngFor="let c of whenDiscoveredCodes" [value]="c.value">{{ c.label }}</option>
+      </select>
+    </label>
+    <label>How Recognized (نحوه تشخیص — جدول 1-5)
+      <select [(ngModel)]="form.howRecognized" name="howRecognized">
+        <option [ngValue]="null">— Select —</option>
+        <option *ngFor="let c of howRecognizedCodes" [value]="c.value">{{ c.label }}</option>
+      </select>
+    </label>
+    <label>Malfunction Effect (اثر خرابی — جدول 1-6)
+      <select [(ngModel)]="form.malfunctionEffect" name="malfunctionEffect">
+        <option [ngValue]="null">— Select —</option>
+        <option *ngFor="let c of malfunctionEffects" [ngValue]="c.value">{{ c.label }}</option>
+      </select>
+    </label>
+    <label>System Code (سیستم — جدول 1-7)
+      <select [(ngModel)]="form.systemCode" name="systemCode">
+        <option [ngValue]="null">— Select —</option>
+        <option *ngFor="let c of systemCodes" [value]="c.value">{{ c.label }}</option>
+      </select>
+    </label>
+    <label>WUC (کد واحد کاری) <input type="text" [(ngModel)]="form.wuc" name="wuc"></label>
+    <label>Functional Group Code (کد گروه عملکردی — جدول 1-9) <input type="text" [(ngModel)]="form.functionalGroupCode" name="functionalGroupCode"></label>
+    <label>Time Discovered (ساعت کشف) <input type="time" [(ngModel)]="form.timeDiscovered" name="timeDiscovered"></label>
+    <label>Delay Reason (دلیل تأخیر — شماره حکم کار / درخواست قطعه) <input type="text" [(ngModel)]="form.delayReason" name="delayReason"></label>
+    <label class="checkbox"><input type="checkbox" [(ngModel)]="form.corrosionFlag" name="corrosionFlag"> Corrosion (خوردگی)</label>
     <div class="form-actions">
       <button type="submit">ثبت اعلام خرابی</button>
     </div>

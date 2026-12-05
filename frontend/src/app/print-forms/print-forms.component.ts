@@ -4,15 +4,19 @@ import { forkJoin } from 'rxjs';
 
 import {
   ApiService,
+  AdSbRecord,
   Cannibalization,
   CarryForward,
   Defect,
   HistoryRecord,
   Inspection,
+  LifeExtension,
   LogbookEntry,
   MaintenanceProgram,
   Modification,
+  MostSerious,
   RecurringDefect,
+  TestRecord,
   UnitItemDetail,
   WorkOrder
 } from '../api.service';
@@ -40,6 +44,10 @@ export class PrintFormsComponent implements OnInit {
   modifications: Modification[] = [];
   cannibalizations: Cannibalization[] = [];
   carryForwards: CarryForward[] = [];
+  testRecords: TestRecord[] = [];
+  lifeExtensions: LifeExtension[] = [];
+  directives: AdSbRecord[] = [];
+  mostSerious: MostSerious | null = null;
   loading = false;
   error = '';
 
@@ -59,7 +67,11 @@ export class PrintFormsComponent implements OnInit {
       inspections: this.api.getInspections(this.assetId),
       modifications: this.api.getModifications(this.assetId),
       cannibalizations: this.api.getCannibalizations(this.assetId),
-      carryForwards: this.api.getCarryForwards(this.assetId)
+      carryForwards: this.api.getCarryForwards(this.assetId),
+      testRecords: this.api.getTestRecords(),
+      lifeExtensions: this.api.getLifeExtensions(undefined, this.assetId),
+      directives: this.api.getDirectives(this.assetId),
+      mostSerious: this.api.getMostSerious(this.assetId)
     }).subscribe(
       data => {
         this.item = data.item;
@@ -74,6 +86,11 @@ export class PrintFormsComponent implements OnInit {
         this.modifications = data.modifications;
         this.cannibalizations = data.cannibalizations;
         this.carryForwards = data.carryForwards;
+        const woIds = new Set(this.workOrders.map(w => w.id));
+        this.testRecords = data.testRecords.filter(t => woIds.has(t.workOrderId));
+        this.lifeExtensions = data.lifeExtensions;
+        this.directives = data.directives;
+        this.mostSerious = data.mostSerious;
         this.loading = false;
       },
       () => { this.error = 'Failed to load asset forms.'; this.loading = false; }

@@ -23,10 +23,15 @@ public class LifeExtensionServiceImpl implements LifeExtensionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<LifeExtensionDto> list(Long partId) {
-        List<LifeExtension> extensions = partId != null
-                ? lifeExtensionRepository.findByPartId(partId)
-                : lifeExtensionRepository.findAll();
+    public List<LifeExtensionDto> list(Long partId, Long assetId) {
+        List<LifeExtension> extensions;
+        if (partId != null) {
+            extensions = lifeExtensionRepository.findByPartId(partId);
+        } else if (assetId != null) {
+            extensions = lifeExtensionRepository.findByPartAssemblyAssetId(assetId);
+        } else {
+            extensions = lifeExtensionRepository.findAll();
+        }
         return extensions.stream().map(this::toDto).toList();
     }
 
@@ -68,6 +73,9 @@ public class LifeExtensionServiceImpl implements LifeExtensionService {
         extension.setApprovedDate(request.approvedDate());
         extension.setEffectiveDate(request.effectiveDate());
         extension.setStatus(request.status() == null ? LifeExtensionStatus.REQUESTED : request.status());
+        if (extension.getStatus() == LifeExtensionStatus.APPROVED) {
+            checkApprovalRequirements(extension);
+        }
         extension.setCreatedAt(LocalDateTime.now());
         LifeExtension saved = lifeExtensionRepository.save(extension);
         if (saved.getStatus() == LifeExtensionStatus.APPROVED) {
@@ -84,11 +92,30 @@ public class LifeExtensionServiceImpl implements LifeExtensionService {
                     + extension.getStatus());
         }
         extension.setStatus(request.status());
+        if (extension.getStatus() == LifeExtensionStatus.APPROVED) {
+            checkApprovalRequirements(extension);
+        }
         LifeExtension saved = lifeExtensionRepository.save(extension);
         if (saved.getStatus() == LifeExtensionStatus.APPROVED) {
             applyToPart(saved.getPart(), saved);
         }
         return toDto(saved);
+    }
+
+    /**
+     * Approval is AMCOM-directive-driven, not a unit-level act: an approved
+     * extension MUST cite the AMCOM directive number (authorityReference)
+     * and have basis ENGINEERING_ORDER. See the full-process research
+     * report — no general routine life-extension procedure was found; only
+     * AMCOM-directive-driven extension exists.
+     */
+    private void checkApprovalRequirements(LifeExtension extension) {
+        if (extension.getAuthorityReference() == null || extension.getAuthorityReference().isBlank()) {
+            throw new InvalidStateException("Life extension approval requires an AMCOM directive number (authorityReference).");
+        }
+        if (extension.getBasis() != ExtensionBasis.ENGINEERING_ORDER) {
+            throw new InvalidStateException("Life extension approval requires basis ENGINEERING_ORDER (AMCOM engineering order).");
+        }
     }
 
     /** An approved extension moves the part's own limits to the new values;

@@ -1,5 +1,6 @@
 package ir.negahdar.heli.program;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /** Planned-maintenance programme operations: programmes (-16), activity cards,
@@ -17,4 +18,20 @@ public interface ProgramService {
     List<InspectionDto> listInspections(Long assetId);
 
     List<ModificationDto> listModifications(Long assetId);
+
+    /**
+     * Create the -18 recurring-inspection entry a SOF/ASAM directive implies.
+     * Idempotent: if an inspection with the same title already exists for
+     * the asset, the existing one is returned and nothing is duplicated.
+     */
+    InspectionDto createInspectionForDirective(Long assetId, String title,
+                                               String description, LocalDate nextDueDate);
+
+    /**
+     * Create the -5 modification entry an MWO directive implies. Idempotent:
+     * if a modification with the same number already exists for the asset,
+     * the existing one is returned.
+     */
+    ModificationDto createModificationForDirective(Long assetId, String modificationNumber,
+                                                   String title, String mwoReference);
 }

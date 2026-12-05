@@ -9,7 +9,9 @@ import { UnitItemListComponent } from './unit-item-list/unit-item-list.component
 import { UnitItemDetailComponent } from './unit-item-detail/unit-item-detail.component';
 import { DefectListComponent } from './defect-list/defect-list.component';
 import { DefectFormComponent } from './defect-form/defect-form.component';
+import { DefectDetailComponent } from './defect-detail/defect-detail.component';
 import { WorkOrderListComponent } from './work-order-list/work-order-list.component';
+import { WorkOrderDetailComponent } from './work-order-detail/work-order-detail.component';
 import { PrintFormsComponent } from './print-forms/print-forms.component';
 import { ActivityCardListComponent } from './activity-card-list/activity-card-list.component';
 import { DirectiveListComponent } from './directive-list/directive-list.component';
@@ -21,7 +23,9 @@ const routes: Routes = [
   { path: 'unit-items/:id/print', component: PrintFormsComponent },
   { path: 'unit-items/:id', component: UnitItemDetailComponent },
   { path: 'defects/new', component: DefectFormComponent },
+  { path: 'defects/:id', component: DefectDetailComponent },
   { path: 'defects', component: DefectListComponent },
+  { path: 'work-orders/:id', component: WorkOrderDetailComponent },
   { path: 'work-orders', component: WorkOrderListComponent },
   { path: 'activity-cards', component: ActivityCardListComponent },
   { path: 'directives', component: DirectiveListComponent },
@@ -37,7 +41,9 @@ const routes: Routes = [
     UnitItemDetailComponent,
     DefectListComponent,
     DefectFormComponent,
+    DefectDetailComponent,
     WorkOrderListComponent,
+    WorkOrderDetailComponent,
     PrintFormsComponent,
     ActivityCardListComponent,
     DirectiveListComponent,

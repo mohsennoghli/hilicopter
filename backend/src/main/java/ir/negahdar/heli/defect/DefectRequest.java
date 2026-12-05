@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 public record DefectRequest(
         @NotNull Long assetId,
@@ -20,5 +21,14 @@ public record DefectRequest(
         BigDecimal flightHoursAtReport,
         Integer flightCyclesAtReport,
         LocalDate reportedDate,
-        Long workOrderId) {
+        Long workOrderId,
+        WhenDiscoveredCode whenDiscovered,
+        HowRecognizedCode howRecognized,
+        MalfunctionEffectCode malfunctionEffect,
+        SystemCode systemCode,
+        String wuc,
+        String functionalGroupCode,
+        String delayReason,
+        LocalTime timeDiscovered,
+        Boolean corrosionFlag) {
 }

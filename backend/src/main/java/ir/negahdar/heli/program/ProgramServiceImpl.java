@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -99,6 +100,47 @@ public class ProgramServiceImpl implements ProgramService {
             return modificationRepository.findByAssetId(assetId).stream().map(this::toModificationDto).toList();
         }
         return modificationRepository.findAll().stream().map(this::toModificationDto).toList();
+    }
+
+    @Override
+    @Transactional
+    public InspectionDto createInspectionForDirective(Long assetId, String title,
+                                                      String description, LocalDate nextDueDate) {
+        assetService.findById(assetId);
+        for (Inspection existing : inspectionRepository.findByAssetId(assetId)) {
+            if (existing.getTitle() != null && existing.getTitle().equalsIgnoreCase(title)) {
+                return toInspectionDto(existing);
+            }
+        }
+        Inspection inspection = new Inspection();
+        inspection.setAsset(assetService.findById(assetId));
+        inspection.setTitle(title);
+        inspection.setDescription(description);
+        inspection.setNextDueDate(nextDueDate);
+        inspection.setStatus(InspectionStatus.ACTIVE);
+        inspection.setCreatedAt(LocalDateTime.now());
+        return toInspectionDto(inspectionRepository.save(inspection));
+    }
+
+    @Override
+    @Transactional
+    public ModificationDto createModificationForDirective(Long assetId, String modificationNumber,
+                                                          String title, String mwoReference) {
+        assetService.findById(assetId);
+        for (Modification existing : modificationRepository.findByAssetId(assetId)) {
+            if (existing.getModificationNumber() != null
+                    && existing.getModificationNumber().equalsIgnoreCase(modificationNumber)) {
+                return toModificationDto(existing);
+            }
+        }
+        Modification modification = new Modification();
+        modification.setAsset(assetService.findById(assetId));
+        modification.setModificationNumber(modificationNumber);
+        modification.setTitle(title);
+        modification.setMwoReference(mwoReference);
+        modification.setComplianceStatus(ComplianceStatus.PENDING);
+        modification.setCreatedAt(LocalDateTime.now());
+        return toModificationDto(modificationRepository.save(modification));
     }
 
     private InspectionDto toInspectionDto(Inspection i) {

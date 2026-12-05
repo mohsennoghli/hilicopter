@@ -13,6 +13,10 @@
     <div><strong>Total Cycles:</strong> {{ item.totalCycles }}</div>
     <div><strong>Next Maintenance Due:</strong> {{ item.nextMaintenanceDue }}</div>
     <div><strong>Open Defects:</strong> {{ item.openDefects }}</div>
+    <div><strong>System Status (فرم 2408-13، بلوک 10):</strong>
+      <span *ngIf="mostSerious && mostSerious.symbol" class="badge badge-danger">{{ mostSerious.symbol }} — {{ mostSerious.defectTitle }}</span>
+      <span *ngIf="mostSerious && !mostSerious.symbol">بدون خرابی باز</span>
+    </div>
   </div>
 </div>
 
@@ -35,6 +39,29 @@
     </li>
   </ng-template>
   <p *ngIf="!item.assemblies || item.assemblies.length === 0" class="empty">No assemblies registered.</p>
+</div>
+
+<div *ngIf="item && parts.length" class="card">
+  <h2>قطعات و عمر باقی‌مانده (Parts &amp; Remaining Life)</h2>
+  <p>هشدار وقتی ≤۱۰٪ عمر (ساعت/سیکل) باقی مانده باشد یا تاریخ حد عمر در ۳۰ روز آینده باشد.</p>
+  <table>
+    <thead>
+      <tr><th>Part</th><th>Serial</th><th>TSN (h)</th><th>CSN</th><th>Limit (h)</th><th>Limit (cycles)</th><th>Limit Date</th><th>Remaining</th><th></th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of parts">
+        <td>{{ p.nomenclature }} ({{ p.partNumber }})</td>
+        <td>{{ p.serialNumber }}</td>
+        <td>{{ p.tsnHours }}</td>
+        <td>{{ p.csnCycles }}</td>
+        <td>{{ p.lifeLimitHours }}</td>
+        <td>{{ p.lifeLimitCycles }}</td>
+        <td>{{ p.lifeLimitDate }}</td>
+        <td>{{ lifeRemainingText(p) }}</td>
+        <td><span *ngIf="lifeWarning(p)" class="badge badge-danger">نزدیک به حد عمر!</span></td>
+      </tr>
+    </tbody>
+  </table>
 </div>
 
 <div *ngIf="item && programs.length" class="card">

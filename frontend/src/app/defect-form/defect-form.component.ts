@@ -25,6 +25,71 @@ export class DefectFormComponent implements OnInit {
     { value: 'DIAGONAL', label: 'Diagonal — عیب شناخته‌شده غیراضطراری' }
   ];
 
+  /** DA Form 2408-13-1, Table 1-4 "When Discovered" (DA Pam 95-4, Sep 2026). */
+  whenDiscoveredCodes = [
+    { value: 'B', label: 'B — Handling' },
+    { value: 'D', label: 'D — Depot Level Repair' },
+    { value: 'E', label: 'E — Storage' },
+    { value: 'G', label: 'G — Flight' },
+    { value: 'H', label: 'H — Phase/PPM/Inspection' },
+    { value: 'J', label: 'J — Calibration' },
+    { value: 'K', label: 'K — Unscheduled Maintenance' },
+    { value: 'L', label: 'L — Maintenance Oper Check' },
+    { value: 'M', label: 'M — Maintenance Test Flight/Functional Check Flight' },
+    { value: 'N', label: 'N — AOAP Results' },
+    { value: 'O', label: 'O — Special Inspection' },
+    { value: 'P', label: 'P — Diagnostic Test' },
+    { value: 'Q', label: 'Q — Servicing' },
+    { value: 'R', label: 'R — Rearmament' },
+    { value: 'S', label: 'S — Reconfiguration' },
+    { value: 'T', label: 'T — Pre Flight Inspection' },
+    { value: 'U', label: 'U — Thru Flight Inspection' },
+    { value: 'V', label: 'V — Post Flight Inspection' },
+    { value: 'W', label: 'W — Acceptance Inspection' },
+    { value: 'X', label: 'X — Daily/PMS Inspection' },
+    { value: 'Y', label: 'Y — Intermediate Inspection' },
+    { value: 'Z', label: 'Z — Periodic Inspection' }
+  ];
+
+  /** DA Form 2408-13-1, Table 1-5 "How Recognized" — only the 10 values
+   *  confirmed by the Sep 2026 form extraction (full table unverified). */
+  howRecognizedCodes = [
+    { value: 'A', label: 'A — Aerodynamic/Vibration' },
+    { value: 'B', label: 'B — Audio/Hearing' },
+    { value: 'C', label: 'C — Standard Cockpit Instruments' },
+    { value: 'D', label: 'D — Onboard Test Equipment' },
+    { value: 'F', label: 'F — Ground Support Test Equipment' },
+    { value: 'G', label: 'G — Visual' },
+    { value: 'H', label: 'H — Odor' },
+    { value: 'K', label: 'K — Feel' },
+    { value: 'M', label: 'M — Off Aircraft Maintenance' },
+    { value: 'O', label: 'O — Special Inspection' }
+  ];
+
+  /** DA Form 2408-13-1, Table 1-6 "Malfunction Effect" (DA Pam 95-4). */
+  malfunctionEffects = [
+    { value: 1, label: '1 — No Malfunction' },
+    { value: 2, label: '2 — No Effect' },
+    { value: 3, label: '3 — Partial Failure' },
+    { value: 4, label: '4 — Reduced Performance' },
+    { value: 5, label: '5 — Mission Abort' },
+    { value: 6, label: '6 — Precautionary Landing' },
+    { value: 7, label: '7 — Forced Landing' },
+    { value: 8, label: '8 — Incident/Accident' },
+    { value: 9, label: '9 — Off Aircraft Maintenance' }
+  ];
+
+  /** DA Form 2408-13-1, Table 1-7 "System Code" (DA Pam 95-4, Sep 2026). */
+  systemCodes = [
+    { value: 'A', label: 'A — Aircraft/UAS' },
+    { value: 'E', label: 'E — Electrical' },
+    { value: 'H', label: 'H — Hoist' },
+    { value: 'O', label: 'O — Other' },
+    { value: 'P', label: 'P — UAS Payload' },
+    { value: 'U', label: 'U — UAS Ground Control Equip' },
+    { value: 'W', label: 'W — Armament' }
+  ];
+
   constructor(private api: ApiService, private router: Router) { }
 
   ngOnInit(): void {
@@ -40,7 +105,9 @@ export class DefectFormComponent implements OnInit {
     return {
       assetId: null, title: '', description: '', ataChapter: '', statusSymbol: 'DIAGONAL',
       status: 'OPEN', reportedBy: '', flightHoursAtReport: null, flightCyclesAtReport: null,
-      reportedDate: '', workOrderId: null
+      reportedDate: '', workOrderId: null,
+      whenDiscovered: null, howRecognized: null, malfunctionEffect: null, systemCode: null,
+      wuc: '', functionalGroupCode: '', delayReason: '', timeDiscovered: '', corrosionFlag: false
     };
   }
 

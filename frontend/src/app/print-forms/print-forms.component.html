@@ -47,6 +47,8 @@
   <section class="sheet">
     <h2>DA 2408-13 — Defect / Failure Report</h2>
     <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note" *ngIf="mostSerious && mostSerious.symbol">System Status (block 10) — most serious open fault: <strong>{{ mostSerious.symbol }}</strong> — {{ mostSerious.defectTitle }}</p>
+    <p class="form-note" *ngIf="mostSerious && !mostSerious.symbol">System Status (block 10) — no open faults.</p>
     <table *ngIf="defects.length">
       <thead><tr><th>Title</th><th>ATA Chapter</th><th>Status Symbol</th><th>Status</th><th>Reported Date</th></tr></thead>
       <tbody>
@@ -181,6 +183,61 @@
       </tbody>
     </table>
     <p *ngIf="cannibalizations.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- Test Records / TI -->
+  <section class="sheet">
+    <h2>Test Records / TI — Maintenance Test Flights &amp; Inspections</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note">Independent TI inspection, operational check / ground run, and maintenance test flight where required — the records a CRS rests on.</p>
+    <table *ngIf="testRecords.length">
+      <thead><tr><th>WO Number</th><th>Test Type</th><th>Performed By</th><th>Tested By</th><th>Inspector</th><th>Result</th><th>Test Date</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let t of testRecords">
+          <td>{{ t.woNumber }}</td><td>{{ t.testType }}</td><td>{{ t.performedBy }}</td>
+          <td>{{ t.testedBy }}</td><td>{{ t.inspector }}</td><td>{{ t.result }}</td><td>{{ t.testDate }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="testRecords.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- Life Extensions -->
+  <section class="sheet">
+    <h2>Life Extensions — AMCOM-Directive-Driven Only</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note">Life extension is not a routine unit-level act — it is approved by the AMCOM engineering/airworthiness authority (authority reference + ENGINEERING_ORDER basis required).</p>
+    <table *ngIf="lifeExtensions.length">
+      <thead><tr><th>Part</th><th>Serial</th><th>Previous Limit</th><th>New Limit</th><th>Basis</th><th>Authority Reference</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let e of lifeExtensions">
+          <td>{{ e.partNumber }}</td><td>{{ e.partSerialNumber }}</td>
+          <td>{{ e.previousLimitHours }} h / {{ e.previousLimitCycles }} cyc</td>
+          <td>{{ e.newLimitHours }} h / {{ e.newLimitCycles }} cyc</td>
+          <td>{{ e.basis }}</td><td>{{ e.authorityReference }}</td><td>{{ e.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="lifeExtensions.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- Directives -->
+  <section class="sheet">
+    <h2>Directives — AD / SB / SOF / ASAM / MWO</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <table *ngIf="directives.length">
+      <thead><tr><th>Reference</th><th>Title</th><th>Type</th><th>Due Date</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let d of directives">
+          <td>{{ d.referenceNumber }}</td><td>{{ d.title }}</td><td>{{ d.type }}</td>
+          <td>{{ d.dueDate }}</td><td>{{ d.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="directives.length === 0" class="no-records">No records.</p>
     <ng-container *ngTemplateOutlet="signatures"></ng-container>
   </section>
 

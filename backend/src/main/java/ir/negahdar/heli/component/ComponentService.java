@@ -1,5 +1,8 @@
 package ir.negahdar.heli.component;
 
+import ir.negahdar.heli.defect.Defect;
+
+import java.time.LocalDate;
 import java.util.List;
 
 /** Component (serialized / life-limited part) lookups for other modules. */
@@ -10,9 +13,20 @@ public interface ComponentService {
     /** All parts; only life-limited ones when lifeLimited is true. */
     List<PartDto> listParts(Boolean lifeLimited);
 
+    /** Parts installed on one asset (via their assembly), for life-remaining warnings. */
+    List<PartDto> listPartsByAsset(Long assetId);
+
     /** Cannibalizations where the asset is the donor or the receiver; all rows when assetId is null. */
     List<CannibalizationDto> listCannibalizations(Long assetId);
 
     /** Open faults carried forward for the asset; all rows when assetId is null. */
     List<CarryForwardDto> listCarryForwards(Long assetId);
+
+    /**
+     * Record the explicit "CF" carry-forward of a fault (DA Form 2408-13):
+     * the old fault is closed and its data is re-entered as a new -13-1
+     * fault; this row is the paper trail of that closeout.
+     */
+    CarryForwardDto recordCarryForward(Defect defect, String reason,
+                                       LocalDate carriedFromDate, CarryForwardStatus status);
 }

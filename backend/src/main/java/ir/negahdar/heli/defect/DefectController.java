@@ -3,6 +3,7 @@ package ir.negahdar.heli.defect;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,5 +38,73 @@ public class DefectController {
     @GetMapping("/recurring")
     public List<RecurringDefectDto> recurring() {
         return defectService.listRecurring();
+    }
+
+    /** DA Form 2408-13 System Status: the most serious open symbol for one asset. */
+    @GetMapping("/most-serious")
+    public MostSeriousDto mostSerious(@RequestParam Long assetId) {
+        return defectService.mostSeriousOpen(assetId);
+    }
+
+    @GetMapping("/{id}")
+    public DefectDetailDto getById(@PathVariable Long id) {
+        return defectService.getById(id);
+    }
+
+    @GetMapping("/{id}/related-actions")
+    public List<RelatedActionDto> relatedActions(@PathVariable Long id) {
+        return defectService.listRelatedActions(id);
+    }
+
+    @PostMapping("/{id}/related-actions")
+    @ResponseStatus(HttpStatus.CREATED)
+    public RelatedActionDto addRelatedAction(@PathVariable Long id,
+                                             @Valid @RequestBody RelatedActionRequest request) {
+        return defectService.addRelatedAction(id, request);
+    }
+
+    @GetMapping("/{id}/ti-findings")
+    public List<TiFindingDto> tiFindings(@PathVariable Long id) {
+        return defectService.listTiFindings(id);
+    }
+
+    @PostMapping("/{id}/ti-findings")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TiFindingDto addTiFinding(@PathVariable Long id,
+                                     @Valid @RequestBody TiFindingRequest request) {
+        return defectService.addTiFinding(id, request);
+    }
+
+    @GetMapping("/{id}/deferrals")
+    public List<DeferredFaultDto> deferrals(@PathVariable Long id) {
+        return defectService.listDeferrals(id);
+    }
+
+    /** Fix-or-defer gate, step 1: correct the fault (Part II of the -13-1 block). */
+    @PostMapping("/{id}/correct")
+    public DefectDto correct(@PathVariable Long id,
+                             @Valid @RequestBody CorrectRequest request) {
+        return defectService.correctDefect(id, request);
+    }
+
+    /** Fix-or-defer gate, step 2: defer the fault to DA Form 2408-14-1. */
+    @PostMapping("/{id}/defer")
+    @ResponseStatus(HttpStatus.CREATED)
+    public DeferredFaultDto defer(@PathVariable Long id,
+                                  @Valid @RequestBody DeferRequest request) {
+        return defectService.deferDefect(id, request);
+    }
+
+    /** Fix-or-defer gate, step 3: carry the fault forward (explicit "CF" closeout). */
+    @PostMapping("/{id}/carry-forward")
+    public DefectDto carryForward(@PathVariable Long id,
+                                  @RequestBody(required = false) CarryForwardRequest request) {
+        return defectService.carryForwardDefect(id, request);
+    }
+
+    /** Re-enter a deferred fault on the current -13-1 by its re-enter date. */
+    @PostMapping("/deferred-faults/{deferredFaultId}/re-enter")
+    public DefectDto reEnterDeferred(@PathVariable Long deferredFaultId) {
+        return defectService.reEnterDeferredFault(deferredFaultId);
     }
 }

@@ -9,6 +9,9 @@ public interface WorkOrderService {
 
     WorkOrderDto getById(Long id);
 
+    /** Full detail: header, task lines, parts, linked faults and test records. */
+    WorkOrderDetailDto getDetail(Long id);
+
     WorkOrderDto create(WorkOrderRequest request);
 
     WorkOrderDto updateStatus(Long id, WorkOrderStatusRequest request);

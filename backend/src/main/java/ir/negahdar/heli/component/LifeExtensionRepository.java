@@ -8,4 +8,5 @@ import java.util.List;
 public interface LifeExtensionRepository extends JpaRepository<LifeExtension, Long> {
 
     List<LifeExtension> findByPartId(Long partId);
+    List<LifeExtension> findByPartAssemblyAssetId(Long assetId);
 }

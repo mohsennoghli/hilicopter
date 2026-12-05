@@ -10,5 +10,6 @@ public interface DefectRepository extends JpaRepository<Defect, Long> {
     List<Defect> findByAssetId(Long assetId);
     List<Defect> findByAssetIdAndStatus(Long assetId, DefectStatus status);
     List<Defect> findByStatus(DefectStatus status);
+    List<Defect> findByWorkOrderId(Long workOrderId);
     long countByAssetIdAndStatus(Long assetId, DefectStatus status);
 }

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
-import { ActivityCard, AdSbRecord, ApiService, Assembly, HistoryRecord, Inspection, LogbookEntry, MaintenanceProgram, Modification, UnitItemDetail } from '../api.service';
+import { ActivityCard, AdSbRecord, ApiService, Assembly, HistoryRecord, Inspection, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, UnitItemDetail } from '../api.service';
 
 @Component({
   selector: 'app-unit-item-detail',
@@ -17,6 +17,8 @@ export class UnitItemDetailComponent implements OnInit {
   modifications: Modification[] = [];
   directives: AdSbRecord[] = [];
   activityCards: ActivityCard[] = [];
+  mostSerious: MostSerious | null = null;
+  parts: PartItem[] = [];
   loading = false;
   error = '';
   activeTab: 'logbook' | 'history' = 'logbook';
@@ -37,6 +39,8 @@ export class UnitItemDetailComponent implements OnInit {
     this.api.getModifications(id).subscribe(list => this.modifications = list);
     this.api.getDirectives(id).subscribe(list => this.directives = list);
     this.api.getActivityCards().subscribe(list => this.activityCards = list);
+    this.api.getMostSerious(id).subscribe(s => this.mostSerious = s);
+    this.api.getParts(id).subscribe(list => this.parts = list);
   }
 
   /** Title of the activity card a program (-16) comes from. */
@@ -48,6 +52,53 @@ export class UnitItemDetailComponent implements OnInit {
   /** Photo for the asset type; all seed assets are UH-60s for now. */
   imageFor(item: { type: string }): string {
     return 'assets/images/uh-60l.jpg';
+  }
+
+  /** Remaining life as a fraction of the limit (hours), or null when unknown. */
+  remainingHoursFraction(p: PartItem): number | null {
+    if (p.lifeLimitHours == null || p.tsnHours == null || p.lifeLimitHours <= 0) { return null; }
+    return (p.lifeLimitHours - p.tsnHours) / p.lifeLimitHours;
+  }
+
+  /** Remaining life as a fraction of the limit (cycles), or null when unknown. */
+  remainingCyclesFraction(p: PartItem): number | null {
+    if (p.lifeLimitCycles == null || p.csnCycles == null || p.lifeLimitCycles <= 0) { return null; }
+    return (p.lifeLimitCycles - p.csnCycles) / p.lifeLimitCycles;
+  }
+
+  /** Days until the calendar life limit, or null when there is none. */
+  remainingDays(p: PartItem): number | null {
+    if (!p.lifeLimitDate) { return null; }
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const due = new Date(p.lifeLimitDate); due.setHours(0, 0, 0, 0);
+    return Math.round((due.getTime() - today.getTime()) / 86400000);
+  }
+
+  /**
+   * Near-life-limit warning: ≤10% of life remains (hours or cycles), or the
+   * calendar limit falls within 30 days. The 10% threshold is the rule;
+   * the 30-day window covers calendar limits, which have no percentage.
+   */
+  lifeWarning(p: PartItem): boolean {
+    if (!p.lifeLimited) { return false; }
+    const h = this.remainingHoursFraction(p);
+    if (h != null && h <= 0.10) { return true; }
+    const c = this.remainingCyclesFraction(p);
+    if (c != null && c <= 0.10) { return true; }
+    const d = this.remainingDays(p);
+    if (d != null && d <= 30) { return true; }
+    return false;
+  }
+
+  lifeRemainingText(p: PartItem): string {
+    const bits: string[] = [];
+    const h = this.remainingHoursFraction(p);
+    if (h != null) { bits.push(Math.round(h * 100) + '% hours'); }
+    const c = this.remainingCyclesFraction(p);
+    if (c != null) { bits.push(Math.round(c * 100) + '% cycles'); }
+    const d = this.remainingDays(p);
+    if (d != null) { bits.push(d + ' days'); }
+    return bits.length ? bits.join(' · ') : '—';
   }
 
   setTab(tab: 'logbook' | 'history'): void {

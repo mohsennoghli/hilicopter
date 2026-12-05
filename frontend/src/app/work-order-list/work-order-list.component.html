@@ -17,7 +17,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let wo of workOrders">
+    <tr *ngFor="let wo of workOrders" [routerLink]="['/work-orders', wo.id]" class="clickable">
       <td>{{ wo.woNumber }}</td>
       <td>{{ wo.assetCode }}</td>
       <td>{{ wo.type }}</td>

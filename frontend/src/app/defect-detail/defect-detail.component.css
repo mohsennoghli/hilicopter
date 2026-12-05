@@ -1,0 +1,4 @@
+/* Defect detail styles — global table/badge styles apply. */
+.kv th { text-align: left; width: 220px; }
+.gate h3 { margin-top: 1.5em; }
+.notice { color: #1a7f37; background: #e6f4ea; border: 1px solid #a3d9b1; padding: 0.5em 0.75em; border-radius: 4px; margin: 0.5em 0; }

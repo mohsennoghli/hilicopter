@@ -1,1 +1,3 @@
 .recurring { margin-top: 24px; }
+.clickable { cursor: pointer; }
+.clickable:hover { background: #f0f4f8; }

@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import ir.negahdar.heli.unititem.Asset;
 import ir.negahdar.heli.component.Part;
 import ir.negahdar.heli.common.StatusSymbol;
@@ -66,6 +67,73 @@ public class Defect {
     @ManyToOne
     @JoinColumn(name = "work_order_id", nullable = true)
     private WorkOrder workOrder;
+
+    // ---- DA Form 2408-13-1, Fault Information Block, Part I ----
+    // Codes come from DA Pam 95-4 Tables 1-4 to 1-9 (Sep 2026 form).
+    @Enumerated(EnumType.STRING)
+    @Column(name = "when_discovered")
+    private WhenDiscoveredCode whenDiscovered;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "how_recognized")
+    private HowRecognizedCode howRecognized;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "malfunction_effect")
+    private MalfunctionEffectCode malfunctionEffect;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "system_code")
+    private SystemCode systemCode;
+
+    @Column(name = "wuc")
+    private String wuc;
+
+    @Column(name = "functional_group_code")
+    private String functionalGroupCode;
+
+    @Column(name = "delay_reason", columnDefinition = "TEXT")
+    private String delayReason;
+
+    @Column(name = "time_discovered")
+    private LocalTime timeDiscovered;
+
+    // TODO: the CORROSION label is printed on the Sep 2026 form, but its
+    // completion rule was not found in the sources read — unverified.
+    @Column(name = "corrosion_flag")
+    private Boolean corrosionFlag;
+
+    // ---- DA Form 2408-13-1, Fault Information Block, Part II ----
+    // Correcting Information. A fault is corrected only when the action is
+    // complete and, for X / circled X, an independent TI signs "Insp OK".
+    @Enumerated(EnumType.STRING)
+    @Column(name = "action_code")
+    private MaintenanceActionCode actionCode;
+
+    @Column(name = "action_text", columnDefinition = "TEXT")
+    private String actionText;
+
+    @Column(name = "corrected_by")
+    private String correctedBy;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "correcting_category")
+    private MaintenanceCategory correctingCategory;
+
+    @Column(name = "correcting_man_hours", precision = 10, scale = 2)
+    private BigDecimal correctingManHours;
+
+    @Column(name = "corrected_date")
+    private LocalDate correctedDate;
+
+    @Column(name = "ti_pid")
+    private String tiPid;
+
+    @Column(name = "ti_man_hours", precision = 10, scale = 2)
+    private BigDecimal tiManHours;
+
+    @Column(name = "insp_ok")
+    private Boolean inspOk;
 
     @Column(nullable = false, name = "created_at")
     private LocalDateTime createdAt;
@@ -183,6 +251,150 @@ public class Defect {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public WhenDiscoveredCode getWhenDiscovered() {
+        return whenDiscovered;
+    }
+
+    public void setWhenDiscovered(WhenDiscoveredCode whenDiscovered) {
+        this.whenDiscovered = whenDiscovered;
+    }
+
+    public HowRecognizedCode getHowRecognized() {
+        return howRecognized;
+    }
+
+    public void setHowRecognized(HowRecognizedCode howRecognized) {
+        this.howRecognized = howRecognized;
+    }
+
+    public MalfunctionEffectCode getMalfunctionEffect() {
+        return malfunctionEffect;
+    }
+
+    public void setMalfunctionEffect(MalfunctionEffectCode malfunctionEffect) {
+        this.malfunctionEffect = malfunctionEffect;
+    }
+
+    public SystemCode getSystemCode() {
+        return systemCode;
+    }
+
+    public void setSystemCode(SystemCode systemCode) {
+        this.systemCode = systemCode;
+    }
+
+    public String getWuc() {
+        return wuc;
+    }
+
+    public void setWuc(String wuc) {
+        this.wuc = wuc;
+    }
+
+    public String getFunctionalGroupCode() {
+        return functionalGroupCode;
+    }
+
+    public void setFunctionalGroupCode(String functionalGroupCode) {
+        this.functionalGroupCode = functionalGroupCode;
+    }
+
+    public String getDelayReason() {
+        return delayReason;
+    }
+
+    public void setDelayReason(String delayReason) {
+        this.delayReason = delayReason;
+    }
+
+    public LocalTime getTimeDiscovered() {
+        return timeDiscovered;
+    }
+
+    public void setTimeDiscovered(LocalTime timeDiscovered) {
+        this.timeDiscovered = timeDiscovered;
+    }
+
+    public Boolean getCorrosionFlag() {
+        return corrosionFlag;
+    }
+
+    public void setCorrosionFlag(Boolean corrosionFlag) {
+        this.corrosionFlag = corrosionFlag;
+    }
+
+    public MaintenanceActionCode getActionCode() {
+        return actionCode;
+    }
+
+    public void setActionCode(MaintenanceActionCode actionCode) {
+        this.actionCode = actionCode;
+    }
+
+    public String getActionText() {
+        return actionText;
+    }
+
+    public void setActionText(String actionText) {
+        this.actionText = actionText;
+    }
+
+    public String getCorrectedBy() {
+        return correctedBy;
+    }
+
+    public void setCorrectedBy(String correctedBy) {
+        this.correctedBy = correctedBy;
+    }
+
+    public MaintenanceCategory getCorrectingCategory() {
+        return correctingCategory;
+    }
+
+    public void setCorrectingCategory(MaintenanceCategory correctingCategory) {
+        this.correctingCategory = correctingCategory;
+    }
+
+    public BigDecimal getCorrectingManHours() {
+        return correctingManHours;
+    }
+
+    public void setCorrectingManHours(BigDecimal correctingManHours) {
+        this.correctingManHours = correctingManHours;
+    }
+
+    public LocalDate getCorrectedDate() {
+        return correctedDate;
+    }
+
+    public void setCorrectedDate(LocalDate correctedDate) {
+        this.correctedDate = correctedDate;
+    }
+
+    public String getTiPid() {
+        return tiPid;
+    }
+
+    public void setTiPid(String tiPid) {
+        this.tiPid = tiPid;
+    }
+
+    public BigDecimal getTiManHours() {
+        return tiManHours;
+    }
+
+    public void setTiManHours(BigDecimal tiManHours) {
+        this.tiManHours = tiManHours;
+    }
+
+    public Boolean getInspOk() {
+        return inspOk;
+    }
+
+    public void setInspOk(Boolean inspOk) {
+        this.inspOk = inspOk;
     }
 
 }

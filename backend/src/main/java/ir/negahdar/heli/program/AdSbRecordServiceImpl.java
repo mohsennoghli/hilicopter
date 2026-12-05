@@ -16,13 +16,16 @@ public class AdSbRecordServiceImpl implements AdSbRecordService {
     private final AdSbRecordRepository adSbRecordRepository;
     private final AssetService assetService;
     private final ComponentService componentService;
+    private final ProgramService programService;
 
     public AdSbRecordServiceImpl(AdSbRecordRepository adSbRecordRepository,
                                  AssetService assetService,
-                                 ComponentService componentService) {
+                                 ComponentService componentService,
+                                 ProgramService programService) {
         this.adSbRecordRepository = adSbRecordRepository;
         this.assetService = assetService;
         this.componentService = componentService;
+        this.programService = programService;
     }
 
     @Override
@@ -45,7 +48,33 @@ public class AdSbRecordServiceImpl implements AdSbRecordService {
         AdSbRecord record = new AdSbRecord();
         apply(record, request);
         record.setCreatedAt(LocalDateTime.now());
-        return toDto(adSbRecordRepository.save(record));
+        AdSbRecord saved = adSbRecordRepository.save(record);
+        linkImpliedRecords(saved);
+        return toDto(saved);
+    }
+
+    /**
+     * A directive implies the record the standard requires: a SOF/ASAM that
+     * needs recurring inspection creates a -18 inspection entry; an MWO
+     * creates a -5 modification entry. Compliance itself is still tracked
+     * on the -18 / -5 record (never on both a -15 and a -5-1).
+     */
+    private void linkImpliedRecords(AdSbRecord record) {
+        if (record.getAsset() == null) {
+            return;
+        }
+        Long assetId = record.getAsset().getId();
+        if (record.getType() == AdSbType.SOF || record.getType() == AdSbType.ASAM) {
+            String description = record.getReferenceNumber();
+            if (record.getApplicability() != null && !record.getApplicability().isBlank()) {
+                description += " — " + record.getApplicability();
+            }
+            programService.createInspectionForDirective(assetId, record.getTitle(),
+                    description, record.getDueDate());
+        } else if (record.getType() == AdSbType.MWO) {
+            programService.createModificationForDirective(assetId, record.getReferenceNumber(),
+                    record.getTitle(), record.getReferenceNumber());
+        }
     }
 
     @Override

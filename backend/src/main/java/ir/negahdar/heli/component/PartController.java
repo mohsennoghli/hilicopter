@@ -18,7 +18,11 @@ public class PartController {
     }
 
     @GetMapping
-    public List<PartDto> list(@RequestParam(required = false) Boolean lifeLimited) {
+    public List<PartDto> list(@RequestParam(required = false) Boolean lifeLimited,
+                              @RequestParam(required = false) Long assetId) {
+        if (assetId != null) {
+            return componentService.listPartsByAsset(assetId);
+        }
         return componentService.listParts(lifeLimited);
     }
 }

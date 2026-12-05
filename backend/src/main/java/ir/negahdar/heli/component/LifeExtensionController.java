@@ -25,8 +25,9 @@ public class LifeExtensionController {
     }
 
     @GetMapping
-    public List<LifeExtensionDto> list(@RequestParam(required = false) Long partId) {
-        return lifeExtensionService.list(partId);
+    public List<LifeExtensionDto> list(@RequestParam(required = false) Long partId,
+                                       @RequestParam(required = false) Long assetId) {
+        return lifeExtensionService.list(partId, assetId);
     }
 
     @GetMapping("/{id}")

@@ -1,0 +1,79 @@
+<h1 *ngIf="w">حکم کار — {{ w.woNumber }}</h1>
+<p><a routerLink="/work-orders">← همه حکم‌های کار</a></p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<div *ngIf="detail && w" class="card">
+  <h2>سربرگ حکم کار (DA Form 2407 / 2408)</h2>
+  <table class="kv">
+    <tr><th>WO Number</th><td>{{ w.woNumber }}</td></tr>
+    <tr><th>Asset</th><td>{{ w.assetCode }}</td></tr>
+    <tr><th>Type</th><td>{{ w.type }}</td></tr>
+    <tr><th>Priority</th><td>{{ w.priority }}</td></tr>
+    <tr><th>Status</th><td>{{ w.status }}</td></tr>
+    <tr><th>Source</th><td>{{ w.source }}</td></tr>
+    <tr><th>Station</th><td>{{ w.station }}</td></tr>
+    <tr><th>Planned Start / Finish</th><td>{{ w.plannedStart }} / {{ w.plannedFinish }}</td></tr>
+    <tr><th>Est. / Actual Hours</th><td>{{ w.estHours }} / {{ w.actualHours }}</td></tr>
+  </table>
+  <h3>CRS — گواهی بازگشت به خدمت</h3>
+  <p *ngIf="w.status === 'VERIFIED'">این حکم کار تأیید شده است (VERIFIED) — CRS صادر شده و بالگرد قابل پرواز است.</p>
+  <p *ngIf="w.status !== 'VERIFIED'">هنوز تأیید نشده است. برای VERIFIED شدن، حداقل یک رکورد تست/TI با نتیجه PASS لازم است.</p>
+</div>
+
+<div *ngIf="detail" class="card">
+  <h2>خطوط وظیفه (Task Lines — از کارت فعالیت)</h2>
+  <table *ngIf="detail.taskLines.length">
+    <thead><tr><th>#</th><th>Task Number</th><th>ATA</th><th>Description</th><th>Reference</th><th>Est. Man-Hours</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let t of detail.taskLines">
+        <td>{{ t.sequence }}</td><td>{{ t.taskNumber }}</td><td>{{ t.ataChapter }}</td>
+        <td>{{ t.description }}</td><td>{{ t.reference }}</td><td>{{ t.estManHours }}</td><td>{{ t.status }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="!detail.taskLines.length" class="empty">No task lines yet.</p>
+</div>
+
+<div *ngIf="detail" class="card">
+  <h2>قطعات (Parts)</h2>
+  <table *ngIf="detail.parts.length">
+    <thead><tr><th>Part Number</th><th>Quantity</th><th>Batch</th><th>Release Cert</th><th>Removed Serial</th><th>Installed Serial</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let p of detail.parts">
+        <td>{{ p.partNumber }}</td><td>{{ p.quantity }}</td><td>{{ p.batchNumber }}</td>
+        <td>{{ p.releaseCert }}</td><td>{{ p.removedSerial }}</td><td>{{ p.installedSerial }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="!detail.parts.length" class="empty">No parts yet.</p>
+</div>
+
+<div *ngIf="detail" class="card">
+  <h2>خرابی‌های مرتبط (Linked Defects — فرم -13)</h2>
+  <table *ngIf="detail.defects.length">
+    <thead><tr><th>Title</th><th>ATA</th><th>Status Symbol</th><th>Status</th><th>Reported Date</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let d of detail.defects" [routerLink]="['/defects', d.id]" class="clickable">
+        <td>{{ d.title }}</td><td>{{ d.ataChapter }}</td><td>{{ d.statusSymbol }}</td>
+        <td>{{ d.status }}</td><td>{{ d.reportedDate }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="!detail.defects.length" class="empty">No linked defects.</p>
+</div>
+
+<div *ngIf="detail" class="card">
+  <h2>سوابق تست / TI (Test Records)</h2>
+  <table *ngIf="detail.testRecords.length">
+    <thead><tr><th>Test Type</th><th>Performed By</th><th>Tested By</th><th>Inspector</th><th>Result</th><th>Test Date</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let t of detail.testRecords">
+        <td>{{ t.testType }}</td><td>{{ t.performedBy }}</td><td>{{ t.testedBy }}</td>
+        <td>{{ t.inspector }}</td><td>{{ t.result }}</td><td>{{ t.testDate }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="!detail.testRecords.length" class="empty">No test records yet — a passed test/TI record is required before this work order can be VERIFIED.</p>
+</div>

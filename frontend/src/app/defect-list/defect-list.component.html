@@ -16,7 +16,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let d of defects">
+    <tr *ngFor="let d of defects" [routerLink]="['/defects', d.id]" class="clickable">
       <td>{{ d.assetCode }}</td>
       <td>{{ d.title }}</td>
       <td>{{ d.ataChapter }}</td>
