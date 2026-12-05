@@ -28,7 +28,24 @@ docker compose up --build
 
 ## اجرای جداگانه (بدون Docker)
 
-بک‌اند (از پوشه `backend`):
+### بک‌اند با H2 (بدون نیاز به Postgres یا Docker)
+
+اگر Docker در دسترس نیست، بک‌اند را با پروفایل `h2` اجرا کنید؛ دیتابیس توکار
+(H2، در حافظه) است و همان مایگریشن‌های Flyway با همان داده ثابت نمونه
+(HELI-001 و HELI-002 و بقیه) روی آن اجرا می‌شود. داده با هر بار ری‌استارت
+تازه می‌شود.
+
+در IntelliJ: منوی Run ← Edit Configurations ← در فیلد Program arguments بنویسید:
+
+```
+--spring.profiles.active=h2
+```
+
+بعد Run کنید. برای دیدن داده‌ها، کنسول H2 در دسترس است:
+`http://localhost:8080/h2-console` — در فیلد JDBC URL بنویسید
+`jdbc:h2:mem:heli_maintenance`، نام کاربری `sa` و رمز خالی.
+
+بک‌اند (از پوشه `backend`) با Postgres:
 
 ```cmd
 mvn spring-boot:run

@@ -39,6 +39,14 @@
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <!-- Embedded database for local runs without Docker (profile "h2").
+             The Flyway migrations are plain standard SQL, so the same V1/V2/V3
+             run unchanged on H2 and load the same fixed seed data. -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
