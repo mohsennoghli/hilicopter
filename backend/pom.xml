@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.5</version>
+        <version>3.4.5</version>
         <relativePath/>
     </parent>
     <groupId>ir.negahdar</groupId>
@@ -15,7 +15,7 @@
     <name>heli-maintenance</name>
     <description>Helicopter maintenance (MRO) backend - DA 2408 form series, milestone 1</description>
     <properties>
-        <java.version>17</java.version>
+        <java.version>23</java.version>
     </properties>
     <dependencies>
         <dependency>

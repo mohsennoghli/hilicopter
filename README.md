@@ -6,14 +6,14 @@
 
 ## استک
 
-- بک‌اند: Java 17 + Spring Boot 3.2.5 + PostgreSQL 16 + Spring Data JPA + Flyway
+- بک‌اند: Java 23 + Spring Boot 3.4.5 + PostgreSQL 16 + Spring Data JPA + Flyway
 - فرانت: Angular 10.2 + TypeScript 3.9
 - استقرار: Docker Compose روی یک سرور (postgres + backend + frontend)
 
 ## پیش‌نیازها
 
 - Docker Desktop (برای اجرای کامل با یک دستور)
-- یا جداگانه: JDK 17 + Maven 3.9 و Node 14 (برای Angular 10)
+- یا جداگانه: JDK 23 + Maven 3.9 و Node 14 (برای Angular 10)
 
 ## اجرای سریع با Docker
 
