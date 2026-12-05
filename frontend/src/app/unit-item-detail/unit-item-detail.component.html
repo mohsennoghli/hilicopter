@@ -4,6 +4,7 @@
 <div *ngIf="item" class="card summary">
   <img [src]="imageFor(item)" [alt]="item.type" class="hero-img">
   <h1>{{ item.code }} — {{ item.type }}</h1>
+  <a class="print-btn" [routerLink]="['/unit-items', item.id, 'print']">🖨 چاپ فرم‌ها</a>
   <div class="summary-grid">
     <div><strong>Registration:</strong> {{ item.registration }}</div>
     <div><strong>Serial Number:</strong> {{ item.serialNumber }}</div>

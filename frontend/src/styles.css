@@ -96,3 +96,10 @@ button:hover { background: #0a5f53; }
 .error { color: #a12b2b; padding: 12px; background: #fbe3e3; border-radius: 4px; }
 .loading { color: #5b6b7a; padding: 12px; }
 .empty { color: #5b6b7a; padding: 12px; font-style: italic; }
+
+/* Print: only the form sheets print — app header, nav and buttons are hidden. */
+@media print {
+  body { background: #fff; }
+  .app-header { display: none !important; }
+  .container { max-width: none; padding: 0; margin: 0; }
+}

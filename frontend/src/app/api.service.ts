@@ -117,6 +117,33 @@ export interface RecurringDefect {
   createdDate: string;
 }
 
+export interface Cannibalization {
+  id: number;
+  cannibalizationNumber: string;
+  donorAssetCode: string;
+  receivingAssetCode: string;
+  partNumber: string;
+  partSerialNumber: string;
+  partNomenclature: string;
+  reason: string;
+  authorizationBy: string;
+  authorizedDate: string;
+  status: string;
+  removedDate: string;
+  installedDate: string;
+}
+
+export interface CarryForward {
+  id: number;
+  assetCode: string;
+  defectTitle: string;
+  reason: string;
+  carriedFromDate: string;
+  statusSymbol: string;
+  status: string;
+  createdDate: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private base = '/api';
@@ -169,5 +196,15 @@ export class ApiService {
   getModifications(assetId: number): Observable<Modification[]> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<Modification[]>(`${this.base}/modifications`, { params });
+  }
+
+  getCannibalizations(assetId: number): Observable<Cannibalization[]> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.get<Cannibalization[]>(`${this.base}/cannibalizations`, { params });
+  }
+
+  getCarryForwards(assetId: number): Observable<CarryForward[]> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.get<CarryForward[]>(`${this.base}/carry-forwards`, { params });
   }
 }

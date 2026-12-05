@@ -77,7 +77,17 @@ npm start
 | GET | /api/programs?assetId= | برنامه‌های بالگرد (فرم -16) |
 | GET | /api/inspections?assetId= | بازرسی‌های ویژه (فرم -18) |
 | GET | /api/modifications?assetId= | تغییرات و مدیفیکیشن (فرم -5) |
+| GET | /api/cannibalizations?assetId= | کنیبالیزیشن (قطعه از بالگرد اهداکننده) |
+| GET | /api/carry-forwards?assetId= | عیب‌های باز منتقل‌شده به جلو (Carry Forward) |
 | GET | /api/activity-cards | کارت‌های فعالیت |
+
+## چاپ فرم‌ها (Print)
+
+هر بالگرد یک صفحه چاپ دارد که همه فرم‌های استاندارد DA 2408 را با داده واقعی همان بالگرد، هر فرم روی یک برگه A4، نشان می‌دهد:
+
+- Log Book ،DA 2408-13 (اعلام خرابی)، DA 2408-14 (عیب تکرارشونده)، DA 2408-16 (برنامه‌ها)، DA 2408-18 (بازرسی‌های ویژه)، DA 2408-5 (مدیفیکیشن)، حکم کار (2408)، سوابق تاریخی (DA 2408-15)، کنیبالیزیشن و Carry Forward.
+
+نحوه استفاده: در صفحه جزئیات Unit Item روی دکمه «🖨 چاپ فرم‌ها» بزنید (مسیر `/unit-items/{id}/print`)، بعد روی دکمه چاپ در بالای صفحه بزنید؛ در پنجره چاپ مرورگر می‌توانید «Save as PDF» را انتخاب کنید تا خروجی PDF بگیرید. در چاپ، سربرگ برنامه و دکمه‌ها پنهان می‌شوند و فقط برگه‌های فرم چاپ می‌شوند. اگر فرمی داده ندارد، به‌جای برگه خالی جمله «No records» چاپ می‌شود. برای چاپ به هیچ کتابخانه اضافه‌ای نیاز نیست.
 
 ## داده نمونه
 
@@ -94,7 +104,7 @@ npm start
 helicopter-maintenance-skeleton/
   docker-compose.yml   .env.example   README.md
   backend/    (Spring Boot — pom.xml, src/main/java/ir/negahdar/heli, Flyway V1+V2+V3)
-  frontend/   (Angular 10 — src/app: unit-item-list, unit-item-detail, defect-list, work-order-list)
+  frontend/   (Angular 10 — src/app: unit-item-list, unit-item-detail, defect-list, work-order-list, print-forms)
 ```
 
 ### ماژول‌های بک‌اند (بر اساس فرایند اصلی، نه لایه فنی)

@@ -1,0 +1,203 @@
+<div class="print-toolbar no-print">
+  <a [routerLink]="['/unit-items', assetId]">← Back to Unit Item</a>
+  <button (click)="print()">🖨 Print / Save as PDF</button>
+</div>
+
+<div *ngIf="loading" class="loading no-print">Loading forms...</div>
+<div *ngIf="error" class="error no-print">{{ error }}</div>
+
+<ng-container *ngIf="item">
+  <ng-template #assetHeader>
+    <div class="asset-header">
+      <div><strong>Aircraft / Asset:</strong> {{ item.code }} — {{ item.name || item.type }}</div>
+      <div><strong>Serial No:</strong> {{ item.serialNumber }}</div>
+      <div><strong>Registration:</strong> {{ item.registration }}</div>
+      <div><strong>Total Hours:</strong> {{ item.totalHours }}</div>
+      <div><strong>Total Cycles:</strong> {{ item.totalCycles }}</div>
+      <div><strong>Status:</strong> {{ item.status }}</div>
+    </div>
+  </ng-template>
+
+  <ng-template #signatures>
+    <div class="signatures">
+      <div class="sig"><span>Prepared by</span><span class="sig-line"></span></div>
+      <div class="sig"><span>Approved by</span><span class="sig-line"></span></div>
+      <div class="sig"><span>Date</span><span class="sig-line"></span></div>
+    </div>
+  </ng-template>
+
+  <!-- DA 2408 — Log Book -->
+  <section class="sheet">
+    <h2>DA 2408 — Log Book</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <table *ngIf="logbook.length">
+      <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Flight Hours</th><th>Cycles</th><th>CRS Ref</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let e of logbook">
+          <td>{{ e.entryDate }}</td><td>{{ e.entryType }}</td><td>{{ e.description }}</td>
+          <td>{{ e.flightHours }}</td><td>{{ e.flightCycles }}</td><td>{{ e.crsReference }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="logbook.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- DA 2408-13 — Defect / Failure Report -->
+  <section class="sheet">
+    <h2>DA 2408-13 — Defect / Failure Report</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <table *ngIf="defects.length">
+      <thead><tr><th>Title</th><th>ATA Chapter</th><th>Status Symbol</th><th>Status</th><th>Reported Date</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let d of defects">
+          <td>{{ d.title }}</td><td>{{ d.ataChapter }}</td><td>{{ d.statusSymbol }}</td>
+          <td>{{ d.status }}</td><td>{{ d.reportedDate }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="defects.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- DA 2408-14 — Recurring Defects -->
+  <section class="sheet">
+    <h2>DA 2408-14 — Recurring Defects</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note">Defects reported on DA 2408-13 that repeated three times, or were moved here by user decision.</p>
+    <table *ngIf="recurringDefects.length">
+      <thead><tr><th>ATA Chapter</th><th>Failure Mode</th><th>Occurrences</th><th>Flight Segments Window</th><th>Recurring</th><th>Status</th><th>Created Date</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let r of recurringDefects">
+          <td>{{ r.ataChapter }}</td><td>{{ r.failureMode }}</td><td>{{ r.occurrenceCount }}</td>
+          <td>{{ r.flightSegmentsWindow }}</td><td>{{ r.recurring }}</td><td>{{ r.status }}</td><td>{{ r.createdDate }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="recurringDefects.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- DA 2408-16 — Maintenance Programs -->
+  <section class="sheet">
+    <h2>DA 2408-16 — Maintenance Programs</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note">Programs come from the Activity Card, where the maintenance work specifications are recorded.</p>
+    <table *ngIf="programs.length">
+      <thead><tr><th>Title</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let p of programs">
+          <td>{{ p.title }}</td><td>{{ p.intervalHours }}</td><td>{{ p.nextDueHours }}</td>
+          <td>{{ p.nextDueDate }}</td><td>{{ p.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="programs.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- DA 2408-18 — Equipment Inspection List -->
+  <section class="sheet">
+    <h2>DA 2408-18 — Equipment Inspection List</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note">Special inspections not done during scheduled inspections. This list stays in the log book and travels with the aircraft.</p>
+    <table *ngIf="inspections.length">
+      <thead><tr><th>Title</th><th>Interval (Hours)</th><th>Interval (Days)</th><th>Last Done</th><th>Next Due</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let i of inspections">
+          <td>{{ i.title }}</td><td>{{ i.intervalHours }}</td><td>{{ i.intervalDays }}</td>
+          <td>{{ i.lastDoneDate }}</td><td>{{ i.nextDueDate }}</td><td>{{ i.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="inspections.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- DA 2408-5 — Equipment Modification Record -->
+  <section class="sheet">
+    <h2>DA 2408-5 — Equipment Modification Record</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <table *ngIf="modifications.length">
+      <thead><tr><th>Number</th><th>Title</th><th>MWO Reference</th><th>Compliance</th><th>Applied Date</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let m of modifications">
+          <td>{{ m.modificationNumber }}</td><td>{{ m.title }}</td><td>{{ m.mwoReference }}</td>
+          <td>{{ m.complianceStatus }}</td><td>{{ m.appliedDate }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="modifications.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- DA 2408 — Work Order -->
+  <section class="sheet">
+    <h2>DA 2408 — Work Order</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <table *ngIf="workOrders.length">
+      <thead><tr><th>WO Number</th><th>Type</th><th>Priority</th><th>Status</th><th>Source</th><th>Station</th><th>Est. Hours</th><th>Actual Hours</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let w of workOrders">
+          <td>{{ w.woNumber }}</td><td>{{ w.type }}</td><td>{{ w.priority }}</td><td>{{ w.status }}</td>
+          <td>{{ w.source }}</td><td>{{ w.station }}</td><td>{{ w.estHours }}</td><td>{{ w.actualHours }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="workOrders.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- DA 2408-15 — Historical Record -->
+  <section class="sheet">
+    <h2>DA 2408-15 — Historical Record</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <table *ngIf="history.length">
+      <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Hours</th><th>Cycles</th><th>Reference</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let r of history">
+          <td>{{ r.eventDate }}</td><td>{{ r.recordType }}</td><td>{{ r.description }}</td>
+          <td>{{ r.hoursAtEvent }}</td><td>{{ r.cyclesAtEvent }}</td><td>{{ r.reference }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="history.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- Cannibalization -->
+  <section class="sheet">
+    <h2>Cannibalization Record</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note">Serviceable part removed from a donor aircraft and installed on a receiving aircraft.</p>
+    <table *ngIf="cannibalizations.length">
+      <thead><tr><th>Number</th><th>Donor Asset</th><th>Receiving Asset</th><th>Part No</th><th>Serial No</th><th>Reason</th><th>Authorized By</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let c of cannibalizations">
+          <td>{{ c.cannibalizationNumber }}</td><td>{{ c.donorAssetCode }}</td><td>{{ c.receivingAssetCode }}</td>
+          <td>{{ c.partNumber }}</td><td>{{ c.partSerialNumber }}</td><td>{{ c.reason }}</td>
+          <td>{{ c.authorizationBy }}</td><td>{{ c.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="cannibalizations.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- Carry Forward -->
+  <section class="sheet">
+    <h2>Carry Forward — Open Faults Carried Forward</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <table *ngIf="carryForwards.length">
+      <thead><tr><th>Defect</th><th>Reason</th><th>Carried From</th><th>Status Symbol</th><th>Status</th><th>Created Date</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let cf of carryForwards">
+          <td>{{ cf.defectTitle }}</td><td>{{ cf.reason }}</td><td>{{ cf.carriedFromDate }}</td>
+          <td>{{ cf.statusSymbol }}</td><td>{{ cf.status }}</td><td>{{ cf.createdDate }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="carryForwards.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+</ng-container>

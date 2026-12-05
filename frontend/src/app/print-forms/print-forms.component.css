@@ -1,0 +1,98 @@
+.print-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* One standard form = one A4 paper sheet. */
+.sheet {
+  background: #fff;
+  border: 1px solid #dfe6ec;
+  border-radius: 4px;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 3px rgba(11, 42, 74, 0.08);
+  page-break-after: always;
+}
+.sheet:last-of-type {
+  page-break-after: auto;
+}
+
+.sheet h2 {
+  font-size: 17px;
+  border-bottom: 2px solid #0b2a4a;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+
+.asset-header {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px 24px;
+  background: #f2f5f8;
+  border: 1px solid #dfe6ec;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.form-note {
+  color: #5b6b7a;
+  font-size: 13px;
+  font-style: italic;
+  margin: 0 0 12px;
+}
+
+.no-records {
+  color: #5b6b7a;
+  font-style: italic;
+  padding: 12px 0;
+}
+
+.signatures {
+  display: flex;
+  gap: 32px;
+  margin-top: 28px;
+}
+.sig {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  font-size: 12px;
+  color: #33475b;
+}
+.sig-line {
+  border-bottom: 1px solid #33475b;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .sheet {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    margin-bottom: 0;
+    width: 100%;
+  }
+
+  .sheet table {
+    font-size: 12px;
+  }
+
+  .sheet th {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}

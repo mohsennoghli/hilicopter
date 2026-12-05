@@ -4,19 +4,98 @@ import ir.negahdar.heli.common.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 @Service
 @Transactional(readOnly = true)
 public class ComponentServiceImpl implements ComponentService {
 
     private final PartRepository partRepository;
+    private final CannibalizationRepository cannibalizationRepository;
+    private final CarryForwardRepository carryForwardRepository;
 
-    public ComponentServiceImpl(PartRepository partRepository) {
+    public ComponentServiceImpl(PartRepository partRepository,
+                                CannibalizationRepository cannibalizationRepository,
+                                CarryForwardRepository carryForwardRepository) {
         this.partRepository = partRepository;
+        this.cannibalizationRepository = cannibalizationRepository;
+        this.carryForwardRepository = carryForwardRepository;
     }
 
     @Override
     public Part findPartById(Long id) {
         return partRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Part not found: " + id));
+    }
+
+    @Override
+    public List<CannibalizationDto> listCannibalizations(Long assetId) {
+        List<Cannibalization> rows;
+        if (assetId == null) {
+            rows = cannibalizationRepository.findAll();
+        } else {
+            // An asset can appear on either side of a cannibalization; merge both sides without duplicates.
+            Map<Long, Cannibalization> byId = new LinkedHashMap<>();
+            for (Cannibalization c : cannibalizationRepository.findByReceivingAssetId(assetId)) {
+                byId.put(c.getId(), c);
+            }
+            for (Cannibalization c : cannibalizationRepository.findByDonorAssetId(assetId)) {
+                byId.put(c.getId(), c);
+            }
+            rows = new ArrayList<>(byId.values());
+        }
+        rows.sort(Comparator.comparing(Cannibalization::getId));
+        List<CannibalizationDto> result = new ArrayList<>();
+        for (Cannibalization c : rows) {
+            result.add(toDto(c));
+        }
+        return result;
+    }
+
+    @Override
+    public List<CarryForwardDto> listCarryForwards(Long assetId) {
+        List<CarryForward> rows = assetId == null
+                ? carryForwardRepository.findAll()
+                : carryForwardRepository.findByAssetId(assetId);
+        rows.sort(Comparator.comparing(CarryForward::getId));
+        List<CarryForwardDto> result = new ArrayList<>();
+        for (CarryForward cf : rows) {
+            result.add(toDto(cf));
+        }
+        return result;
+    }
+
+    private CannibalizationDto toDto(Cannibalization c) {
+        Part part = c.getPart();
+        return new CannibalizationDto(
+                c.getId(),
+                c.getCannibalizationNumber(),
+                c.getDonorAsset() == null ? null : c.getDonorAsset().getCode(),
+                c.getReceivingAsset() == null ? null : c.getReceivingAsset().getCode(),
+                part == null ? null : part.getPartNumber(),
+                part == null ? null : part.getSerialNumber(),
+                part == null ? null : part.getNomenclature(),
+                c.getReason(),
+                c.getAuthorizationBy(),
+                c.getAuthorizedDate(),
+                c.getStatus(),
+                c.getRemovedDate(),
+                c.getInstalledDate());
+    }
+
+    private CarryForwardDto toDto(CarryForward cf) {
+        return new CarryForwardDto(
+                cf.getId(),
+                cf.getAsset() == null ? null : cf.getAsset().getCode(),
+                cf.getDefect() == null ? null : cf.getDefect().getTitle(),
+                cf.getReason(),
+                cf.getCarriedFromDate(),
+                cf.getStatusSymbol(),
+                cf.getStatus(),
+                cf.getCreatedDate());
     }
 }
