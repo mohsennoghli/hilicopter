@@ -8,5 +8,5 @@ import java.util.List;
 public interface RecurringDefectRepository extends JpaRepository<RecurringDefect, Long> {
 
     List<RecurringDefect> findByRecurringTrue();
-    List<RecurringDefect> findByHelicopterId(Long helicopterId);
+    List<RecurringDefect> findByAssetId(Long assetId);
 }

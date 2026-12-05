@@ -18,7 +18,7 @@ public class ProgramController {
     }
 
     @GetMapping
-    public List<ProgramDto> list(@RequestParam(required = false) Long helicopterId) {
-        return programService.listByHelicopter(helicopterId);
+    public List<ProgramDto> list(@RequestParam(required = false) Long assetId) {
+        return programService.listByAsset(assetId);
     }
 }

@@ -7,8 +7,8 @@ import java.util.List;
 @Repository
 public interface DefectRepository extends JpaRepository<Defect, Long> {
 
-    List<Defect> findByHelicopterId(Long helicopterId);
-    List<Defect> findByHelicopterIdAndStatus(Long helicopterId, DefectStatus status);
+    List<Defect> findByAssetId(Long assetId);
+    List<Defect> findByAssetIdAndStatus(Long assetId, DefectStatus status);
     List<Defect> findByStatus(DefectStatus status);
-    long countByHelicopterIdAndStatus(Long helicopterId, DefectStatus status);
+    long countByAssetIdAndStatus(Long assetId, DefectStatus status);
 }

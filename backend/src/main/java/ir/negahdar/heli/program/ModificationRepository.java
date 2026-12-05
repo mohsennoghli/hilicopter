@@ -9,5 +9,5 @@ import java.util.Optional;
 public interface ModificationRepository extends JpaRepository<Modification, Long> {
 
     Optional<Modification> findByModificationNumber(String modificationNumber);
-    List<Modification> findByHelicopterId(Long helicopterId);
+    List<Modification> findByAssetId(Long assetId);
 }

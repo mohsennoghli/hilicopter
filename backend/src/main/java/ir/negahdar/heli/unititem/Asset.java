@@ -15,8 +15,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "helicopters")
-public class Helicopter {
+@Table(name = "assets")
+public class Asset {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,6 +24,9 @@ public class Helicopter {
 
     @Column(nullable = false, unique = true, length = 50)
     private String code;
+
+    @Column(nullable = false, length = 200)
+    private String name;
 
     @Column(nullable = false, length = 100)
     private String type;
@@ -36,7 +39,7 @@ public class Helicopter {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = true)
-    private HelicopterStatus status;
+    private AssetStatus status;
 
     @Column(nullable = false, name = "total_hours")
     private BigDecimal totalHours;
@@ -53,7 +56,7 @@ public class Helicopter {
     @Column(nullable = false, name = "created_at")
     private LocalDateTime createdAt;
 
-    public Helicopter() {
+    public Asset() {
     }
 
     public Long getId() {
@@ -70,6 +73,14 @@ public class Helicopter {
 
     public void setCode(String code) {
         this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getType() {
@@ -96,11 +107,11 @@ public class Helicopter {
         this.registration = registration;
     }
 
-    public HelicopterStatus getStatus() {
+    public AssetStatus getStatus() {
         return status;
     }
 
-    public void setStatus(HelicopterStatus status) {
+    public void setStatus(AssetStatus status) {
         this.status = status;
     }
 

@@ -24,7 +24,7 @@ export class UnitItemDetailComponent implements OnInit {
     this.loading = true;
     this.api.getUnitItem(id).subscribe(
       item => { this.item = item; this.loading = false; },
-      () => { this.error = 'Failed to load helicopter.'; this.loading = false; }
+      () => { this.error = 'Failed to load asset.'; this.loading = false; }
     );
     this.api.getLogbook(id).subscribe(entries => this.logbook = entries);
     this.api.getHistory(id).subscribe(records => this.history = records);

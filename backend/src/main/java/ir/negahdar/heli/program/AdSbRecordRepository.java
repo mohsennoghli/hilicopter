@@ -7,6 +7,6 @@ import java.util.List;
 @Repository
 public interface AdSbRecordRepository extends JpaRepository<AdSbRecord, Long> {
 
-    List<AdSbRecord> findByHelicopterId(Long helicopterId);
+    List<AdSbRecord> findByAssetId(Long assetId);
     List<AdSbRecord> findByPartId(Long partId);
 }

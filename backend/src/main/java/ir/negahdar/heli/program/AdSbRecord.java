@@ -12,7 +12,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import ir.negahdar.heli.unititem.Helicopter;
+import ir.negahdar.heli.unititem.Asset;
 import ir.negahdar.heli.component.Part;
 
 @Entity
@@ -24,8 +24,8 @@ public class AdSbRecord {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "helicopter_id", nullable = true)
-    private Helicopter helicopter;
+    @JoinColumn(name = "asset_id", nullable = true)
+    private Asset asset;
 
     @ManyToOne
     @JoinColumn(name = "part_id", nullable = true)
@@ -65,12 +65,12 @@ public class AdSbRecord {
         this.id = id;
     }
 
-    public Helicopter getHelicopter() {
-        return helicopter;
+    public Asset getAsset() {
+        return asset;
     }
 
-    public void setHelicopter(Helicopter helicopter) {
-        this.helicopter = helicopter;
+    public void setAsset(Asset asset) {
+        this.asset = asset;
     }
 
     public Part getPart() {

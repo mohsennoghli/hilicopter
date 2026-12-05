@@ -6,7 +6,7 @@
 <table *ngIf="!loading && !error">
   <thead>
     <tr>
-      <th>Helicopter</th>
+      <th>Asset</th>
       <th>Title</th>
       <th>ATA Chapter</th>
       <th>Status Symbol</th>
@@ -16,7 +16,7 @@
   </thead>
   <tbody>
     <tr *ngFor="let d of defects">
-      <td>{{ d.helicopterCode }}</td>
+      <td>{{ d.assetCode }}</td>
       <td>{{ d.title }}</td>
       <td>{{ d.ataChapter }}</td>
       <td>{{ d.statusSymbol }}</td>

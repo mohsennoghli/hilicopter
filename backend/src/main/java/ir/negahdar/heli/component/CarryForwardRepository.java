@@ -7,6 +7,6 @@ import java.util.List;
 @Repository
 public interface CarryForwardRepository extends JpaRepository<CarryForward, Long> {
 
-    List<CarryForward> findByHelicopterId(Long helicopterId);
+    List<CarryForward> findByAssetId(Long assetId);
     List<CarryForward> findByDefectId(Long defectId);
 }

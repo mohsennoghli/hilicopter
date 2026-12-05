@@ -1,6 +1,6 @@
 package ir.negahdar.heli.unititem;
 
-public enum HelicopterStatus {
+public enum AssetStatus {
     AIRWORTHY,
     GROUNDED,
     IN_MAINTENANCE,

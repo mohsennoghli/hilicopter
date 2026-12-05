@@ -5,13 +5,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-public record HelicopterDetailDto(
+public record AssetDetailDto(
         Long id,
         String code,
+        String name,
         String type,
         String serialNumber,
         String registration,
-        HelicopterStatus status,
+        AssetStatus status,
         BigDecimal totalHours,
         Integer totalCycles,
         Integer totalLandings,

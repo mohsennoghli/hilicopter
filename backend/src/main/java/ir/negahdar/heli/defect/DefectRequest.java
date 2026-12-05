@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record DefectRequest(
-        @NotNull Long helicopterId,
+        @NotNull Long assetId,
         Long partId,
         @NotBlank @Size(max = 200) String title,
         String description,

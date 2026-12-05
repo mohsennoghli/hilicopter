@@ -22,8 +22,8 @@ public class LogbookEntry {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "helicopter_id", nullable = true)
-    private Helicopter helicopter;
+    @JoinColumn(name = "asset_id", nullable = true)
+    private Asset asset;
 
     @Column(nullable = false, name = "entry_date")
     private LocalDate entryDate;
@@ -61,12 +61,12 @@ public class LogbookEntry {
         this.id = id;
     }
 
-    public Helicopter getHelicopter() {
-        return helicopter;
+    public Asset getAsset() {
+        return asset;
     }
 
-    public void setHelicopter(Helicopter helicopter) {
-        this.helicopter = helicopter;
+    public void setAsset(Asset asset) {
+        this.asset = asset;
     }
 
     public LocalDate getEntryDate() {

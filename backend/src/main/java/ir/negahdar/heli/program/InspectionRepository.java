@@ -7,5 +7,5 @@ import java.util.List;
 @Repository
 public interface InspectionRepository extends JpaRepository<Inspection, Long> {
 
-    List<Inspection> findByHelicopterId(Long helicopterId);
+    List<Inspection> findByAssetId(Long assetId);
 }

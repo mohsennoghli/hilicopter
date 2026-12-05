@@ -12,7 +12,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import ir.negahdar.heli.unititem.Helicopter;
+import ir.negahdar.heli.unititem.Asset;
 
 @Entity
 @Table(name = "cannibalizations")
@@ -23,12 +23,12 @@ public class Cannibalization {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "donor_helicopter_id", nullable = true)
-    private Helicopter donorHelicopter;
+    @JoinColumn(name = "donor_asset_id", nullable = true)
+    private Asset donorAsset;
 
     @ManyToOne
-    @JoinColumn(name = "receiving_helicopter_id", nullable = true)
-    private Helicopter receivingHelicopter;
+    @JoinColumn(name = "receiving_asset_id", nullable = true)
+    private Asset receivingAsset;
 
     @ManyToOne
     @JoinColumn(name = "part_id", nullable = true)
@@ -70,20 +70,20 @@ public class Cannibalization {
         this.id = id;
     }
 
-    public Helicopter getDonorHelicopter() {
-        return donorHelicopter;
+    public Asset getDonorAsset() {
+        return donorAsset;
     }
 
-    public void setDonorHelicopter(Helicopter donorHelicopter) {
-        this.donorHelicopter = donorHelicopter;
+    public void setDonorAsset(Asset donorAsset) {
+        this.donorAsset = donorAsset;
     }
 
-    public Helicopter getReceivingHelicopter() {
-        return receivingHelicopter;
+    public Asset getReceivingAsset() {
+        return receivingAsset;
     }
 
-    public void setReceivingHelicopter(Helicopter receivingHelicopter) {
-        this.receivingHelicopter = receivingHelicopter;
+    public void setReceivingAsset(Asset receivingAsset) {
+        this.receivingAsset = receivingAsset;
     }
 
     public Part getPart() {

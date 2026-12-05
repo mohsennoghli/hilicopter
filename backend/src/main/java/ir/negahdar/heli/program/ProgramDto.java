@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 public record ProgramDto(
         Long id,
-        Long helicopterId,
+        Long assetId,
         Long activityCardId,
         String title,
         BigDecimal intervalHours,

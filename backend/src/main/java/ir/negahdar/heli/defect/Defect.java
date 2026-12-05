@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import ir.negahdar.heli.unititem.Helicopter;
+import ir.negahdar.heli.unititem.Asset;
 import ir.negahdar.heli.component.Part;
 import ir.negahdar.heli.common.StatusSymbol;
 import ir.negahdar.heli.workorder.WorkOrder;
@@ -27,8 +27,8 @@ public class Defect {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "helicopter_id", nullable = true)
-    private Helicopter helicopter;
+    @JoinColumn(name = "asset_id", nullable = true)
+    private Asset asset;
 
     @ManyToOne
     @JoinColumn(name = "part_id", nullable = true)
@@ -81,12 +81,12 @@ public class Defect {
         this.id = id;
     }
 
-    public Helicopter getHelicopter() {
-        return helicopter;
+    public Asset getAsset() {
+        return asset;
     }
 
-    public void setHelicopter(Helicopter helicopter) {
-        this.helicopter = helicopter;
+    public void setAsset(Asset asset) {
+        this.asset = asset;
     }
 
     public Part getPart() {

@@ -7,5 +7,5 @@ import java.util.List;
 @Repository
 public interface LogbookEntryRepository extends JpaRepository<LogbookEntry, Long> {
 
-    List<LogbookEntry> findByHelicopterIdOrderByEntryDateDesc(Long helicopterId);
+    List<LogbookEntry> findByAssetIdOrderByEntryDateDesc(Long assetId);
 }

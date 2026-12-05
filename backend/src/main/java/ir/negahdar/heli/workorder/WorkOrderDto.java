@@ -8,8 +8,8 @@ import java.time.LocalDateTime;
 public record WorkOrderDto(
         Long id,
         String woNumber,
-        Long helicopterId,
-        String helicopterCode,
+        Long assetId,
+        String assetCode,
         WorkOrderType type,
         WorkOrderPriority priority,
         WorkOrderStatus status,

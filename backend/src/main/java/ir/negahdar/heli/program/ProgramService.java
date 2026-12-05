@@ -5,7 +5,7 @@ import java.util.List;
 /** Planned-maintenance programme operations: programmes (-16) and activity cards. */
 public interface ProgramService {
 
-    List<ProgramDto> listByHelicopter(Long helicopterId);
+    List<ProgramDto> listByAsset(Long assetId);
 
     List<ActivityCardDto> listActivityCards(String ataChapter);
 }

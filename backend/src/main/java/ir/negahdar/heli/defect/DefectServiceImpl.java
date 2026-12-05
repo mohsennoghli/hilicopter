@@ -1,7 +1,7 @@
 package ir.negahdar.heli.defect;
 
 import ir.negahdar.heli.component.ComponentService;
-import ir.negahdar.heli.unititem.HelicopterService;
+import ir.negahdar.heli.unititem.AssetService;
 import ir.negahdar.heli.workorder.WorkOrderService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,30 +16,30 @@ public class DefectServiceImpl implements DefectService {
 
     private final DefectRepository defectRepository;
     private final RecurringDefectRepository recurringDefectRepository;
-    private final HelicopterService helicopterService;
+    private final AssetService assetService;
     private final ComponentService componentService;
     private final WorkOrderService workOrderService;
 
     public DefectServiceImpl(DefectRepository defectRepository,
                              RecurringDefectRepository recurringDefectRepository,
-                             HelicopterService helicopterService,
+                             AssetService assetService,
                              ComponentService componentService,
                              WorkOrderService workOrderService) {
         this.defectRepository = defectRepository;
         this.recurringDefectRepository = recurringDefectRepository;
-        this.helicopterService = helicopterService;
+        this.assetService = assetService;
         this.componentService = componentService;
         this.workOrderService = workOrderService;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<DefectDto> list(Long helicopterId, DefectStatus status) {
+    public List<DefectDto> list(Long assetId, DefectStatus status) {
         List<Defect> defects;
-        if (helicopterId != null && status != null) {
-            defects = defectRepository.findByHelicopterIdAndStatus(helicopterId, status);
-        } else if (helicopterId != null) {
-            defects = defectRepository.findByHelicopterId(helicopterId);
+        if (assetId != null && status != null) {
+            defects = defectRepository.findByAssetIdAndStatus(assetId, status);
+        } else if (assetId != null) {
+            defects = defectRepository.findByAssetId(assetId);
         } else if (status != null) {
             defects = defectRepository.findByStatus(status);
         } else {
@@ -51,7 +51,7 @@ public class DefectServiceImpl implements DefectService {
     @Override
     public DefectDto create(DefectRequest request) {
         Defect defect = new Defect();
-        defect.setHelicopter(helicopterService.findById(request.helicopterId()));
+        defect.setAsset(assetService.findById(request.assetId()));
         if (request.partId() != null) {
             defect.setPart(componentService.findPartById(request.partId()));
         }
@@ -76,7 +76,7 @@ public class DefectServiceImpl implements DefectService {
     public List<RecurringDefectDto> listRecurring() {
         return recurringDefectRepository.findByRecurringTrue().stream()
                 .map(r -> new RecurringDefectDto(r.getId(), r.getDefect().getId(),
-                        r.getHelicopter().getId(), r.getAtaChapter(), r.getFailureMode(),
+                        r.getAsset().getId(), r.getAtaChapter(), r.getFailureMode(),
                         r.getOccurrenceCount(), r.getFlightSegmentsWindow(), r.getRecurring(),
                         r.getStatus(), r.getCreatedDate()))
                 .toList();
@@ -84,12 +84,12 @@ public class DefectServiceImpl implements DefectService {
 
     @Override
     @Transactional(readOnly = true)
-    public long countOpenByHelicopterId(Long helicopterId) {
-        return defectRepository.countByHelicopterIdAndStatus(helicopterId, DefectStatus.OPEN);
+    public long countOpenByAssetId(Long assetId) {
+        return defectRepository.countByAssetIdAndStatus(assetId, DefectStatus.OPEN);
     }
 
     private DefectDto toDto(Defect d) {
-        return new DefectDto(d.getId(), d.getHelicopter().getId(), d.getHelicopter().getCode(),
+        return new DefectDto(d.getId(), d.getAsset().getId(), d.getAsset().getCode(),
                 d.getPart() == null ? null : d.getPart().getId(),
                 d.getTitle(), d.getDescription(), d.getAtaChapter(), d.getStatusSymbol(),
                 d.getStatus(), d.getReportedBy(), d.getFlightHoursAtReport(),

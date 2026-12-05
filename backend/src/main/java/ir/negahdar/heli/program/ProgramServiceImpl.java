@@ -1,6 +1,6 @@
 package ir.negahdar.heli.program;
 
-import ir.negahdar.heli.unititem.HelicopterService;
+import ir.negahdar.heli.unititem.AssetService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,21 +12,21 @@ public class ProgramServiceImpl implements ProgramService {
 
     private final ProgramRepository programRepository;
     private final ActivityCardRepository activityCardRepository;
-    private final HelicopterService helicopterService;
+    private final AssetService assetService;
 
     public ProgramServiceImpl(ProgramRepository programRepository,
                               ActivityCardRepository activityCardRepository,
-                              HelicopterService helicopterService) {
+                              AssetService assetService) {
         this.programRepository = programRepository;
         this.activityCardRepository = activityCardRepository;
-        this.helicopterService = helicopterService;
+        this.assetService = assetService;
     }
 
     @Override
-    public List<ProgramDto> listByHelicopter(Long helicopterId) {
-        if (helicopterId != null) {
-            helicopterService.findById(helicopterId);
-            return programRepository.findByHelicopterId(helicopterId).stream().map(this::toDto).toList();
+    public List<ProgramDto> listByAsset(Long assetId) {
+        if (assetId != null) {
+            assetService.findById(assetId);
+            return programRepository.findByAssetId(assetId).stream().map(this::toDto).toList();
         }
         return programRepository.findAll().stream().map(this::toDto).toList();
     }
@@ -40,7 +40,7 @@ public class ProgramServiceImpl implements ProgramService {
     }
 
     private ProgramDto toDto(Program p) {
-        return new ProgramDto(p.getId(), p.getHelicopter().getId(), p.getActivityCard().getId(),
+        return new ProgramDto(p.getId(), p.getAsset().getId(), p.getActivityCard().getId(),
                 p.getTitle(), p.getIntervalHours(), p.getIntervalCycles(), p.getIntervalDays(),
                 p.getLastDoneHours(), p.getLastDoneDate(), p.getNextDueHours(), p.getNextDueDate(),
                 p.getStatus());

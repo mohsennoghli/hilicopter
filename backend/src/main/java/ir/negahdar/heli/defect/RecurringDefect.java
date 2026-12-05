@@ -11,7 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
-import ir.negahdar.heli.unititem.Helicopter;
+import ir.negahdar.heli.unititem.Asset;
 
 @Entity
 @Table(name = "recurring_defects")
@@ -26,8 +26,8 @@ public class RecurringDefect {
     private Defect defect;
 
     @ManyToOne
-    @JoinColumn(name = "helicopter_id", nullable = true)
-    private Helicopter helicopter;
+    @JoinColumn(name = "asset_id", nullable = true)
+    private Asset asset;
 
     @Column(nullable = false, length = 10, name = "ata_chapter")
     private String ataChapter;
@@ -70,12 +70,12 @@ public class RecurringDefect {
         this.defect = defect;
     }
 
-    public Helicopter getHelicopter() {
-        return helicopter;
+    public Asset getAsset() {
+        return asset;
     }
 
-    public void setHelicopter(Helicopter helicopter) {
-        this.helicopter = helicopter;
+    public void setAsset(Asset asset) {
+        this.asset = asset;
     }
 
     public String getAtaChapter() {

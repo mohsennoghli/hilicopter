@@ -5,7 +5,7 @@ import java.util.List;
 /** Work-order (2408) operations: list, create, read, and lifecycle transitions. */
 public interface WorkOrderService {
 
-    List<WorkOrderDto> list(Long helicopterId, WorkOrderStatus status);
+    List<WorkOrderDto> list(Long assetId, WorkOrderStatus status);
 
     WorkOrderDto getById(Long id);
 

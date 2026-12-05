@@ -23,9 +23,9 @@ public class DefectController {
     }
 
     @GetMapping
-    public List<DefectDto> list(@RequestParam(required = false) Long helicopterId,
+    public List<DefectDto> list(@RequestParam(required = false) Long assetId,
                                 @RequestParam(required = false) DefectStatus status) {
-        return defectService.list(helicopterId, status);
+        return defectService.list(assetId, status);
     }
 
     @PostMapping

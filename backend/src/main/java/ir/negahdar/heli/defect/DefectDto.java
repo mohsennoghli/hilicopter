@@ -7,8 +7,8 @@ import java.time.LocalDate;
 
 public record DefectDto(
         Long id,
-        Long helicopterId,
-        String helicopterCode,
+        Long assetId,
+        String assetCode,
         Long partId,
         String title,
         String description,

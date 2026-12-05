@@ -6,7 +6,7 @@ import java.time.LocalDate;
 public record RecurringDefectDto(
         Long id,
         Long defectId,
-        Long helicopterId,
+        Long assetId,
         String ataChapter,
         String failureMode,
         Integer occurrenceCount,

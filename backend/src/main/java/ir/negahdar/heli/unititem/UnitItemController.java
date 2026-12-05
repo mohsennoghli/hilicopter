@@ -12,34 +12,34 @@ import java.util.List;
 @RequestMapping("/api/unit-items")
 public class UnitItemController {
 
-    private final HelicopterService helicopterService;
+    private final AssetService assetService;
 
-    public UnitItemController(HelicopterService helicopterService) {
-        this.helicopterService = helicopterService;
+    public UnitItemController(AssetService assetService) {
+        this.assetService = assetService;
     }
 
     @GetMapping
-    public List<HelicopterDto> list() {
-        return helicopterService.listAll();
+    public List<AssetDto> list() {
+        return assetService.listAll();
     }
 
     @GetMapping("/search")
-    public List<HelicopterDto> search(@RequestParam("q") String q) {
-        return helicopterService.search(q);
+    public List<AssetDto> search(@RequestParam("q") String q) {
+        return assetService.search(q);
     }
 
     @GetMapping("/{id}")
-    public HelicopterDetailDto getById(@PathVariable Long id) {
-        return helicopterService.getDetailById(id);
+    public AssetDetailDto getById(@PathVariable Long id) {
+        return assetService.getDetailById(id);
     }
 
     @GetMapping("/{id}/logbook")
     public List<LogbookEntryDto> logbook(@PathVariable Long id) {
-        return helicopterService.logbook(id);
+        return assetService.logbook(id);
     }
 
     @GetMapping("/{id}/history")
     public List<HistoricalRecordDto> history(@PathVariable Long id) {
-        return helicopterService.history(id);
+        return assetService.history(id);
     }
 }

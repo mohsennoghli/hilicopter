@@ -9,6 +9,6 @@ import java.util.Optional;
 public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long> {
 
     Optional<WorkOrder> findByWoNumber(String woNumber);
-    List<WorkOrder> findByHelicopterId(Long helicopterId);
-    List<WorkOrder> findByHelicopterIdAndStatus(Long helicopterId, WorkOrderStatus status);
+    List<WorkOrder> findByAssetId(Long assetId);
+    List<WorkOrder> findByAssetIdAndStatus(Long assetId, WorkOrderStatus status);
 }

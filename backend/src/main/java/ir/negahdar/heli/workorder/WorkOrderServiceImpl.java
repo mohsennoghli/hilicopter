@@ -2,7 +2,7 @@ package ir.negahdar.heli.workorder;
 
 import ir.negahdar.heli.common.exception.InvalidStateException;
 import ir.negahdar.heli.common.exception.ResourceNotFoundException;
-import ir.negahdar.heli.unititem.HelicopterService;
+import ir.negahdar.heli.unititem.AssetService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,21 +33,21 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     }
 
     private final WorkOrderRepository workOrderRepository;
-    private final HelicopterService helicopterService;
+    private final AssetService assetService;
 
-    public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository, HelicopterService helicopterService) {
+    public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository, AssetService assetService) {
         this.workOrderRepository = workOrderRepository;
-        this.helicopterService = helicopterService;
+        this.assetService = assetService;
     }
 
     @Transactional(readOnly = true)
     @Override
-    public List<WorkOrderDto> list(Long helicopterId, WorkOrderStatus status) {
+    public List<WorkOrderDto> list(Long assetId, WorkOrderStatus status) {
         List<WorkOrder> orders;
-        if (helicopterId != null && status != null) {
-            orders = workOrderRepository.findByHelicopterIdAndStatus(helicopterId, status);
-        } else if (helicopterId != null) {
-            orders = workOrderRepository.findByHelicopterId(helicopterId);
+        if (assetId != null && status != null) {
+            orders = workOrderRepository.findByAssetIdAndStatus(assetId, status);
+        } else if (assetId != null) {
+            orders = workOrderRepository.findByAssetId(assetId);
         } else {
             orders = workOrderRepository.findAll();
         }
@@ -67,7 +67,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         }
         WorkOrder order = new WorkOrder();
         order.setWoNumber(request.woNumber());
-        order.setHelicopter(helicopterService.findById(request.helicopterId()));
+        order.setAsset(assetService.findById(request.assetId()));
         order.setType(request.type());
         order.setPriority(request.priority());
         order.setStatus(request.status() == null ? WorkOrderStatus.DRAFT : request.status());
@@ -113,8 +113,8 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     }
 
     private WorkOrderDto toDto(WorkOrder o) {
-        return new WorkOrderDto(o.getId(), o.getWoNumber(), o.getHelicopter().getId(),
-                o.getHelicopter().getCode(),
+        return new WorkOrderDto(o.getId(), o.getWoNumber(), o.getAsset().getId(),
+                o.getAsset().getCode(),
                 o.getType(), o.getPriority(), o.getStatus(), o.getSource(), o.getStation(),
                 o.getPlannedStart(), o.getPlannedFinish(), o.getEstHours(), o.getActualHours(),
                 o.getOpenedDate(), o.getClosedDate(), o.getCrsBy(), o.getCrsDate());

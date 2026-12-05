@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 public record WorkOrderRequest(
         @NotBlank @Size(max = 50) String woNumber,
-        @NotNull Long helicopterId,
+        @NotNull Long assetId,
         @NotNull WorkOrderType type,
         @NotNull WorkOrderPriority priority,
         WorkOrderStatus status,

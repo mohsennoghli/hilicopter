@@ -7,6 +7,6 @@ import java.util.List;
 @Repository
 public interface ProgramRepository extends JpaRepository<Program, Long> {
 
-    List<Program> findByHelicopterId(Long helicopterId);
-    List<Program> findByHelicopterIdAndStatus(Long helicopterId, ProgramStatus status);
+    List<Program> findByAssetId(Long assetId);
+    List<Program> findByAssetIdAndStatus(Long assetId, ProgramStatus status);
 }

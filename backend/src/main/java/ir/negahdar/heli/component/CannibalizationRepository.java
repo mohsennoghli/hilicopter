@@ -9,6 +9,6 @@ import java.util.Optional;
 public interface CannibalizationRepository extends JpaRepository<Cannibalization, Long> {
 
     Optional<Cannibalization> findByCannibalizationNumber(String cannibalizationNumber);
-    List<Cannibalization> findByReceivingHelicopterId(Long helicopterId);
-    List<Cannibalization> findByDonorHelicopterId(Long helicopterId);
+    List<Cannibalization> findByReceivingAssetId(Long assetId);
+    List<Cannibalization> findByDonorAssetId(Long assetId);
 }

@@ -13,68 +13,68 @@ import java.util.Map;
 
 @Service
 @Transactional(readOnly = true)
-public class HelicopterServiceImpl implements HelicopterService {
+public class AssetServiceImpl implements AssetService {
 
-    private final HelicopterRepository helicopterRepository;
+    private final AssetRepository assetRepository;
     private final LogbookEntryRepository logbookEntryRepository;
     private final HistoricalRecordRepository historicalRecordRepository;
     // Deliberate, read-only cross-module query: the unit-item list shows the
-    // open-defect count per helicopter. It stays a repository read (not a
+    // open-defect count per asset. It stays a repository read (not a
     // DefectService call) so the core unititem module never depends on the
     // defect process module — the dependency direction stays one-way
     // (processes depend on the core, never the reverse).
     private final DefectRepository defectRepository;
     private final AssemblyRepository assemblyRepository;
 
-    public HelicopterServiceImpl(HelicopterRepository helicopterRepository,
+    public AssetServiceImpl(AssetRepository assetRepository,
                              LogbookEntryRepository logbookEntryRepository,
                              HistoricalRecordRepository historicalRecordRepository,
                              DefectRepository defectRepository,
                              AssemblyRepository assemblyRepository) {
-        this.helicopterRepository = helicopterRepository;
+        this.assetRepository = assetRepository;
         this.logbookEntryRepository = logbookEntryRepository;
         this.historicalRecordRepository = historicalRecordRepository;
         this.defectRepository = defectRepository;
         this.assemblyRepository = assemblyRepository;
     }
 
-    // Unit-item list: every helicopter is one unit item, identified by its unique code.
+    // Unit-item list: every asset is one unit item, identified by its unique code.
     @Override
-    public List<HelicopterDto> listAll() {
-        return helicopterRepository.findAll().stream().map(this::toDto).toList();
+    public List<AssetDto> listAll() {
+        return assetRepository.findAll().stream().map(this::toDto).toList();
     }
 
     @Override
-    public List<HelicopterDto> search(String q) {
+    public List<AssetDto> search(String q) {
         if (q == null || q.isBlank()) {
             return listAll();
         }
         String query = q.trim();
-        List<Helicopter> found = helicopterRepository.findByCode(query)
+        List<Asset> found = assetRepository.findByCode(query)
                 .map(List::of)
-                .orElseGet(() -> helicopterRepository.findBySerialNumber(query)
+                .orElseGet(() -> assetRepository.findBySerialNumber(query)
                         .map(List::of)
-                        .orElseGet(() -> helicopterRepository.findByTypeContainingIgnoreCase(query)));
+                        .orElseGet(() -> assetRepository.findByTypeContainingIgnoreCase(query)));
         return found.stream().map(this::toDto).toList();
     }
 
     @Override
-    public HelicopterDto getById(Long id) {
+    public AssetDto getById(Long id) {
         return toDto(findById(id));
     }
 
     @Override
-    public HelicopterDetailDto getDetailById(Long id) {
-        Helicopter h = findById(id);
-        return new HelicopterDetailDto(h.getId(), h.getCode(), h.getType(), h.getSerialNumber(),
+    public AssetDetailDto getDetailById(Long id) {
+        Asset h = findById(id);
+        return new AssetDetailDto(h.getId(), h.getCode(), h.getName(), h.getType(), h.getSerialNumber(),
                 h.getRegistration(), h.getStatus(), h.getTotalHours(), h.getTotalCycles(),
                 h.getTotalLandings(), h.getNextMaintenanceDue(), openDefectCount(h.getId()),
                 assemblyTree(h.getId()));
     }
 
     // Assembly configuration tree: roots are assemblies with no parent.
-    private List<AssemblyDto> assemblyTree(Long helicopterId) {
-        List<Assembly> all = assemblyRepository.findByHelicopterId(helicopterId);
+    private List<AssemblyDto> assemblyTree(Long assetId) {
+        List<Assembly> all = assemblyRepository.findByAssetId(assetId);
         Map<Long, List<AssemblyDto>> byParent = new HashMap<>();
         List<AssemblyDto> roots = new ArrayList<>();
         Map<Long, AssemblyDto> byId = new HashMap<>();
@@ -97,20 +97,20 @@ public class HelicopterServiceImpl implements HelicopterService {
         return roots;
     }
 
-    private long openDefectCount(Long helicopterId) {
-        return defectRepository.countByHelicopterIdAndStatus(helicopterId, DefectStatus.OPEN);
+    private long openDefectCount(Long assetId) {
+        return defectRepository.countByAssetIdAndStatus(assetId, DefectStatus.OPEN);
     }
 
     @Override
-    public Helicopter findById(Long id) {
-        return helicopterRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Helicopter not found: " + id));
+    public Asset findById(Long id) {
+        return assetRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Asset not found: " + id));
     }
 
     @Override
-    public List<LogbookEntryDto> logbook(Long helicopterId) {
-        findById(helicopterId);
-        return logbookEntryRepository.findByHelicopterIdOrderByEntryDateDesc(helicopterId).stream()
+    public List<LogbookEntryDto> logbook(Long assetId) {
+        findById(assetId);
+        return logbookEntryRepository.findByAssetIdOrderByEntryDateDesc(assetId).stream()
                 .map(e -> new LogbookEntryDto(e.getId(), e.getEntryDate(), e.getEntryType(),
                         e.getDescription(), e.getFlightHours(), e.getFlightCycles(),
                         e.getCrsReference(), e.getCreatedBy()))
@@ -118,9 +118,9 @@ public class HelicopterServiceImpl implements HelicopterService {
     }
 
     @Override
-    public List<HistoricalRecordDto> history(Long helicopterId) {
-        findById(helicopterId);
-        return historicalRecordRepository.findByHelicopterIdOrderByEventDateDesc(helicopterId).stream()
+    public List<HistoricalRecordDto> history(Long assetId) {
+        findById(assetId);
+        return historicalRecordRepository.findByAssetIdOrderByEventDateDesc(assetId).stream()
                 .map(r -> new HistoricalRecordDto(r.getId(),
                         r.getPart() == null ? null : r.getPart().getId(),
                         r.getRecordType(), r.getEventDate(), r.getDescription(),
@@ -128,8 +128,8 @@ public class HelicopterServiceImpl implements HelicopterService {
                 .toList();
     }
 
-    private HelicopterDto toDto(Helicopter h) {
-        return new HelicopterDto(h.getId(), h.getCode(), h.getType(), h.getSerialNumber(),
+    private AssetDto toDto(Asset h) {
+        return new AssetDto(h.getId(), h.getCode(), h.getName(), h.getType(), h.getSerialNumber(),
                 h.getRegistration(), h.getStatus(), h.getTotalHours(), h.getTotalCycles(),
                 h.getTotalLandings(), h.getNextMaintenanceDue(), openDefectCount(h.getId()));
     }

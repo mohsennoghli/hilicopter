@@ -21,8 +21,8 @@ public class Assembly {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "helicopter_id", nullable = true)
-    private Helicopter helicopter;
+    @JoinColumn(name = "asset_id", nullable = true)
+    private Asset asset;
 
     @ManyToOne
     @JoinColumn(name = "parent_assembly_id", nullable = true)
@@ -55,12 +55,12 @@ public class Assembly {
         this.id = id;
     }
 
-    public Helicopter getHelicopter() {
-        return helicopter;
+    public Asset getAsset() {
+        return asset;
     }
 
-    public void setHelicopter(Helicopter helicopter) {
-        this.helicopter = helicopter;
+    public void setAsset(Asset asset) {
+        this.asset = asset;
     }
 
     public Assembly getParentAssembly() {

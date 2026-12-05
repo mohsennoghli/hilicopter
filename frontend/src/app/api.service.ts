@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 export interface UnitItem {
   id: number;
   code: string;
+  name: string;
   type: string;
   serialNumber: string;
   registration: string;
@@ -51,7 +52,7 @@ export interface HistoryRecord {
 
 export interface Defect {
   id: number;
-  helicopterCode: string;
+  assetCode: string;
   title: string;
   ataChapter: string;
   statusSymbol: string;
@@ -62,7 +63,7 @@ export interface Defect {
 export interface WorkOrder {
   id: number;
   woNumber: string;
-  helicopterCode: string;
+  assetCode: string;
   type: string;
   priority: string;
   status: string;
@@ -84,7 +85,7 @@ export interface MaintenanceProgram {
 export interface RecurringDefect {
   id: number;
   defectId: number;
-  helicopterId: number;
+  assetId: number;
   ataChapter: string;
   failureMode: string;
   occurrenceCount: number;
@@ -133,8 +134,8 @@ export class ApiService {
     return this.http.get<WorkOrder[]>(`${this.base}/work-orders`);
   }
 
-  getPrograms(helicopterId: number): Observable<MaintenanceProgram[]> {
-    const params = new HttpParams().set('helicopterId', String(helicopterId));
+  getPrograms(assetId: number): Observable<MaintenanceProgram[]> {
+    const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<MaintenanceProgram[]>(`${this.base}/programs`, { params });
   }
 }

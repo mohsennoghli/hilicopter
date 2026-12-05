@@ -25,9 +25,9 @@ public class WorkOrderController {
     }
 
     @GetMapping
-    public List<WorkOrderDto> list(@RequestParam(required = false) Long helicopterId,
+    public List<WorkOrderDto> list(@RequestParam(required = false) Long assetId,
                                    @RequestParam(required = false) WorkOrderStatus status) {
-        return workOrderService.list(helicopterId, status);
+        return workOrderService.list(assetId, status);
     }
 
     @GetMapping("/{id}")
