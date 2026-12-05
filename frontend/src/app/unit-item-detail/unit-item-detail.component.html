@@ -2,6 +2,7 @@
 <div *ngIf="error" class="error">{{ error }}</div>
 
 <div *ngIf="item" class="card summary">
+  <img [src]="imageFor(item)" [alt]="item.type" class="hero-img">
   <h1>{{ item.code }} — {{ item.type }}</h1>
   <div class="summary-grid">
     <div><strong>Registration:</strong> {{ item.registration }}</div>
@@ -51,6 +52,45 @@
       </tr>
     </tbody>
   </table>
+</div>
+
+<div *ngIf="item" class="card">
+  <h2>Special Inspections (Form -18)</h2>
+  <table *ngIf="inspections.length">
+    <thead>
+      <tr><th>Title</th><th>Interval (Hours)</th><th>Interval (Days)</th><th>Last Done</th><th>Next Due</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let i of inspections">
+        <td>{{ i.title }}</td>
+        <td>{{ i.intervalHours }}</td>
+        <td>{{ i.intervalDays }}</td>
+        <td>{{ i.lastDoneDate }}</td>
+        <td>{{ i.nextDueDate }}</td>
+        <td>{{ i.status }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="inspections.length === 0" class="empty">No special inspections registered.</p>
+</div>
+
+<div *ngIf="item" class="card">
+  <h2>Modifications (Form -5)</h2>
+  <table *ngIf="modifications.length">
+    <thead>
+      <tr><th>Number</th><th>Title</th><th>MWO Reference</th><th>Compliance</th><th>Applied Date</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let m of modifications">
+        <td>{{ m.modificationNumber }}</td>
+        <td>{{ m.title }}</td>
+        <td>{{ m.mwoReference }}</td>
+        <td>{{ m.complianceStatus }}</td>
+        <td>{{ m.appliedDate }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="modifications.length === 0" class="empty">No modifications registered.</p>
 </div>
 
 <div *ngIf="item" class="card">

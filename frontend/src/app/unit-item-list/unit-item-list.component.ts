@@ -62,6 +62,11 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     this.router.navigate(['/unit-items', item.id]);
   }
 
+  /** Photo for the asset type; all seed assets are UH-60s for now. */
+  imageFor(item: UnitItem): string {
+    return 'assets/images/uh-60l.jpg';
+  }
+
   statusClass(status: string): string {
     switch ((status || '').toUpperCase()) {
       case 'SERVICEABLE': case 'ACTIVE': return 'badge-success';

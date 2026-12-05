@@ -51,6 +51,10 @@ VALUES ((SELECT id FROM assets WHERE code = 'HELI-001'),
 INSERT INTO inspections (asset_id, title, description, interval_hours, interval_days, last_done_date, next_due_date, status)
 VALUES ((SELECT id FROM assets WHERE code = 'HELI-001'), '25-hr Special Inspection', 'Special inspection not done during scheduled inspections: hydraulic and rotor checks.', 25, NULL, DATE '2026-12-01', DATE '2026-12-20', 'ACTIVE');
 
+-- Modification (-5): erosion strip on the main rotor blade
+INSERT INTO modifications (asset_id, modification_number, title, description, mwo_reference, compliance_status, applied_date)
+VALUES ((SELECT id FROM assets WHERE code = 'HELI-001'), 'MOD-2026-001', 'Main rotor blade erosion strip', 'Erosion strip fitted to the main rotor blades to protect the leading edge.', 'MWO-2026-014', 'APPLIED', DATE '2026-01-20');
+
 -- Work order WO-0001 (DA 2407 work order), opened from the pilot defect
 INSERT INTO work_orders (wo_number, asset_id, type, priority, status, source, station, planned_start, planned_finish, est_hours, actual_hours, opened_date, closed_date, crs_by, crs_date)
 VALUES ('WO-0001', (SELECT id FROM assets WHERE code = 'HELI-001'), 'UNSCHEDULED', 'URGENT', 'IN_PROGRESS', 'PILOT_DEFECT', 'Main Hangar', TIMESTAMP '2026-12-05 08:00:00', TIMESTAMP '2026-12-06 17:00:00', 8.0, NULL, DATE '2026-12-05', NULL, NULL, NULL);

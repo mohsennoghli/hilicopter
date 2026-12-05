@@ -82,6 +82,28 @@ export interface MaintenanceProgram {
   status: string;
 }
 
+export interface Inspection {
+  id: number;
+  assetId: number;
+  title: string;
+  description: string;
+  intervalHours: number;
+  intervalDays: number;
+  lastDoneDate: string;
+  nextDueDate: string;
+  status: string;
+}
+
+export interface Modification {
+  id: number;
+  assetId: number;
+  modificationNumber: string;
+  title: string;
+  mwoReference: string;
+  complianceStatus: string;
+  appliedDate: string;
+}
+
 export interface RecurringDefect {
   id: number;
   defectId: number;
@@ -137,5 +159,15 @@ export class ApiService {
   getPrograms(assetId: number): Observable<MaintenanceProgram[]> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<MaintenanceProgram[]>(`${this.base}/programs`, { params });
+  }
+
+  getInspections(assetId: number): Observable<Inspection[]> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.get<Inspection[]>(`${this.base}/inspections`, { params });
+  }
+
+  getModifications(assetId: number): Observable<Modification[]> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.get<Modification[]>(`${this.base}/modifications`, { params });
   }
 }

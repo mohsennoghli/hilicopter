@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
-import { ApiService, Assembly, HistoryRecord, LogbookEntry, MaintenanceProgram, UnitItemDetail } from '../api.service';
+import { ApiService, Assembly, HistoryRecord, Inspection, LogbookEntry, MaintenanceProgram, Modification, UnitItemDetail } from '../api.service';
 
 @Component({
   selector: 'app-unit-item-detail',
@@ -13,6 +13,8 @@ export class UnitItemDetailComponent implements OnInit {
   logbook: LogbookEntry[] = [];
   history: HistoryRecord[] = [];
   programs: MaintenanceProgram[] = [];
+  inspections: Inspection[] = [];
+  modifications: Modification[] = [];
   loading = false;
   error = '';
   activeTab: 'logbook' | 'history' = 'logbook';
@@ -29,6 +31,13 @@ export class UnitItemDetailComponent implements OnInit {
     this.api.getLogbook(id).subscribe(entries => this.logbook = entries);
     this.api.getHistory(id).subscribe(records => this.history = records);
     this.api.getPrograms(id).subscribe(list => this.programs = list);
+    this.api.getInspections(id).subscribe(list => this.inspections = list);
+    this.api.getModifications(id).subscribe(list => this.modifications = list);
+  }
+
+  /** Photo for the asset type; all seed assets are UH-60s for now. */
+  imageFor(item: { type: string }): string {
+    return 'assets/images/uh-60l.jpg';
   }
 
   setTab(tab: 'logbook' | 'history'): void {
