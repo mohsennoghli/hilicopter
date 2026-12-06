@@ -137,6 +137,7 @@
         <span>Open Defects (Form -13)</span><span class="count-badge">{{ defectsOpen.length }}</span><span class="chev">{{ openSection === 'defects-open' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'defects-open'">
+        <a class="btn-new" [routerLink]="['/defects/new']" [queryParams]="{ assetId: item.id }">+ Report New Defect</a>
         <table *ngIf="defectsOpen.length">
           <thead>
             <tr><th>Title</th><th>ATA</th><th>Symbol</th><th>Status</th><th>Reported</th></tr>

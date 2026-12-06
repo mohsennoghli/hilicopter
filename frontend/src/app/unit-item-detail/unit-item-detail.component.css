@@ -10,6 +10,19 @@
   background: #0083c7;
   text-decoration: none;
 }
+.btn-new {
+  display: inline-block;
+  padding: 6px 14px;
+  background: #0096e6;
+  color: #fff;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.btn-new:hover {
+  background: #0083c7;
+  text-decoration: none;
+}
 
 /* CAMP AHM single-aircraft view: identity card left, KPI grid right. */
 .aircraft-view {

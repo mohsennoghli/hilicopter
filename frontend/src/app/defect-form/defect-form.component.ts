@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 
 import { ApiService, DefectRequest, UnitItem, WorkOrder } from '../api.service';
 
@@ -15,6 +15,11 @@ export class DefectFormComponent implements OnInit {
   error = '';
 
   form: DefectRequest = this.emptyForm();
+
+  /** Asset id passed from an aircraft's Log Book (?assetId=): the form
+   *  preselects that aircraft, and after saving it returns to its
+   *  detail page instead of the global defects list. */
+  returnAssetId: number | null = null;
 
   /** Status symbols (DA Pam 95-4): once entered a symbol is never erased;
    *  it can only be raised in severity, never lowered. */
@@ -90,9 +95,15 @@ export class DefectFormComponent implements OnInit {
     { value: 'W', label: 'W — Armament' }
   ];
 
-  constructor(private api: ApiService, private router: Router) { }
+  constructor(private api: ApiService, private router: Router, private route: ActivatedRoute) { }
 
   ngOnInit(): void {
+    const assetIdParam = this.route.snapshot.queryParamMap.get('assetId');
+    const assetId = assetIdParam ? Number(assetIdParam) : NaN;
+    if (Number.isFinite(assetId)) {
+      this.form.assetId = assetId;
+      this.returnAssetId = assetId;
+    }
     this.loading = true;
     this.api.getUnitItems().subscribe(
       list => { this.assets = list; this.loading = false; },
@@ -115,7 +126,13 @@ export class DefectFormComponent implements OnInit {
     this.error = '';
     const payload: DefectRequest = { ...this.form, workOrderId: this.form.workOrderId || null, reportedDate: this.form.reportedDate || null };
     this.api.createDefect(payload).subscribe(
-      () => this.router.navigate(['/defects']),
+      () => {
+        if (this.returnAssetId != null) {
+          this.router.navigate(['/unit-items', this.returnAssetId]);
+        } else {
+          this.router.navigate(['/defects']);
+        }
+      },
       err => { this.error = (err && err.error && err.error.message) || 'Failed to register defect.'; }
     );
   }
