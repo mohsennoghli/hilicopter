@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CarryForward, Defect, HistoryRecord, Inspection, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, RecurringDefect, TestRecord, UnitItemDetail, WorkOrder } from '../api.service';
+import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CarryForward, Defect, HistoryRecord, Inspection, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, RecurringDefect, TestRecord, UnitItemDetail, WorkOrder } from '../api.service';
 
 @Component({
   selector: 'app-unit-item-detail',
@@ -30,6 +30,12 @@ export class UnitItemDetailComponent implements OnInit {
   testRecords: TestRecord[] = [];
   loading = false;
   error = '';
+  partStatuses = ['INSTALLED', 'SERVICEABLE', 'UNSERVICEABLE', 'IN_REPAIR', 'SCRAPPED', 'QUARANTINED'];
+  /** True while the register-part form is open as a modal dialog. */
+  partModalOpen = false;
+  /** Save error of the register-part form; shown inside the modal only. */
+  partError = '';
+  partForm: Partial<PartRequest> = this.emptyPartForm();
   activeTab: 'logbook' | 'history' = 'logbook';
   /** Which accordion section is open inside the active tab. */
   openSection = 'logbook-entries';
@@ -185,6 +191,62 @@ export class UnitItemDetailComponent implements OnInit {
       case 'COMPLIED': return 'pill-ok';
       default: return 'pill-neutral';
     }
+  }
+
+  /** Assemblies of this asset as a flat dropdown list (indented by tree depth). */
+  get flatAssemblies(): { id: number; label: string }[] {
+    const out: { id: number; label: string }[] = [];
+    const walk = (list: Assembly[], depth: number): void => {
+      for (const a of list || []) {
+        out.push({ id: a.id, label: '— '.repeat(depth) + a.name + ' (' + a.code + ')' });
+        walk(a.children || [], depth + 1);
+      }
+    };
+    walk(this.item ? this.item.assemblies : [], 0);
+    return out;
+  }
+
+  emptyPartForm(): Partial<PartRequest> {
+    return {
+      assemblyId: null, partNumber: '', serialNumber: '', nomenclature: '', manufacturer: '',
+      status: 'INSTALLED', tsnHours: 0, csnCycles: 0, tsoHours: 0,
+      lifeLimitHours: null, lifeLimitCycles: null, lifeLimitDate: '',
+      releaseCertNumber: '', installedDate: ''
+    };
+  }
+
+  startCreatePart(): void {
+    this.partForm = this.emptyPartForm();
+    this.partError = '';
+    this.partModalOpen = true;
+  }
+
+  cancelPart(): void {
+    this.partForm = this.emptyPartForm();
+    this.partModalOpen = false;
+  }
+
+  /** Reload the parts list (and their life extensions) after a part is registered. */
+  private reloadParts(): void {
+    if (this.item == null) { return; }
+    const id = this.item.id;
+    this.api.getParts(id).subscribe(list => this.parts = list);
+    this.api.getLifeExtensions(undefined, id).subscribe(list => this.lifeExtensions = list);
+  }
+
+  savePart(): void {
+    this.partError = '';
+    const payload = {
+      ...this.partForm,
+      manufacturer: this.partForm.manufacturer || null,
+      lifeLimitDate: this.partForm.lifeLimitDate || null,
+      releaseCertNumber: this.partForm.releaseCertNumber || null,
+      installedDate: this.partForm.installedDate || null
+    };
+    this.api.createPart(payload).subscribe(
+      () => { this.cancelPart(); this.reloadParts(); },
+      err => { this.partError = (err && err.error && err.error.message) || 'Failed to register part.'; }
+    );
   }
 
   setTab(tab: 'logbook' | 'history'): void {

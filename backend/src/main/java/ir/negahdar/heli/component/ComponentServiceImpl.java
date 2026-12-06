@@ -1,11 +1,16 @@
 package ir.negahdar.heli.component;
 
+import ir.negahdar.heli.common.exception.InvalidStateException;
 import ir.negahdar.heli.common.exception.ResourceNotFoundException;
 import ir.negahdar.heli.defect.Defect;
+import ir.negahdar.heli.unititem.Assembly;
+import ir.negahdar.heli.unititem.AssemblyRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -19,19 +24,53 @@ public class ComponentServiceImpl implements ComponentService {
     private final PartRepository partRepository;
     private final CannibalizationRepository cannibalizationRepository;
     private final CarryForwardRepository carryForwardRepository;
+    private final AssemblyRepository assemblyRepository;
 
     public ComponentServiceImpl(PartRepository partRepository,
                                 CannibalizationRepository cannibalizationRepository,
-                                CarryForwardRepository carryForwardRepository) {
+                                CarryForwardRepository carryForwardRepository,
+                                AssemblyRepository assemblyRepository) {
         this.partRepository = partRepository;
         this.cannibalizationRepository = cannibalizationRepository;
         this.carryForwardRepository = carryForwardRepository;
+        this.assemblyRepository = assemblyRepository;
     }
 
     @Override
     public Part findPartById(Long id) {
         return partRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Part not found: " + id));
+    }
+
+    @Override
+    @Transactional
+    public PartDto createPart(PartRequest request) {
+        if (partRepository.findBySerialNumber(request.serialNumber()).isPresent()) {
+            throw new InvalidStateException("Serial number already exists: " + request.serialNumber());
+        }
+        Assembly assembly = assemblyRepository.findById(request.assemblyId())
+                .orElseThrow(() -> new ResourceNotFoundException("Assembly not found: " + request.assemblyId()));
+        Part part = new Part();
+        part.setAssembly(assembly);
+        part.setPartNumber(request.partNumber());
+        part.setSerialNumber(request.serialNumber());
+        part.setNomenclature(request.nomenclature());
+        part.setManufacturer(request.manufacturer());
+        part.setStatus(request.status() == null ? PartStatus.INSTALLED : request.status());
+        part.setTsnHours(request.tsnHours() == null ? BigDecimal.ZERO : request.tsnHours());
+        part.setCsnCycles(request.csnCycles() == null ? 0 : request.csnCycles());
+        part.setTsoHours(request.tsoHours() == null ? BigDecimal.ZERO : request.tsoHours());
+        part.setLifeLimitHours(request.lifeLimitHours());
+        part.setLifeLimitCycles(request.lifeLimitCycles());
+        part.setLifeLimitDate(request.lifeLimitDate());
+        // A part is life-limited when any of the three limits is set.
+        part.setLifeLimited(request.lifeLimitHours() != null
+                || request.lifeLimitCycles() != null
+                || request.lifeLimitDate() != null);
+        part.setReleaseCertNumber(request.releaseCertNumber());
+        part.setInstalledDate(request.installedDate());
+        part.setCreatedAt(LocalDateTime.now());
+        return toPartDto(partRepository.save(part));
     }
 
     @Override

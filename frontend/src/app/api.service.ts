@@ -280,6 +280,48 @@ export interface LifeExtension {
   status: string;
 }
 
+export interface AssetRequest {
+  code: string;
+  name: string;
+  type: string;
+  serialNumber: string;
+  registration?: string;
+  status?: string;
+  totalHours?: number;
+  totalCycles?: number;
+  nextMaintenanceDue?: string;
+}
+
+export interface WorkOrderRequest {
+  woNumber: string;
+  assetId: number;
+  type: string;
+  priority: string;
+  source: string;
+  station?: string;
+  plannedStart?: string;
+  plannedFinish?: string;
+  estHours?: number;
+  actualHours?: number;
+}
+
+export interface PartRequest {
+  assemblyId: number;
+  partNumber: string;
+  serialNumber: string;
+  nomenclature: string;
+  manufacturer?: string;
+  status?: string;
+  tsnHours?: number;
+  csnCycles?: number;
+  tsoHours?: number;
+  lifeLimitHours?: number;
+  lifeLimitCycles?: number;
+  lifeLimitDate?: string;
+  releaseCertNumber?: string;
+  installedDate?: string;
+}
+
 export interface DefectRequest {
   assetId: number;
   partId?: number;
@@ -376,6 +418,10 @@ export class ApiService {
     return this.http.get<UnitItem[]>(`${this.base}/unit-items`);
   }
 
+  createAsset(a: Partial<AssetRequest>): Observable<UnitItem> {
+    return this.http.post<UnitItem>(`${this.base}/unit-items`, a);
+  }
+
   searchUnitItems(q: string): Observable<UnitItem[]> {
     const params = new HttpParams().set('q', q);
     return this.http.get<UnitItem[]>(`${this.base}/unit-items/search`, { params });
@@ -458,6 +504,10 @@ export class ApiService {
     return this.http.get<WorkOrderDetail>(`${this.base}/work-orders/${id}/detail`);
   }
 
+  createWorkOrder(w: WorkOrderRequest): Observable<WorkOrder> {
+    return this.http.post<WorkOrder>(`${this.base}/work-orders`, w);
+  }
+
   getPrograms(assetId: number): Observable<MaintenanceProgram[]> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<MaintenanceProgram[]>(`${this.base}/programs`, { params });
@@ -527,6 +577,10 @@ export class ApiService {
   getParts(assetId: number): Observable<PartItem[]> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<PartItem[]>(`${this.base}/parts`, { params });
+  }
+
+  createPart(p: Partial<PartRequest>): Observable<PartItem> {
+    return this.http.post<PartItem>(`${this.base}/parts`, p);
   }
 
   getLifeExtensions(partId?: number, assetId?: number): Observable<LifeExtension[]> {

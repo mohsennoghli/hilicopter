@@ -99,3 +99,8 @@
 .section-body { padding: 12px; }
 .section-body table { margin-bottom: 0; }
 .section-body h3 { font-size: 14px; margin: 16px 0 8px; }
+
+/* Modal form labels (same as the other modal list pages). */
+.modal-body form label { display: block; margin-bottom: 10px; }
+.modal-body form input, .modal-body form select { display: block; width: 100%; max-width: 480px; margin-top: 4px; }
+.modal-body .form-actions { margin-top: 12px; display: flex; gap: 8px; }

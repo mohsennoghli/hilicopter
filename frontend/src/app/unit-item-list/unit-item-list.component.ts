@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Subject, forkJoin, of } from 'rxjs';
 import { catchError, takeUntil } from 'rxjs/operators';
 
-import { ApiService, Inspection, MaintenanceProgram, PartItem, UnitItem, WorkOrder } from '../api.service';
+import { ApiService, AssetRequest, Inspection, MaintenanceProgram, PartItem, UnitItem, WorkOrder } from '../api.service';
 
 @Component({
   selector: 'app-unit-item-list',
@@ -26,6 +26,14 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   filterSerial = '';
   filterRegistration = '';
   filterStatus = '';
+  /** New-asset form values (type/status dropdowns). */
+  assetTypes = ['UH-60', 'CH-47F', 'AH-64', 'Bell 212'];
+  assetStatuses = ['AIRWORTHY', 'GROUNDED', 'IN_MAINTENANCE', 'RETIRED'];
+  /** True while the new-asset form is open as a modal dialog. */
+  assetModalOpen = false;
+  /** Save error of the new-asset form; shown inside the modal only. */
+  assetError = '';
+  assetForm: Partial<AssetRequest> = this.emptyAssetForm();
   /** Fleet KPI strip (CAMP AHM dashboard cards), computed from real API data. */
   kpiTotal = 0;
   kpiOpenDefects = 0;
@@ -89,6 +97,37 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   onPageChange(p: number): void { this.page = p; }
 
   onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; }
+
+  emptyAssetForm(): Partial<AssetRequest> {
+    return {
+      code: '', name: '', type: 'UH-60', serialNumber: '', registration: '',
+      status: 'AIRWORTHY', totalHours: 0, totalCycles: 0, nextMaintenanceDue: ''
+    };
+  }
+
+  startCreateAsset(): void {
+    this.assetForm = this.emptyAssetForm();
+    this.assetError = '';
+    this.assetModalOpen = true;
+  }
+
+  cancelAsset(): void {
+    this.assetForm = this.emptyAssetForm();
+    this.assetModalOpen = false;
+  }
+
+  saveAsset(): void {
+    this.assetError = '';
+    const payload = {
+      ...this.assetForm,
+      registration: this.assetForm.registration || null,
+      nextMaintenanceDue: this.assetForm.nextMaintenanceDue || null
+    };
+    this.api.createAsset(payload).subscribe(
+      () => { this.cancelAsset(); this.loadAll(); },
+      err => { this.assetError = (err && err.error && err.error.message) || 'Failed to register asset.'; }
+    );
+  }
 
   openDetail(item: UnitItem): void {
     this.router.navigate(['/unit-items', item.id]);

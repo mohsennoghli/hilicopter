@@ -1,11 +1,14 @@
 package ir.negahdar.heli.unititem;
 
+import ir.negahdar.heli.common.exception.InvalidStateException;
 import ir.negahdar.heli.common.exception.ResourceNotFoundException;
 import ir.negahdar.heli.defect.DefectStatus;
 import ir.negahdar.heli.defect.DefectRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -39,6 +42,32 @@ public class AssetServiceImpl implements AssetService {
     }
 
     // Unit-item list: every asset is one unit item, identified by its unique code.
+    @Override
+    @Transactional
+    public AssetDto create(AssetRequest request) {
+        if (assetRepository.findByCode(request.code()).isPresent()) {
+            throw new InvalidStateException("Asset code already exists: " + request.code());
+        }
+        if (assetRepository.findBySerialNumber(request.serialNumber()).isPresent()) {
+            throw new InvalidStateException("Serial number already exists: " + request.serialNumber());
+        }
+        Asset asset = new Asset();
+        asset.setCode(request.code());
+        asset.setName(request.name());
+        asset.setType(request.type());
+        asset.setSerialNumber(request.serialNumber());
+        asset.setRegistration(request.registration());
+        asset.setStatus(request.status() == null ? AssetStatus.AIRWORTHY : request.status());
+        asset.setTotalHours(request.totalHours() == null ? BigDecimal.ZERO : request.totalHours());
+        int cycles = request.totalCycles() == null ? 0 : request.totalCycles();
+        asset.setTotalCycles(cycles);
+        // Landings track cycles: a new asset has made as many landings as cycles.
+        asset.setTotalLandings(cycles);
+        asset.setNextMaintenanceDue(request.nextMaintenanceDue());
+        asset.setCreatedAt(LocalDateTime.now());
+        return toDto(assetRepository.save(asset));
+    }
+
     @Override
     public List<AssetDto> listAll() {
         return assetRepository.findAll().stream().map(this::toDto).toList();

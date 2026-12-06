@@ -10,6 +10,9 @@ public interface ComponentService {
 
     Part findPartById(Long id);
 
+    /** Register a serialized sub-assembly part (serial number must be unique). */
+    PartDto createPart(PartRequest request);
+
     /** All parts; only life-limited ones when lifeLimited is true. */
     List<PartDto> listParts(Boolean lifeLimited);
 

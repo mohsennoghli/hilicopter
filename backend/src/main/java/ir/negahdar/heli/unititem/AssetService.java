@@ -2,8 +2,10 @@ package ir.negahdar.heli.unititem;
 
 import java.util.List;
 
-/** Unit-item (asset) operations: list, search, detail, logbook and history views. */
+/** Unit-item (asset) operations: register, list, search, detail, logbook and history views. */
 public interface AssetService {
+
+    AssetDto create(AssetRequest request);
 
     List<AssetDto> listAll();
 

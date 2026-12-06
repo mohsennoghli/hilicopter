@@ -184,6 +184,7 @@
         <span>Open Work Orders (2408)</span><span class="count-badge">{{ workOrdersOpen.length }}</span><span class="chev">{{ openSection === 'work-orders-open' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'work-orders-open'">
+        <a class="btn-new" [routerLink]="['/work-orders/new']" [queryParams]="{ assetId: item.id }">+ New Work Order</a>
         <table *ngIf="workOrdersOpen.length">
           <thead>
             <tr><th>WO No.</th><th>Type</th><th>Priority</th><th>Status</th><th>Station</th></tr>
@@ -353,6 +354,7 @@
       </button>
       <div class="section-body" *ngIf="openSection === 'parts'">
         <p>Warning when ≤10% of life (hours/cycles) remains, or the calendar life limit falls within 30 days.</p>
+        <button type="button" (click)="startCreatePart()">+ Register Part</button>
         <table *ngIf="parts.length">
           <thead>
             <tr><th>Part</th><th>Serial</th><th>TSN (h)</th><th>CSN</th><th>Limit (h)</th><th>Limit (cycles)</th><th>Limit Date</th><th>Remaining</th><th></th></tr>
@@ -481,6 +483,53 @@
         </table>
         <p *ngIf="cannibalizations.length === 0" class="empty">No cannibalizations.</p>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="partModalOpen" (click)="cancelPart()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>Register Part</h2>
+      <button type="button" class="modal-close" (click)="cancelPart()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="partError" class="error">{{ partError }}</div>
+      <form (ngSubmit)="savePart()">
+        <label>Parent Assembly *
+          <select [(ngModel)]="partForm.assemblyId" name="partAssembly" required>
+            <option [ngValue]="null">— Select —</option>
+            <option *ngFor="let a of flatAssemblies" [ngValue]="a.id">{{ a.label }}</option>
+          </select>
+        </label>
+        <label>Part Number *
+          <input type="text" [(ngModel)]="partForm.partNumber" name="partNumber" required>
+        </label>
+        <label>Serial Number *
+          <input type="text" [(ngModel)]="partForm.serialNumber" name="partSerial" required>
+        </label>
+        <label>Nomenclature *
+          <input type="text" [(ngModel)]="partForm.nomenclature" name="partNomenclature" required>
+        </label>
+        <label>Manufacturer <input type="text" [(ngModel)]="partForm.manufacturer" name="partManufacturer"></label>
+        <label>Status
+          <select [(ngModel)]="partForm.status" name="partStatus">
+            <option *ngFor="let s of partStatuses" [value]="s">{{ s }}</option>
+          </select>
+        </label>
+        <label>TSN (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="partForm.tsnHours" name="partTsn"></label>
+        <label>CSN (Cycles) <input type="number" min="0" [(ngModel)]="partForm.csnCycles" name="partCsn"></label>
+        <label>TSO (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="partForm.tsoHours" name="partTso"></label>
+        <label>Life Limit (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="partForm.lifeLimitHours" name="partLimitHours"></label>
+        <label>Life Limit (Cycles) <input type="number" min="0" [(ngModel)]="partForm.lifeLimitCycles" name="partLimitCycles"></label>
+        <label>Life Limit Date <input type="date" [(ngModel)]="partForm.lifeLimitDate" name="partLimitDate"></label>
+        <label>Release Cert Number <input type="text" [(ngModel)]="partForm.releaseCertNumber" name="partCert"></label>
+        <label>Installed Date <input type="date" [(ngModel)]="partForm.installedDate" name="partInstalledDate"></label>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancelPart()">Cancel</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
