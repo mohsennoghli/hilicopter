@@ -20,7 +20,7 @@
     <span class="pill-overdue" *ngIf="kpiOpenDefects > 0">Overdue</span>
     <span class="kpi-expand">›</span>
   </div>
-  <div class="kpi-card" [class.attention]="kpiOverdueInspections > 0">
+  <div class="kpi-card" [class.attention]="kpiOverdueInspections > 0" title="Per-aircraft detail is only loaded for fleets of 50 or fewer — with a larger fleet this card shows —">
     <div class="kpi-head"><span class="kpi-title">Due List</span><span class="kpi-menu">⋮</span></div>
     <div class="kpi-num" [class.kpi-num--bad]="kpiOverdueInspections > 0">{{ kpiLoaded ? (kpiDetailAvailable ? kpiOverdueInspections : '—') : '…' }}</div>
     <div class="kpi-cap">Overdue inspections</div>
@@ -33,7 +33,7 @@
     <div class="kpi-cap">In progress</div>
     <span class="kpi-expand">›</span>
   </div>
-  <div class="kpi-card" [class.attention]="kpiPartsNearLimit > 0">
+  <div class="kpi-card" [class.attention]="kpiPartsNearLimit > 0" title="Per-aircraft detail is only loaded for fleets of 50 or fewer — with a larger fleet this card shows —">
     <div class="kpi-head"><span class="kpi-title">Parts</span><span class="kpi-menu">⋮</span></div>
     <div class="kpi-num" [class.kpi-num--bad]="kpiPartsNearLimit > 0">{{ kpiLoaded ? (kpiDetailAvailable ? kpiPartsNearLimit : '—') : '…' }}</div>
     <div class="kpi-cap">Near life limit (≤10% / 30 days)</div>
@@ -50,10 +50,10 @@
     <input [(ngModel)]="filterType" (ngModelChange)="applyFilter()" placeholder="Bell 214A">
   </label>
   <label>Serial
-    <input [(ngModel)]="filterSerial" (ngModelChange)="applyFilter()" placeholder="90-00234">
+    <input [(ngModel)]="filterSerial" (ngModelChange)="applyFilter()" placeholder="6-4757">
   </label>
   <label>Registration
-    <input [(ngModel)]="filterRegistration" (ngModelChange)="applyFilter()" placeholder="N60HM">
+    <input [(ngModel)]="filterRegistration" (ngModelChange)="applyFilter()" placeholder="3-4567">
   </label>
   <label>Status
     <select [(ngModel)]="filterStatus" (ngModelChange)="applyFilter()">

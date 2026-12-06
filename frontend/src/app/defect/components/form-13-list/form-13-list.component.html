@@ -47,8 +47,8 @@
       <td>#{{ r.id }}</td>
       <td>{{ helicopter(r) }}</td>
       <td><span class="badge" [ngClass]="statusClass(r.status)">{{ r.status }}</span></td>
-      <td>{{ r.openedDate }}</td>
-      <td>{{ r.closedDate || '—' }}</td>
+      <td class="nowrap">{{ r.openedDate }}</td>
+      <td class="nowrap">{{ r.closedDate || '—' }}</td>
       <td>{{ r.defects.length }}</td>
       <td>{{ r.openCount }}</td>
       <td>{{ r.correctedViaWorkOrderCount }}</td>

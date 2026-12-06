@@ -27,9 +27,11 @@
       <td>{{ t.referenceCode }}</td>
       <td>{{ frequencyText(t) }}</td>
       <td>
-        <button (click)="startEdit(t)">Edit</button>
-        <button (click)="startApply(t)">Apply</button>
-        <button (click)="deleteTemplate(t)">Delete</button>
+        <span class="row-actions">
+          <button (click)="startEdit(t)">Edit</button>
+          <button (click)="startApply(t)">Apply</button>
+          <button (click)="deleteTemplate(t)">Delete</button>
+        </span>
       </td>
     </tr>
   </tbody>

@@ -99,6 +99,11 @@ button {
   cursor: pointer;
 }
 button:hover { background: #0083c7; }
+/* A disabled button must look disabled everywhere — not only on the
+   pagination and the Form 13 list, which used to carry their own local
+   copies of this rule (now removed). Without it, e.g. "Close Form 13"
+   and "Search" looked fully clickable while disabled. */
+button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Small outline action button (CAMP CUSTOMIZE style: white, teal/blue outline). */
 button.btn-outline {
@@ -187,8 +192,18 @@ button.btn-outline:hover { background: #eef7fa; }
 .loading { color: var(--camp-muted); padding: 12px; }
 .empty { color: var(--camp-muted); padding: 12px; font-style: italic; }
 
-/* List page action row above the table (e.g. the "+ New …" button). */
-.list-actions { margin-bottom: 12px; }
+/* List page action row above the table (e.g. the "+ New …" button).
+   Flex with a real gap: "+ New Test Record" + Help sat touching because
+   Angular strips the whitespace between them in the template. */
+.list-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+
+/* Action-button row: flex with a real gap. Angular strips whitespace-only
+   text nodes between elements, so buttons placed side by side in a template
+   touch each other unless they sit in a .row-actions row. */
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+/* Keep dates / codes / reference numbers on one line (no mid-token wrap). */
+.nowrap { white-space: nowrap; }
 
 /* Modal dialog: dark overlay, white card, scrollable. The list pages open
    their new/edit forms in a modal instead of the inline form below the table. */
@@ -231,9 +246,35 @@ button.btn-outline:hover { background: #eef7fa; }
 .modal-close:hover { background: #f0f7fc; color: #1f2d3d; }
 .modal-body { padding: 16px 20px 20px; overflow-y: auto; }
 
+/* Modal secondary actions (Cancel, "Add another …") read as secondary:
+   white with the teal outline, like Back on the standalone forms — not a
+   second solid-blue primary button sitting next to Save. */
+.modal-body .form-actions button[type="button"] {
+  background: #fff;
+  color: var(--camp-teal);
+  border: 1px solid var(--camp-teal);
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.modal-body .form-actions button[type="button"]:hover { background: #eef7fa; }
+
+/* Inline detail-page forms (TI symbol assignment, related actions,
+   TI findings, the fix-or-defer gate): keep each label with its own
+   control when the row wraps, instead of labels and controls drifting
+   onto separate lines. */
+.inline-form label { display: inline-block; margin: 0 16px 10px 0; vertical-align: top; }
+.inline-form label input:not([type="checkbox"]), .inline-form label select { display: block; margin-top: 4px; }
+
 /* Print: only the form sheets print — app header, nav and buttons are hidden. */
 @media print {
   body { background: #fff; }
   .app-header { display: none !important; }
   .container { max-width: none; padding: 0; margin: 0; }
+}
+
+/* Narrow screens: let wide tables scroll inside the page instead of
+   forcing the whole page to scroll sideways (desktop is untouched —
+   this only applies below 700px). */
+@media (max-width: 700px) {
+  table { display: block; overflow-x: auto; }
 }

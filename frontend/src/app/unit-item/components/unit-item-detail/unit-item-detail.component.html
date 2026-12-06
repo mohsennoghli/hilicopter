@@ -15,7 +15,7 @@
       <div><dt>Cycles</dt><dd>{{ item.totalCycles }}</dd></div>
       <div><dt>Next Due</dt><dd>{{ item.nextMaintenanceDue }}</dd></div>
       <div><dt>Status</dt><dd><span class="badge" [ngClass]="statusClass(item.status)">{{ item.status }}</span></dd></div>
-      <div><dt>System Status (Form 2408-13, Block 10)</dt>
+      <div><dt title="Form 2408-13, Block 10">System Status</dt>
         <dd>
           <span *ngIf="mostSerious && mostSerious.symbol" class="pill-overdue">{{ mostSerious.symbol }} — {{ mostSerious.defectTitle }}</span>
           <span *ngIf="mostSerious && !mostSerious.symbol" class="pill-ok">No open defects</span>
@@ -174,8 +174,10 @@
               <td>{{ f.crew ? f.crew.length : 0 }}</td>
               <td>{{ f.status }}</td>
               <td>
-                <button type="button" (click)="startEditFlightRecord(f)" [disabled]="!canEditFlightRecord(f)" [title]="editFlightRecordHint(f)">Edit</button>
-                <button type="button" *ngIf="f.status === 'OPEN'" (click)="endDayFlightRecord(f)">End Day</button>
+                <span class="row-actions">
+                  <button type="button" (click)="startEditFlightRecord(f)" [disabled]="!canEditFlightRecord(f)" [title]="editFlightRecordHint(f)">Edit</button>
+                  <button type="button" *ngIf="f.status === 'OPEN'" (click)="endDayFlightRecord(f)">End Day</button>
+                </span>
               </td>
             </tr>
           </tbody>
@@ -208,7 +210,7 @@
                 <td>{{ d.title }}</td>
                 <td>{{ d.ataChapter }}</td>
                 <td>{{ d.statusSymbol }}</td>
-                <td>{{ d.status }}</td>
+                <td><span class="badge" [ngClass]="defectStatusClass(d.status)">{{ d.status }}</span></td>
                 <td>{{ disposition(d) }}</td>
                 <td>{{ d.reportedDate }}</td>
                 <td><button type="button" *ngIf="canTransferToFourteen(d)" (click)="startTransferToFourteen(d, $event)">Transfer to -14</button></td>
@@ -240,7 +242,7 @@
               <td>{{ r.ataChapter }}</td>
               <td>{{ r.occurrenceCount }}</td>
               <td>{{ r.flightSegmentsWindow }}</td>
-              <td>{{ r.status }}</td>
+              <td><span class="badge" [ngClass]="defectStatusClass(r.status)">{{ r.status }}</span></td>
             </tr>
           </tbody>
         </table>
@@ -323,7 +325,7 @@
             <tbody>
               <tr *ngFor="let i of dueSoonInspections">
                 <td>{{ i.title }}</td>
-                <td>{{ i.nextDueDate }}</td>
+                <td class="nowrap">{{ i.nextDueDate }}</td>
                 <td>{{ i.nextDueHours }}</td>
                 <td><span [ngClass]="inspectionStatusClass(i.status)">{{ i.status }}</span></td>
                 <td><button type="button" (click)="completeInspection(i)" [disabled]="!canCompleteInspection(i)">Complete Early</button></td>
@@ -338,22 +340,24 @@
           <tbody>
             <tr *ngFor="let i of inspections">
               <td>{{ i.title }}</td>
-              <td>
+              <td class="nowrap">
                 <a *ngIf="i.referenceId" [href]="referenceFileUrl(i.referenceId)" target="_blank" rel="noopener">{{ i.referenceCode }}</a>
                 <span *ngIf="!i.referenceId">{{ i.referenceCode || '—' }}</span>
               </td>
               <td>{{ i.visitType || '—' }}</td>
               <td>{{ inspectionFrequencyText(i) }}</td>
-              <td>{{ i.lastDoneDate }}</td>
-              <td>{{ i.nextDueDate }}</td>
+              <td class="nowrap">{{ i.lastDoneDate }}</td>
+              <td class="nowrap">{{ i.nextDueDate }}</td>
               <td>{{ i.nextDueHours }}</td>
               <td>{{ i.nextDueLanding }}</td>
               <td>{{ i.engineSerial }}</td>
               <td><span [ngClass]="inspectionStatusClass(i.status)">{{ i.status }}</span></td>
               <td>
-                <button type="button" (click)="completeInspection(i)" [disabled]="!canCompleteInspection(i)">Complete</button>
-                <button type="button" (click)="startEditInspection(i)">Edit</button>
-                <button type="button" (click)="deleteInspection(i)">Delete</button>
+                <span class="row-actions">
+                  <button type="button" (click)="completeInspection(i)" [disabled]="!canCompleteInspection(i)">Complete</button>
+                  <button type="button" (click)="startEditInspection(i)">Edit</button>
+                  <button type="button" (click)="deleteInspection(i)">Delete</button>
+                </span>
               </td>
             </tr>
           </tbody>
@@ -520,7 +524,7 @@
               <td>{{ d.title }}</td>
               <td>{{ d.ataChapter }}</td>
               <td>{{ d.statusSymbol }}</td>
-              <td>{{ d.status }}</td>
+              <td><span class="badge" [ngClass]="defectStatusClass(d.status)">{{ d.status }}</span></td>
               <td>{{ d.reportedDate }}</td>
             </tr>
           </tbody>

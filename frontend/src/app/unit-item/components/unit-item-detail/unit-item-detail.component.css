@@ -98,6 +98,11 @@
 .section-head .chev { color: #5b6b7a; }
 .section-body { padding: 12px; }
 .section-body table { margin-bottom: 0; }
+/* Action buttons placed side by side at the top of a section (e.g. Help +
+   "+ New Program", "+ Report New Defect" + "Run Due Check") need a real
+   gap — Angular strips the whitespace between them in the template. */
+.section-body > .btn-new { margin-right: 8px; }
+.section-body > app-help-button { margin-right: 8px; }
 /* Suspended programs are shown muted in the -16 table. */
 .section-body tr.muted { opacity: 0.55; }
 .section-body h3 { font-size: 14px; margin: 16px 0 8px; }

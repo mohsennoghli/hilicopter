@@ -24,8 +24,10 @@
       <td>{{ e.authority }}</td>
       <td><span class="badge" [ngClass]="statusClass(e.status)">{{ e.status }}</span></td>
       <td>
-        <button *ngIf="e.status === 'REQUESTED'" (click)="approve(e)">Approve</button>
-        <button *ngIf="e.status === 'REQUESTED'" (click)="reject(e)">Reject</button>
+        <span class="row-actions">
+          <button *ngIf="e.status === 'REQUESTED'" (click)="approve(e)">Approve</button>
+          <button *ngIf="e.status === 'REQUESTED'" (click)="reject(e)">Reject</button>
+        </span>
       </td>
     </tr>
   </tbody>

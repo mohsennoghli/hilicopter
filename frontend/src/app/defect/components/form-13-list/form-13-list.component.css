@@ -8,6 +8,4 @@
 .search-form label { display: block; font-size: 12px; color: #5b6b7a; }
 .search-form input, .search-form select { width: 100%; margin-top: 4px; }
 .clear-btn { background: #e6ebef; color: #33475b; }
-.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .row-actions .btn-outline { white-space: nowrap; }
-button:disabled { opacity: 0.45; cursor: not-allowed; }

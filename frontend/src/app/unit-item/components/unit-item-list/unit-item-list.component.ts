@@ -148,9 +148,9 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
 
   statusClass(status: string): string {
     switch ((status || '').toUpperCase()) {
-      case 'SERVICEABLE': case 'ACTIVE': return 'badge-success';
-      case 'AOG': case 'UNSERVICEABLE': return 'badge-danger';
-      case 'MAINTENANCE': return 'badge-warning';
+      case 'SERVICEABLE': case 'ACTIVE': case 'AIRWORTHY': return 'badge-success';
+      case 'AOG': case 'UNSERVICEABLE': case 'GROUNDED': return 'badge-danger';
+      case 'MAINTENANCE': case 'IN_MAINTENANCE': return 'badge-warning';
       default: return '';
     }
   }

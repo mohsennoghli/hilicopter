@@ -29,7 +29,7 @@
     <tr><th>Time Discovered</th><td>{{ d.timeDiscovered }}</td></tr>
     <tr><th>Delay Reason</th><td>{{ d.delayReason }}</td></tr>
     <tr><th>Corrosion</th><td>{{ d.corrosionFlag ? 'Yes' : 'No' }}</td></tr>
-    <tr><th>Work Order</th><td>{{ d.workOrderId }}</td></tr>
+    <tr><th>Work Order</th><td>{{ d.workOrderNumber || ('#' + d.workOrderId) }}</td></tr>
   </table>
 
   <div *ngIf="d.status === 'CLOSED'">
@@ -51,7 +51,7 @@
 <div *ngIf="detail" class="card">
   <h2>TI Symbol Assignment</h2>
   <p>The Technical Inspector assigns or changes the status symbol as a separate step from reporting the fault. The TI id and date are recorded on the fault.</p>
-  <form (ngSubmit)="saveSymbol()" *ngIf="isOpen">
+  <form class="inline-form" (ngSubmit)="saveSymbol()" *ngIf="isOpen">
     <label>Status Symbol *
       <select [(ngModel)]="symbolForm.symbol" name="sSymbol" required>
         <option *ngFor="let s of symbols" [value]="s.value">{{ s.label }}</option>
@@ -66,7 +66,7 @@
 
 <div *ngIf="detail && isOpen" class="card">
   <h2>Work Order</h2>
-  <p *ngIf="d.workOrderId">This fault already has work order #{{ d.workOrderId }}.</p>
+  <p *ngIf="d.workOrderId">This fault already has work order {{ d.workOrderNumber || ('#' + d.workOrderId) }}.</p>
   <p *ngIf="!d.workOrderId">Convert this fault into a work order: a DRAFT order with an auto-generated WO number is created and linked to the fault, and the fault becomes IN_PROGRESS.</p>
   <div class="form-actions" *ngIf="!d.workOrderId"><button type="button" (click)="createWorkOrder()">Create Work Order</button></div>
 </div>
@@ -86,7 +86,7 @@
   </table>
   <p *ngIf="detail.relatedActions.length">Total related-action man-hours: {{ totalRelatedMmh() }}</p>
   <p *ngIf="!detail.relatedActions.length" class="empty">No related actions yet.</p>
-  <form (ngSubmit)="saveRelatedAction()" *ngIf="isOpen">
+  <form class="inline-form" (ngSubmit)="saveRelatedAction()" *ngIf="isOpen">
     <label>Related Action * <input type="text" [(ngModel)]="actionForm.relatedActionText" name="raText" required></label>
     <label>Action Text <input type="text" [(ngModel)]="actionForm.actionText" name="raAction" ></label>
     <label>Performer PID <input type="text" [(ngModel)]="actionForm.performerPid" name="raPid"></label>
@@ -111,7 +111,7 @@
     </tbody>
   </table>
   <p *ngIf="!detail.tiFindings.length" class="empty">No TI findings yet.</p>
-  <form (ngSubmit)="saveTiFinding()" *ngIf="isOpen">
+  <form class="inline-form" (ngSubmit)="saveTiFinding()" *ngIf="isOpen">
     <label>Organization <input type="text" [(ngModel)]="tiForm.organization" name="tiOrg"></label>
     <label>Type of Inspection <input type="text" [(ngModel)]="tiForm.typeInspection" name="tiType"></label>
     <label>Context
@@ -149,7 +149,7 @@
 
   <h3>1) Correct</h3>
   <p *ngIf="needsTi"><strong>This defect is X or Circled X:</strong> independent TI verification is required — the TI inspector must differ from the person who performed the repair, and must sign “Insp OK”.</p>
-  <form (ngSubmit)="saveCorrect()">
+  <form class="inline-form" (ngSubmit)="saveCorrect()">
     <label>Action Code (Table 1-8) *
       <select [(ngModel)]="correctForm.actionCode" name="cAction" required>
         <option *ngFor="let c of actionCodes" [value]="c.value">{{ c.label }}</option>
@@ -170,7 +170,7 @@
 
   <h3>2) Defer to -14-1</h3>
   <p>Only faults that do not affect safe operation may be deferred; an X or Circled X fault is <strong>never</strong> deferred, a grounding fault is <strong>never</strong> deferred, and only a Red - (Dash) or Red / (Diagonal) fault can be transferred to -14. After transfer the fault leaves form -13 (status IN-14).</p>
-  <form (ngSubmit)="saveDefer()">
+  <form class="inline-form" (ngSubmit)="saveDefer()">
     <label>Reason for Delay * <input type="text" [(ngModel)]="deferForm.reasonForDelay" name="dReason" required></label>
     <label>Authorised By (Commander) * <input type="text" [(ngModel)]="deferForm.authorisedBy" name="dAuth" required></label>
     <label>Re-enter By Date * <input type="date" [(ngModel)]="deferForm.reEnterByDate" name="dDate" required></label>
@@ -185,7 +185,7 @@
 
   <h3>3) Carry Forward (“CF”)</h3>
   <p>The defect is closed with a “CF” symbol and all of its data is re-opened on a new -13-1 fault.</p>
-  <form (ngSubmit)="saveCarryForward()">
+  <form class="inline-form" (ngSubmit)="saveCarryForward()">
     <label>Reason <input type="text" [(ngModel)]="carryForm.reason" name="cfReason"></label>
     <label>Carried From Date <input type="date" [(ngModel)]="carryForm.carriedFromDate" name="cfDate"></label>
     <div class="form-actions"><button type="submit">Carry Forward with CF Symbol</button></div>

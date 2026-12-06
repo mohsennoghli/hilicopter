@@ -24,8 +24,10 @@
         <span *ngIf="!r.hasFile">—</span>
       </td>
       <td>
-        <button (click)="startEdit(r)">Edit</button>
-        <button (click)="deleteReference(r)">Delete</button>
+        <span class="row-actions">
+          <button (click)="startEdit(r)">Edit</button>
+          <button (click)="deleteReference(r)">Delete</button>
+        </span>
       </td>
     </tr>
   </tbody>

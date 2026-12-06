@@ -17,7 +17,7 @@
     <tr><th>Source</th><td>{{ w.source }}</td></tr>
     <tr><th>Station</th><td>{{ w.station }}</td></tr>
     <tr><th>Planned Start / Finish</th><td>{{ w.plannedStart }} / {{ w.plannedFinish }}</td></tr>
-    <tr><th>Est. / Actual Hours</th><td>{{ w.estHours }} / {{ w.actualHours }}</td></tr>
+    <tr><th>Est. / Actual Hours</th><td>{{ w.estHours }} / {{ w.actualHours || '—' }}</td></tr>
     <tr><th>Shop</th><td>{{ w.shop }}</td></tr>
     <tr><th>Defect</th><td>{{ w.defectTitle }}</td></tr>
   </table>

@@ -1138,9 +1138,23 @@ export class UnitItemDetailComponent implements OnInit {
 
   statusClass(status: string): string {
     switch ((status || '').toUpperCase()) {
-      case 'SERVICEABLE': case 'ACTIVE': return 'badge-success';
-      case 'AOG': case 'UNSERVICEABLE': return 'badge-danger';
-      case 'MAINTENANCE': return 'badge-warning';
+      case 'SERVICEABLE': case 'ACTIVE': case 'AIRWORTHY': return 'badge-success';
+      case 'AOG': case 'UNSERVICEABLE': case 'GROUNDED': return 'badge-danger';
+      case 'MAINTENANCE': case 'IN_MAINTENANCE': return 'badge-warning';
+      default: return '';
+    }
+  }
+
+  /** Defect status pills — same mapping as the Defects list page, so the
+    Form 13 defects table and the Recurring Defects table read the same
+    way as the global list instead of plain text. */
+  defectStatusClass(status: string): string {
+    switch ((status || '').toUpperCase()) {
+      case 'OPEN': return 'badge-danger';
+      case 'IN_PROGRESS': return 'badge-warning';
+      case 'CLOSED': case 'RESOLVED': return 'badge-success';
+      case 'CARRIED_FORWARD': return 'badge-info';
+      case 'IN_14': return 'badge-warning';
       default: return '';
     }
   }
