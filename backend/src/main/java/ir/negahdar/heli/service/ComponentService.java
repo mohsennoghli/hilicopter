@@ -1,0 +1,50 @@
+package ir.negahdar.heli.service;
+
+import ir.negahdar.heli.model.CannibalizationDto;
+import ir.negahdar.heli.model.CannibalizationRequest;
+import ir.negahdar.heli.model.CarryForwardDto;
+import ir.negahdar.heli.model.CarryForwardStatus;
+import ir.negahdar.heli.model.Part;
+import ir.negahdar.heli.model.PartDto;
+import ir.negahdar.heli.model.PartRequest;
+import ir.negahdar.heli.model.Defect;
+import java.time.LocalDate;
+import java.util.List;
+
+/** Component (serialized / life-limited part) lookups for other modules. */
+public interface ComponentService {
+
+    Part findPartById(Long id);
+
+    /** Register a serialized sub-assembly part (serial number must be unique). */
+    PartDto createPart(PartRequest request);
+
+    /** All parts; only life-limited ones when lifeLimited is true. */
+    List<PartDto> listParts(Boolean lifeLimited);
+
+    /** Parts installed on one asset (via their assembly), for life-remaining warnings. */
+    List<PartDto> listPartsByAsset(Long assetId);
+
+    /** Cannibalizations where the asset is the donor or the receiver; all rows when assetId is null. */
+    List<CannibalizationDto> listCannibalizations(Long assetId);
+
+    /**
+     * Record a cannibalization: a serviceable part is taken from a donor aircraft
+     * for a receiving aircraft. The part must currently belong to the donor
+     * (via its assembly); the number is auto-generated (CANN-NNNN) when omitted.
+     * Recording alone does not move the part — it moves only when the
+     * cannibalization reaches INSTALLED (status transitions are a future step).
+     */
+    CannibalizationDto createCannibalization(CannibalizationRequest request);
+
+    /** Open faults carried forward for the asset; all rows when assetId is null. */
+    List<CarryForwardDto> listCarryForwards(Long assetId);
+
+    /**
+     * Record the explicit "CF" carry-forward of a fault (DA Form 2408-13):
+     * the old fault is closed and its data is re-entered as a new -13-1
+     * fault; this row is the paper trail of that closeout.
+     */
+    CarryForwardDto recordCarryForward(Defect defect, String reason,
+                                       LocalDate carriedFromDate, CarryForwardStatus status);
+}
