@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CarryForward, Defect, HistoryRecord, Inspection, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, ProgramRequest, RecurringDefect, TestRecord, UnitItemDetail, WorkOrder } from '../api.service';
+import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CannibalizationRequest, CarryForward, Defect, HistoryRecord, Inspection, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, ProgramRequest, RecurringDefect, TestRecord, UnitItem, UnitItemDetail, WorkOrder } from '../api.service';
 import { photoForType } from '../type-photos';
 
 @Component({
@@ -42,6 +42,16 @@ export class UnitItemDetailComponent implements OnInit {
   /** Save error of the register-part form; shown inside the modal only. */
   partError = '';
   partForm: Partial<PartRequest> = this.emptyPartForm();
+  /** All aircraft, for the donor/receiving dropdowns of the new-cannibalization form. */
+  allAssets: UnitItem[] = [];
+  /** Parts of the chosen donor aircraft, for the part dropdown. */
+  donorParts: PartItem[] = [];
+  /** True while the new-cannibalization form is open as a modal dialog. */
+  cannibalizationModalOpen = false;
+  /** Save error of the new-cannibalization form; shown inside the modal only. */
+  cannibalizationError = '';
+  cannibalizationForm: Partial<CannibalizationRequest> = this.emptyCannibalizationForm();
+  cannibalizationStatuses = ['REQUESTED', 'AUTHORIZED', 'REMOVED', 'INSTALLED', 'COMPLETED', 'CANCELLED'];
   activeTab: 'logbook' | 'history' = 'logbook';
   /** Which accordion section is open inside the active tab. */
   openSection = 'logbook-entries';
@@ -66,6 +76,7 @@ export class UnitItemDetailComponent implements OnInit {
     this.api.getModifications(id).subscribe(list => this.modifications = list);
     this.api.getDirectives(id).subscribe(list => this.directives = list);
     this.api.getActivityCards().subscribe(list => this.activityCards = list);
+    this.api.getUnitItems().subscribe(list => this.allAssets = list);
     this.api.getMostSerious(id).subscribe(s => this.mostSerious = s);
     this.api.getParts(id).subscribe(list => this.parts = list);
     this.api.getLifeExtensions(undefined, id).subscribe(list => this.lifeExtensions = list);
@@ -319,6 +330,64 @@ export class UnitItemDetailComponent implements OnInit {
     this.api.createPart(payload).subscribe(
       () => { this.cancelPart(); this.reloadParts(); },
       err => { this.partError = (err && err.error && err.error.message) || 'Failed to register part.'; }
+    );
+  }
+
+  emptyCannibalizationForm(): Partial<CannibalizationRequest> {
+    return {
+      donorAssetId: null, receivingAssetId: this.item != null ? this.item.id : null, partId: null,
+      cannibalizationNumber: '', reason: '', authorizationBy: '', authorizedDate: '',
+      status: 'REQUESTED', removedDate: '', installedDate: ''
+    };
+  }
+
+  startCreateCannibalization(): void {
+    this.cannibalizationForm = this.emptyCannibalizationForm();
+    this.donorParts = [];
+    this.cannibalizationError = '';
+    this.cannibalizationModalOpen = true;
+  }
+
+  cancelCannibalization(): void {
+    this.cannibalizationForm = this.emptyCannibalizationForm();
+    this.donorParts = [];
+    this.cannibalizationModalOpen = false;
+  }
+
+  /** Donor candidates: every aircraft except the receiving one. */
+  get donorCandidates(): UnitItem[] {
+    const receiving = this.cannibalizationForm.receivingAssetId;
+    return this.allAssets.filter(a => a.id !== receiving);
+  }
+
+  /** Load the donor aircraft's parts when the donor changes; clears the chosen part. */
+  onDonorChange(): void {
+    this.cannibalizationForm.partId = null;
+    const donorId = this.cannibalizationForm.donorAssetId;
+    if (donorId == null) { this.donorParts = []; return; }
+    this.api.getParts(donorId).subscribe(list => this.donorParts = list);
+  }
+
+  /** Reload the cannibalizations list after one is recorded. */
+  private reloadCannibalizations(): void {
+    if (this.item == null) { return; }
+    this.api.getCannibalizations(this.item.id).subscribe(list => this.cannibalizations = list);
+  }
+
+  saveCannibalization(): void {
+    this.cannibalizationError = '';
+    const payload = {
+      ...this.cannibalizationForm,
+      cannibalizationNumber: (this.cannibalizationForm.cannibalizationNumber || '').trim() || null,
+      reason: (this.cannibalizationForm.reason || '').trim() || null,
+      authorizationBy: (this.cannibalizationForm.authorizationBy || '').trim() || null,
+      authorizedDate: this.cannibalizationForm.authorizedDate || null,
+      removedDate: this.cannibalizationForm.removedDate || null,
+      installedDate: this.cannibalizationForm.installedDate || null
+    };
+    this.api.createCannibalization(payload).subscribe(
+      () => { this.cancelCannibalization(); this.reloadCannibalizations(); },
+      err => { this.cannibalizationError = (err && err.error && err.error.message) || 'Failed to record cannibalization.'; }
     );
   }
 

@@ -414,6 +414,19 @@ export interface Cannibalization {
   installedDate: string;
 }
 
+export interface CannibalizationRequest {
+  donorAssetId: number;
+  receivingAssetId: number;
+  partId: number;
+  cannibalizationNumber?: string;
+  reason?: string;
+  authorizationBy?: string;
+  authorizedDate?: string;
+  status?: string;
+  removedDate?: string;
+  installedDate?: string;
+}
+
 export interface CarryForward {
   id: number;
   assetCode: string;
@@ -551,6 +564,10 @@ export class ApiService {
   getCannibalizations(assetId: number): Observable<Cannibalization[]> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<Cannibalization[]>(`${this.base}/cannibalizations`, { params });
+  }
+
+  createCannibalization(c: Partial<CannibalizationRequest>): Observable<Cannibalization> {
+    return this.http.post<Cannibalization>(`${this.base}/cannibalizations`, c);
   }
 
   getCarryForwards(assetId: number): Observable<CarryForward[]> {

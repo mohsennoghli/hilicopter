@@ -22,6 +22,15 @@ public interface ComponentService {
     /** Cannibalizations where the asset is the donor or the receiver; all rows when assetId is null. */
     List<CannibalizationDto> listCannibalizations(Long assetId);
 
+    /**
+     * Record a cannibalization: a serviceable part is taken from a donor aircraft
+     * for a receiving aircraft. The part must currently belong to the donor
+     * (via its assembly); the number is auto-generated (CANN-NNNN) when omitted.
+     * Recording alone does not move the part — it moves only when the
+     * cannibalization reaches INSTALLED (status transitions are a future step).
+     */
+    CannibalizationDto createCannibalization(CannibalizationRequest request);
+
     /** Open faults carried forward for the asset; all rows when assetId is null. */
     List<CarryForwardDto> listCarryForwards(Long assetId);
 

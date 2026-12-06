@@ -3,6 +3,8 @@ package ir.negahdar.heli.component;
 import ir.negahdar.heli.common.exception.InvalidStateException;
 import ir.negahdar.heli.common.exception.ResourceNotFoundException;
 import ir.negahdar.heli.defect.Defect;
+import ir.negahdar.heli.unititem.Asset;
+import ir.negahdar.heli.unititem.AssetService;
 import ir.negahdar.heli.unititem.Assembly;
 import ir.negahdar.heli.unititem.AssemblyRepository;
 import org.springframework.stereotype.Service;
@@ -25,15 +27,18 @@ public class ComponentServiceImpl implements ComponentService {
     private final CannibalizationRepository cannibalizationRepository;
     private final CarryForwardRepository carryForwardRepository;
     private final AssemblyRepository assemblyRepository;
+    private final AssetService assetService;
 
     public ComponentServiceImpl(PartRepository partRepository,
                                 CannibalizationRepository cannibalizationRepository,
                                 CarryForwardRepository carryForwardRepository,
-                                AssemblyRepository assemblyRepository) {
+                                AssemblyRepository assemblyRepository,
+                                AssetService assetService) {
         this.partRepository = partRepository;
         this.cannibalizationRepository = cannibalizationRepository;
         this.carryForwardRepository = carryForwardRepository;
         this.assemblyRepository = assemblyRepository;
+        this.assetService = assetService;
     }
 
     @Override
@@ -115,6 +120,61 @@ public class ComponentServiceImpl implements ComponentService {
             result.add(toDto(c));
         }
         return result;
+    }
+
+    @Override
+    @Transactional
+    public CannibalizationDto createCannibalization(CannibalizationRequest request) {
+        Asset donor = assetService.findById(request.donorAssetId());
+        Asset receiving = assetService.findById(request.receivingAssetId());
+        if (donor.getId().equals(receiving.getId())) {
+            throw new InvalidStateException("Donor and receiving aircraft must be different.");
+        }
+        Part part = partRepository.findById(request.partId())
+                .orElseThrow(() -> new ResourceNotFoundException("Part not found: " + request.partId()));
+        if (part.getAssembly() == null || part.getAssembly().getAsset() == null
+                || !part.getAssembly().getAsset().getId().equals(donor.getId())) {
+            throw new InvalidStateException("Part " + part.getPartNumber() + " (" + part.getSerialNumber()
+                    + ") is not installed on the donor aircraft " + donor.getCode() + ".");
+        }
+        String number = request.cannibalizationNumber() == null || request.cannibalizationNumber().isBlank()
+                ? nextCannibalizationNumber()
+                : request.cannibalizationNumber().trim();
+        if (cannibalizationRepository.findByCannibalizationNumber(number).isPresent()) {
+            throw new InvalidStateException("Cannibalization number already exists: " + number);
+        }
+        Cannibalization c = new Cannibalization();
+        c.setDonorAsset(donor);
+        c.setReceivingAsset(receiving);
+        c.setPart(part);
+        c.setCannibalizationNumber(number);
+        c.setReason(request.reason());
+        c.setAuthorizationBy(request.authorizationBy());
+        c.setAuthorizedDate(request.authorizedDate());
+        c.setStatus(request.status() == null ? CannibalizationStatus.REQUESTED : request.status());
+        c.setRemovedDate(request.removedDate());
+        c.setInstalledDate(request.installedDate());
+        c.setCreatedAt(LocalDateTime.now());
+        // Recording alone does not move the part: it stays on the donor's assembly
+        // until the cannibalization reaches INSTALLED (a future step).
+        return toDto(cannibalizationRepository.save(c));
+    }
+
+    /**
+     * Next free number of the form CANN-NNNN: one past the highest existing
+     * CANN-&lt;digits&gt; number (other number formats are ignored).
+     * The V1 cann_seq sequence is not used: it starts at 1 and the seed
+     * already holds CANN-0001, so it would collide.
+     */
+    private String nextCannibalizationNumber() {
+        int max = 0;
+        for (Cannibalization c : cannibalizationRepository.findAll()) {
+            String n = c.getCannibalizationNumber();
+            if (n != null && n.matches("CANN-\\d+")) {
+                max = Math.max(max, Integer.parseInt(n.substring(5)));
+            }
+        }
+        return String.format("CANN-%04d", max + 1);
     }
 
     @Override

@@ -473,6 +473,7 @@
         <span>Cannibalization</span><span class="count-badge">{{ cannibalizations.length }}</span><span class="chev">{{ openSection === 'cannibalizations' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'cannibalizations'">
+        <button type="button" class="btn-new" (click)="startCreateCannibalization()">+ New Cannibalization</button>
         <table *ngIf="cannibalizations.length">
           <thead>
             <tr><th>Number</th><th>Part</th><th>Donor</th><th>Receiving</th><th>Status</th></tr>
@@ -567,6 +568,54 @@
         <div class="form-actions">
           <button type="submit" [disabled]="availableCards.length === 0">Save</button>
           <button type="button" (click)="cancelProgram()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="cannibalizationModalOpen" (click)="cancelCannibalization()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>New Cannibalization</h2>
+      <button type="button" class="modal-close" (click)="cancelCannibalization()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="cannibalizationError" class="error">{{ cannibalizationError }}</div>
+      <form (ngSubmit)="saveCannibalization()">
+        <label>Donor Aircraft *
+          <select [(ngModel)]="cannibalizationForm.donorAssetId" name="cannDonor" required (ngModelChange)="onDonorChange()">
+            <option [ngValue]="null">— Select —</option>
+            <option *ngFor="let a of donorCandidates" [ngValue]="a.id">{{ a.code }} — {{ a.name }} ({{ a.type }})</option>
+          </select>
+        </label>
+        <label>Receiving Aircraft *
+          <select [(ngModel)]="cannibalizationForm.receivingAssetId" name="cannReceiving" required>
+            <option [ngValue]="null">— Select —</option>
+            <option *ngFor="let a of allAssets" [ngValue]="a.id">{{ a.code }} — {{ a.name }} ({{ a.type }})</option>
+          </select>
+        </label>
+        <label>Part *
+          <select [(ngModel)]="cannibalizationForm.partId" name="cannPart" required [disabled]="donorParts.length === 0">
+            <option [ngValue]="null">— Select a donor first —</option>
+            <option *ngFor="let p of donorParts" [ngValue]="p.id">{{ p.partNumber }} — {{ p.nomenclature }} ({{ p.serialNumber }})</option>
+          </select>
+        </label>
+        <p *ngIf="cannibalizationForm.donorAssetId != null && donorParts.length === 0" class="empty">The donor aircraft has no registered parts.</p>
+        <label>Cannibalization Number <input type="text" [(ngModel)]="cannibalizationForm.cannibalizationNumber" name="cannNumber" placeholder="Auto-generated if blank"></label>
+        <label>Reason <input type="text" [(ngModel)]="cannibalizationForm.reason" name="cannReason"></label>
+        <label>Authorized By <input type="text" [(ngModel)]="cannibalizationForm.authorizationBy" name="cannAuthBy"></label>
+        <label>Authorized Date <input type="date" [(ngModel)]="cannibalizationForm.authorizedDate" name="cannAuthDate"></label>
+        <label>Status
+          <select [(ngModel)]="cannibalizationForm.status" name="cannStatus">
+            <option *ngFor="let s of cannibalizationStatuses" [value]="s">{{ s }}</option>
+          </select>
+        </label>
+        <label>Removed Date <input type="date" [(ngModel)]="cannibalizationForm.removedDate" name="cannRemovedDate"></label>
+        <label>Installed Date <input type="date" [(ngModel)]="cannibalizationForm.installedDate" name="cannInstalledDate"></label>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancelCannibalization()">Cancel</button>
         </div>
       </form>
     </div>
