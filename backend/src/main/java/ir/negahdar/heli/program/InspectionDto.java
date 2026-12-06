@@ -25,5 +25,8 @@ public record InspectionDto(
         Long itemInspectionId,
         String dueChangeAuthorization,
         LocalDate dueChangeDate,
-        String dueChangedBy) {
+        String dueChangedBy,
+        VisitType visitType,
+        BigDecimal pmpIntervalHours,
+        BigDecimal lastDoneHours) {
 }

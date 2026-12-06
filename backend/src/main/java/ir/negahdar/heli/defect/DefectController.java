@@ -82,6 +82,12 @@ public class DefectController {
         return defectService.listDeferrals(id);
     }
 
+    /** All -14-1 deferral records of one aircraft (print sheet CH-40). */
+    @GetMapping("/deferred-faults")
+    public List<DeferredFaultDto> deferredFaultsByAsset(@RequestParam Long assetId) {
+        return defectService.listDeferredFaultsByAsset(assetId);
+    }
+
     /** Fix-or-defer gate, step 1: correct the fault (Part II of the -13-1 block). */
     @PostMapping("/{id}/correct")
     public DefectDto correct(@PathVariable Long id,

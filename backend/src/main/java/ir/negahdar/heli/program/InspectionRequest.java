@@ -21,5 +21,7 @@ public record InspectionRequest(
         String engineSerial,
         String referenceCode,
         Long itemInspectionId,
-        String status) {
+        String status,
+        String visitType,
+        BigDecimal pmpIntervalHours) {
 }

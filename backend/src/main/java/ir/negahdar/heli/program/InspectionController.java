@@ -47,4 +47,11 @@ public class InspectionController {
     public void delete(@PathVariable Long id) {
         programService.deleteInspection(id);
     }
+
+    /** Complete a form -18 inspection (CH-11): {actualHours?, actualDate?}. */
+    @PostMapping("/{id}/complete")
+    public InspectionDto complete(@PathVariable Long id,
+                                  @RequestBody(required = false) InspectionCompleteRequest request) {
+        return programService.completeInspection(id, request);
+    }
 }

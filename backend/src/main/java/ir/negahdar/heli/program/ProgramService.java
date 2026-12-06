@@ -42,6 +42,17 @@ public interface ProgramService {
     /** Delete a form -18 inspection (CH-04). */
     void deleteInspection(Long id);
 
+    /**
+     * Complete a form -18 inspection (CH-11): record the actual done
+     * hours/date (defaults: the aircraft's current total hours / today)
+     * and recompute the next due with InspectionDueCalculator — PMI/PMP
+     * advance on the scheduled grid, OCM/OTHER move with the actual
+     * completion. A recurring item goes back to ACTIVE; a one-off item
+     * (no interval at all) becomes COMPLETED. A transferred or cancelled
+     * inspection cannot be completed.
+     */
+    InspectionDto completeInspection(Long id, InspectionCompleteRequest request);
+
     List<ModificationDto> listModifications(Long assetId);
 
     /**

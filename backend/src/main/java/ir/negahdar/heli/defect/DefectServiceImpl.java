@@ -230,6 +230,14 @@ public class DefectServiceImpl implements DefectService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<DeferredFaultDto> listDeferredFaultsByAsset(Long assetId) {
+        assetService.findById(assetId);
+        return deferredFaultRepository.findByDefectAssetId(assetId).stream()
+                .map(this::toDeferredFaultDto).toList();
+    }
+
+    @Override
     public DefectDto correctDefect(Long id, CorrectRequest request) {
         Defect defect = findDefect(id);
         if (defect.getStatus() != DefectStatus.OPEN && defect.getStatus() != DefectStatus.IN_PROGRESS) {

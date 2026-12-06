@@ -217,6 +217,18 @@ export interface MaintenanceProgram {
   nextDueHours: number;
   nextDueDate: string;
   status: string;
+  /** Visit type (PMI / PMP / OCM / OTHER) — display only, no recomputation trigger yet. */
+  visitType?: string;
+}
+
+/** One engine of an aircraft (CC-02): engine 1 always, engine 2 on twin-engine types. */
+export interface Engine {
+  id: number;
+  assetId: number;
+  engineNumber: number;
+  serialNumber: string;
+  totalHours: number;
+  totalCycles: number;
 }
 
 export interface ProgramRequest {
@@ -399,6 +411,12 @@ export interface Inspection {
   dueChangeAuthorization: string;
   dueChangeDate: string;
   dueChangedBy: string;
+  /** Visit type (PMI / PMP / OCM / OTHER) — drives the complete-endpoint due rule. */
+  visitType?: string;
+  /** Parent PMP interval (hours) of a PMI item — informational only. */
+  pmpIntervalHours?: number;
+  /** Hours the inspection was last done at (set by the complete endpoint). */
+  lastDoneHours?: number;
 }
 
 export interface InspectionRequest {
@@ -418,6 +436,8 @@ export interface InspectionRequest {
   referenceCode?: string;
   itemInspectionId?: number;
   status?: string;
+  visitType?: string;
+  pmpIntervalHours?: number;
 }
 
 export interface InspectionUpdateRequest {
@@ -434,6 +454,14 @@ export interface InspectionUpdateRequest {
   engineSerial?: string;
   dueChangeAuthorization?: string;
   dueChangedBy?: string;
+  visitType?: string;
+  pmpIntervalHours?: number;
+}
+
+/** Complete a form -18 inspection: {actualHours?, actualDate?} — both default server-side. */
+export interface InspectionCompleteRequest {
+  actualHours?: number;
+  actualDate?: string;
 }
 
 export interface Reference {
@@ -692,6 +720,12 @@ export class ApiService {
     return this.http.get<DeferredFault[]>(`${this.base}/defects/${defectId}/deferrals`);
   }
 
+  /** Phase F (CH-40): all -14-1 deferral records of one aircraft, for the print sheet. */
+  getDeferredFaults(assetId: number): Observable<DeferredFault[]> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.get<DeferredFault[]>(`${this.base}/defects/deferred-faults`, { params });
+  }
+
   correctDefect(id: number, c: any): Observable<Defect> {
     return this.http.post<Defect>(`${this.base}/defects/${id}/correct`, c);
   }
@@ -757,6 +791,11 @@ export class ApiService {
   getInspections(assetId: number): Observable<Inspection[]> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<Inspection[]>(`${this.base}/inspections`, { params });
+  }
+
+  /** Phase F (CH-11): complete a form -18 inspection and recompute its next due. */
+  completeInspection(id: number, c: InspectionCompleteRequest): Observable<Inspection> {
+    return this.http.post<Inspection>(`${this.base}/inspections/${id}/complete`, c || {});
   }
 
   createInspection(i: Partial<InspectionRequest>): Observable<Inspection> {
@@ -928,6 +967,12 @@ export class ApiService {
   runDueTransfer(assetId: number): Observable<DueTransferResult> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.post<DueTransferResult>(`${this.base}/due-transfer/run`, {}, { params });
+  }
+
+  /** Phase F (CC-02): the engines of one aircraft (engine 1 always, engine 2 on twin-engine types). */
+  getEngines(assetId: number): Observable<Engine[]> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.get<Engine[]>(`${this.base}/engines`, { params });
   }
 
   getFlightRecords(assetId: number): Observable<FlightRecord[]> {

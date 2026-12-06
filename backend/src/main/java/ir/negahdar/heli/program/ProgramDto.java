@@ -16,5 +16,6 @@ public record ProgramDto(
         LocalDate lastDoneDate,
         BigDecimal nextDueHours,
         LocalDate nextDueDate,
-        ProgramStatus status) {
+        ProgramStatus status,
+        VisitType visitType) {
 }

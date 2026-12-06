@@ -8,6 +8,8 @@ import {
   Cannibalization,
   CarryForward,
   Defect,
+  DeferredFault,
+  FlightRecord,
   HistoryRecord,
   Inspection,
   LifeExtension,
@@ -38,6 +40,10 @@ export class PrintFormsComponent implements OnInit {
   history: HistoryRecord[] = [];
   defects: Defect[] = [];
   recurringDefects: RecurringDefect[] = [];
+  /** -14-1 uncorrected faults of this asset (CH-40 print sheet). */
+  deferredFaults: DeferredFault[] = [];
+  /** Flight records of this asset (CH-39 print sheet, DA 2408-12). */
+  flightRecords: FlightRecord[] = [];
   workOrders: WorkOrder[] = [];
   programs: MaintenanceProgram[] = [];
   inspections: Inspection[] = [];
@@ -62,6 +68,8 @@ export class PrintFormsComponent implements OnInit {
       history: this.api.getHistory(this.assetId),
       defects: this.api.getDefects(),
       recurring: this.api.getRecurringDefects(),
+      deferredFaults: this.api.getDeferredFaults(this.assetId),
+      flightRecords: this.api.getFlightRecords(this.assetId),
       workOrders: this.api.getWorkOrders(),
       programs: this.api.getPrograms(this.assetId),
       inspections: this.api.getInspections(this.assetId),
@@ -81,6 +89,8 @@ export class PrintFormsComponent implements OnInit {
         this.defects = data.defects.filter(d => d.assetCode === data.item.code);
         this.workOrders = data.workOrders.filter(w => w.assetCode === data.item.code);
         this.recurringDefects = data.recurring.filter(r => r.assetId === this.assetId);
+        this.deferredFaults = data.deferredFaults;
+        this.flightRecords = data.flightRecords;
         this.programs = data.programs;
         this.inspections = data.inspections;
         this.modifications = data.modifications;
@@ -99,5 +109,16 @@ export class PrintFormsComponent implements OnInit {
 
   print(): void {
     window.print();
+  }
+
+  /** Defects transferred to form -13 from a due -18/-16 item (CH-41): they carry a source. */
+  get transferredDefects(): Defect[] {
+    return this.defects.filter(d => d.sourceType);
+  }
+
+  /** Crew of a flight record as "ROLE: Name; ROLE: Name" (CH-39 print sheet). */
+  crewText(f: FlightRecord): string {
+    if (!f.crew || f.crew.length === 0) { return '—'; }
+    return f.crew.map(c => c.role + ': ' + c.name).join('; ');
   }
 }

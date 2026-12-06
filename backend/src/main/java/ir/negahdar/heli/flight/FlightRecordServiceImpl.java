@@ -7,6 +7,7 @@ import ir.negahdar.heli.program.DueTransferService;
 import ir.negahdar.heli.unititem.Asset;
 import ir.negahdar.heli.unititem.AssetDto;
 import ir.negahdar.heli.unititem.AssetService;
+import ir.negahdar.heli.unititem.EngineService;
 import ir.negahdar.heli.unititem.LogbookEntryType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,15 +25,18 @@ public class FlightRecordServiceImpl implements FlightRecordService {
     private final FlightCrewRepository flightCrewRepository;
     private final AssetService assetService;
     private final DueTransferService dueTransferService;
+    private final EngineService engineService;
 
     public FlightRecordServiceImpl(FlightRecordRepository flightRecordRepository,
                                    FlightCrewRepository flightCrewRepository,
                                    AssetService assetService,
-                                   DueTransferService dueTransferService) {
+                                   DueTransferService dueTransferService,
+                                   EngineService engineService) {
         this.flightRecordRepository = flightRecordRepository;
         this.flightCrewRepository = flightCrewRepository;
         this.assetService = assetService;
         this.dueTransferService = dueTransferService;
+        this.engineService = engineService;
     }
 
     @Override
@@ -140,6 +144,10 @@ public class FlightRecordServiceImpl implements FlightRecordService {
         // (CH-17, step 2) the day's hours, landings and cycles go to the
         // aircraft totals; cycles follow landings, as everywhere else.
         AssetDto updated = assetService.addFlightTime(assetId, flownHours, landings);
+        // (CH-17, step 2b / CC-02) the same flown hours go to EACH engine
+        // of the aircraft. The flight record's recorded engine1/2_hours
+        // are stored-as-reported and are NOT used for this update.
+        engineService.addFlightTime(assetId, flownHours);
         // (CH-17, step 3) due inspections/programs become Red X defects
         // at end of day, now that the totals include today's flying.
         DueTransferResult transfer = dueTransferService.runForAsset(assetId);
@@ -149,8 +157,8 @@ public class FlightRecordServiceImpl implements FlightRecordService {
                 + autoRotations + " auto-rotations, " + hotStarts + " hot starts.";
         assetService.addLogbookEntry(assetId, record.getFlightDate(), LogbookEntryType.FLIGHT,
                 summary, flownHours, landings);
-        // (CH-17, step 5) close the day. Per-engine hours are NOT updated
-        // here — that waits for the twin-engine batch (Phase D, CH-15).
+        // (CH-17, step 5) close the day. Per-engine hours are updated
+        // above (step 2b, CC-02) — the Phase C deferral is done.
         record.setStatus(FlightRecordStatus.CLOSED);
         record = flightRecordRepository.save(record);
         return new EndDayResult(toDto(record), transfer,

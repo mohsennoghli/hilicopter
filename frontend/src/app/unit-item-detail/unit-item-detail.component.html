@@ -97,6 +97,26 @@
   <p *ngIf="!item.assemblies || item.assemblies.length === 0" class="empty">No assemblies registered.</p>
 </div>
 
+<!-- Engines (CC-02): engine 1 always, engine 2 on twin-engine types. -->
+<div *ngIf="item" class="card">
+  <h2>Engines</h2>
+  <table *ngIf="engines.length">
+    <thead>
+      <tr><th>Engine</th><th>Serial Number</th><th>Total Hours</th><th>Total Cycles</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let e of engines">
+        <td>Engine {{ e.engineNumber }}</td>
+        <td>{{ e.serialNumber }}</td>
+        <td>{{ e.totalHours }}</td>
+        <td>{{ e.totalCycles }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="engines.length === 0" class="empty">No engines registered.</p>
+  <p *ngIf="isTwinEngine()" class="empty">Twin-engine aircraft — inspections and flight records track both engines.</p>
+</div>
+
 <!-- Log Book / Historical: every form lives under one of the two, as a
      sub-item; clicking a sub-item opens its form. -->
 <div *ngIf="item" class="card">
@@ -245,12 +265,13 @@
         <button type="button" class="btn-new" (click)="startCreateProgram()">+ New Program</button>
         <table *ngIf="programs.length">
           <thead>
-            <tr><th>Title</th><th>Activity Card</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th><th>Operations</th></tr>
+            <tr><th>Title</th><th>Activity Card</th><th>Visit Type</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th><th>Operations</th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let p of programs" [class.muted]="isProgramSuspended(p)">
               <td>{{ p.title }}</td>
               <td>{{ cardTitle(p.activityCardId) }}</td>
+              <td>{{ p.visitType || '—' }}</td>
               <td>{{ p.intervalHours }}</td>
               <td>{{ p.nextDueHours }}</td>
               <td>{{ p.nextDueDate }}</td>
@@ -273,9 +294,30 @@
       </button>
       <div class="section-body" *ngIf="openSection === 'inspections'">
         <button type="button" class="btn-new" (click)="startCreateInspection()">+ New Inspection</button>
+        <p *ngIf="inspectionMessage" class="empty">{{ inspectionMessage }}</p>
+        <!-- Due Soon — Complete Early (CH-12, OR planning): inspections due
+             within 2 days are done today, together with other work. -->
+        <div *ngIf="dueSoonInspections.length">
+          <h3>Due Soon — Complete Early</h3>
+          <p class="empty">Inspections due within 2 days (or already due) are done today, together with other work, so the mission goes without a due inspection.</p>
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Next Due</th><th>Next Due (Hours)</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let i of dueSoonInspections">
+                <td>{{ i.title }}</td>
+                <td>{{ i.nextDueDate }}</td>
+                <td>{{ i.nextDueHours }}</td>
+                <td><span [ngClass]="inspectionStatusClass(i.status)">{{ i.status }}</span></td>
+                <td><button type="button" (click)="completeInspection(i)" [disabled]="!canCompleteInspection(i)">Complete Early</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <table *ngIf="inspections.length">
           <thead>
-            <tr><th>Title</th><th>Reference</th><th>Frequency</th><th>Last Done</th><th>Next Due</th><th>Next Due (Hours)</th><th>Next Due (Landings)</th><th>Engine Serial</th><th>Status</th><th>Operations</th></tr>
+            <tr><th>Title</th><th>Reference</th><th>Visit Type</th><th>Frequency</th><th>Last Done</th><th>Next Due</th><th>Next Due (Hours)</th><th>Next Due (Landings)</th><th>Engine Serial</th><th>Status</th><th>Operations</th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let i of inspections">
@@ -284,6 +326,7 @@
                 <a *ngIf="i.referenceId" [href]="referenceFileUrl(i.referenceId)" target="_blank" rel="noopener">{{ i.referenceCode }}</a>
                 <span *ngIf="!i.referenceId">{{ i.referenceCode || '—' }}</span>
               </td>
+              <td>{{ i.visitType || '—' }}</td>
               <td>{{ inspectionFrequencyText(i) }}</td>
               <td>{{ i.lastDoneDate }}</td>
               <td>{{ i.nextDueDate }}</td>
@@ -292,6 +335,7 @@
               <td>{{ i.engineSerial }}</td>
               <td><span [ngClass]="inspectionStatusClass(i.status)">{{ i.status }}</span></td>
               <td>
+                <button type="button" (click)="completeInspection(i)" [disabled]="!canCompleteInspection(i)">Complete</button>
                 <button type="button" (click)="startEditInspection(i)">Edit</button>
                 <button type="button" (click)="deleteInspection(i)">Delete</button>
               </td>
@@ -690,7 +734,7 @@
         </div>
         <div *ngIf="editingInspection">
           <p><strong>Title:</strong> {{ editingInspection.title }}</p>
-          <p class="empty">Only the reference, frequency and last-time / next-due fields can be changed; the title, item and status stay as they are.</p>
+          <p class="empty">Only the reference, frequency, visit type and last-time / next-due fields can be changed; the title, item and status stay as they are.</p>
         </div>
         <label>Reference
           <select [(ngModel)]="inspectionForm.referenceCode" name="inspectionReference">
@@ -707,7 +751,20 @@
         <label>Next Due Date <input type="date" [(ngModel)]="inspectionForm.nextDueDate" name="inspectionNextDueDate"></label>
         <label>Next Due (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="inspectionForm.nextDueHours" name="inspectionNextDueHours"></label>
         <label>Next Due (Landings) <input type="number" min="0" [(ngModel)]="inspectionForm.nextDueLanding" name="inspectionNextDueLandings"></label>
-        <label>Engine Serial <input type="text" [(ngModel)]="inspectionForm.engineSerial" name="inspectionEngineSerial"></label>
+        <label>Visit Type
+          <select [(ngModel)]="inspectionForm.visitType" name="inspectionVisitType">
+            <option *ngFor="let v of visitTypes" [value]="v">{{ v }}</option>
+          </select>
+        </label>
+        <label>PMP Interval (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="inspectionForm.pmpIntervalHours" name="inspectionPmpIntervalHours" placeholder="Parent PMP interval of a PMI item"></label>
+        <!-- CC-02: twin-engine aircraft pick the engine by serial; single-engine stays free text. -->
+        <label *ngIf="isTwinEngine()">Engine *
+          <select [(ngModel)]="inspectionForm.engineSerial" name="inspectionEngineSerial" required>
+            <option value="">— Select engine —</option>
+            <option *ngFor="let e of engines" [value]="e.serialNumber">Engine {{ e.engineNumber }} — {{ e.serialNumber }}</option>
+          </select>
+        </label>
+        <label *ngIf="!isTwinEngine()">Engine Serial <input type="text" [(ngModel)]="inspectionForm.engineSerial" name="inspectionEngineSerial"></label>
         <div *ngIf="editingInspection">
           <p *ngIf="inspectionDuePassed(editingInspection)" class="empty">This inspection's due has passed: changing its due time needs an authorization reference.</p>
           <label>Due Change Authorization
@@ -752,8 +809,11 @@
         <label>Station <input type="text" [(ngModel)]="flightForm.station" name="flightStation"></label>
         <label>Engine 1 Serial <input type="text" [(ngModel)]="flightForm.engine1Serial" name="flightEngine1Serial"></label>
         <label>Engine 1 Hours <input type="number" step="0.1" min="0" [(ngModel)]="flightForm.engine1Hours" name="flightEngine1Hours"></label>
-        <label>Engine 2 Serial <input type="text" [(ngModel)]="flightForm.engine2Serial" name="flightEngine2Serial"></label>
-        <label>Engine 2 Hours <input type="number" step="0.1" min="0" [(ngModel)]="flightForm.engine2Hours" name="flightEngine2Hours"></label>
+        <!-- CC-02, doc control 4: the 2nd engine fields show only for twin-engine aircraft. -->
+        <ng-container *ngIf="isTwinEngine()">
+          <label>Engine 2 Serial <input type="text" [(ngModel)]="flightForm.engine2Serial" name="flightEngine2Serial"></label>
+          <label>Engine 2 Hours <input type="number" step="0.1" min="0" [(ngModel)]="flightForm.engine2Hours" name="flightEngine2Hours"></label>
+        </ng-container>
         <h3>Crew</h3>
         <div *ngFor="let c of flightForm.crew; let ci = index" class="crew-row">
           <select [(ngModel)]="c.role" [name]="'crewRole' + ci">

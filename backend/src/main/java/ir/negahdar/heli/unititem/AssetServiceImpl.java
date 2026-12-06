@@ -29,17 +29,23 @@ public class AssetServiceImpl implements AssetService {
     // (processes depend on the core, never the reverse).
     private final DefectRepository defectRepository;
     private final AssemblyRepository assemblyRepository;
+    // Engines are part of the unit-item core (same module), so creating an
+    // asset also creates its engines (CC-02): engine 1 always, engine 2
+    // for twin-engine types.
+    private final EngineService engineService;
 
     public AssetServiceImpl(AssetRepository assetRepository,
                              LogbookEntryRepository logbookEntryRepository,
                              HistoricalRecordRepository historicalRecordRepository,
                              DefectRepository defectRepository,
-                             AssemblyRepository assemblyRepository) {
+                             AssemblyRepository assemblyRepository,
+                             EngineService engineService) {
         this.assetRepository = assetRepository;
         this.logbookEntryRepository = logbookEntryRepository;
         this.historicalRecordRepository = historicalRecordRepository;
         this.defectRepository = defectRepository;
         this.assemblyRepository = assemblyRepository;
+        this.engineService = engineService;
     }
 
     // Unit-item list: every asset is one unit item, identified by its unique code.
@@ -66,7 +72,12 @@ public class AssetServiceImpl implements AssetService {
         asset.setTotalLandings(cycles);
         asset.setNextMaintenanceDue(request.nextMaintenanceDue());
         asset.setCreatedAt(LocalDateTime.now());
-        return toDto(assetRepository.save(asset));
+        Asset saved = assetRepository.save(asset);
+        // CC-02: a new asset gets its engines at once (engine 1 always,
+        // engine 2 for twin-engine types), so the detail page and the
+        // inspection/flight forms can rely on the engines list.
+        engineService.createEnginesForAsset(saved);
+        return toDto(saved);
     }
 
     @Override

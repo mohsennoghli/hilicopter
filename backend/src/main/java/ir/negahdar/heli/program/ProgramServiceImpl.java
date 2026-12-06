@@ -4,9 +4,11 @@ import ir.negahdar.heli.common.exception.InvalidStateException;
 import ir.negahdar.heli.common.exception.ResourceNotFoundException;
 import ir.negahdar.heli.unititem.Asset;
 import ir.negahdar.heli.unititem.AssetService;
+import ir.negahdar.heli.unititem.TwinEngineTypes;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -188,7 +190,9 @@ public class ProgramServiceImpl implements ProgramService {
         inspection.setNextDueDate(request.nextDueDate());
         inspection.setNextDueHours(request.nextDueHours());
         inspection.setNextDueLanding(request.nextDueLanding());
-        inspection.setEngineSerial(blankToNull(request.engineSerial()));
+        inspection.setEngineSerial(requireEngineSerialForTwin(asset, blankToNull(request.engineSerial())));
+        inspection.setVisitType(parseVisitType(request.visitType()));
+        inspection.setPmpIntervalHours(request.pmpIntervalHours());
         inspection.setStatus(parseInspectionStatus(request.status()));
         inspection.setCreatedAt(LocalDateTime.now());
         return toInspectionDto(inspectionRepository.save(inspection));
@@ -223,8 +227,67 @@ public class ProgramServiceImpl implements ProgramService {
         inspection.setNextDueDate(request.nextDueDate());
         inspection.setNextDueHours(request.nextDueHours());
         inspection.setNextDueLanding(request.nextDueLanding());
-        inspection.setEngineSerial(blankToNull(request.engineSerial()));
+        inspection.setEngineSerial(requireEngineSerialForTwin(inspection.getAsset(),
+                blankToNull(request.engineSerial())));
+        inspection.setVisitType(parseVisitType(request.visitType()));
+        inspection.setPmpIntervalHours(request.pmpIntervalHours());
         return toInspectionDto(inspectionRepository.save(inspection));
+    }
+
+    @Override
+    @Transactional
+    public InspectionDto completeInspection(Long id, InspectionCompleteRequest request) {
+        Inspection inspection = inspectionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Inspection not found: " + id));
+        if (inspection.getStatus() == InspectionStatus.TRANSFERRED) {
+            throw new InvalidStateException("A transferred inspection cannot be completed: " + id
+                    + " — it lives on form -13 now.");
+        }
+        if (inspection.getStatus() == InspectionStatus.CANCELLED) {
+            throw new InvalidStateException("A cancelled inspection cannot be completed: " + id);
+        }
+        BigDecimal actualHours = request == null || request.actualHours() == null
+                ? inspection.getAsset().getTotalHours() : request.actualHours();
+        LocalDate actualDate = request == null || request.actualDate() == null
+                ? LocalDate.now() : request.actualDate();
+        inspection.setLastDoneHours(actualHours);
+        inspection.setLastDoneDate(actualDate);
+        VisitType visitType = inspection.getVisitType() == null ? VisitType.OTHER : inspection.getVisitType();
+        inspection.setNextDueHours(InspectionDueCalculator.nextDueHours(
+                visitType, inspection.getNextDueHours(), actualHours, inspection.getIntervalHours()));
+        inspection.setNextDueDate(InspectionDueCalculator.nextDueDate(
+                visitType, inspection.getNextDueDate(), actualDate, inspection.getIntervalDays()));
+        // A recurring item goes back into the cycle; a one-off item (no
+        // interval at all) is done for good.
+        inspection.setStatus(inspection.getIntervalHours() == null && inspection.getIntervalDays() == null
+                ? InspectionStatus.COMPLETED : InspectionStatus.ACTIVE);
+        return toInspectionDto(inspectionRepository.save(inspection));
+    }
+
+    /**
+     * CC-02: an inspection for a twin-engine aircraft must name the engine
+     * it belongs to (doc controls 3–5 of §4-3-4). For a single-engine
+     * aircraft the serial stays optional free text.
+     */
+    private String requireEngineSerialForTwin(Asset asset, String engineSerial) {
+        if (asset != null && TwinEngineTypes.isTwinEngine(asset.getType())
+                && engineSerial == null) {
+            throw new InvalidStateException(
+                    "Engine serial is required for a twin-engine aircraft — pick Engine 1 or Engine 2.");
+        }
+        return engineSerial;
+    }
+
+    /** Blank visit type reads as OTHER (the modal default). */
+    private VisitType parseVisitType(String value) {
+        if (value == null || value.isBlank()) {
+            return VisitType.OTHER;
+        }
+        try {
+            return VisitType.valueOf(value.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidStateException("Invalid visit type: " + value);
+        }
     }
 
     @Override
@@ -327,7 +390,8 @@ public class ProgramServiceImpl implements ProgramService {
                 i.getFrequencyWeek(), i.getFrequencyMonth(), i.getFrequencyYear(),
                 i.getNextDueHours(), i.getNextDueLanding(), i.getEngineSerial(),
                 i.getInspectionItem() == null ? null : i.getInspectionItem().getId(),
-                i.getDueChangeAuthorization(), i.getDueChangeDate(), i.getDueChangedBy());
+                i.getDueChangeAuthorization(), i.getDueChangeDate(), i.getDueChangedBy(),
+                i.getVisitType(), i.getPmpIntervalHours(), i.getLastDoneHours());
     }
 
     private ModificationDto toModificationDto(Modification m) {
@@ -339,7 +403,7 @@ public class ProgramServiceImpl implements ProgramService {
         return new ProgramDto(p.getId(), p.getAsset().getId(), p.getActivityCard().getId(),
                 p.getTitle(), p.getIntervalHours(), p.getIntervalCycles(), p.getIntervalDays(),
                 p.getLastDoneHours(), p.getLastDoneDate(), p.getNextDueHours(), p.getNextDueDate(),
-                p.getStatus());
+                p.getStatus(), p.getVisitType());
     }
 
     private ActivityCardDto toActivityCardDto(ActivityCard c) {

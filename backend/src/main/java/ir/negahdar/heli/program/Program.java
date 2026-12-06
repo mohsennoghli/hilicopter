@@ -62,6 +62,16 @@ public class Program {
     @Column(nullable = true)
     private ProgramStatus status;
 
+    /**
+     * Visit type (CH-11, decision 4): PMI / PMP / OCM / OTHER. Display
+     * only in phase 1 — no recomputation trigger exists for programs yet,
+     * so a program's next due never moves by itself.
+     */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "visit_type")
+    private VisitType visitType;
+
     @Column(nullable = false, name = "created_at")
     private LocalDateTime createdAt;
 
@@ -162,6 +172,14 @@ public class Program {
 
     public void setStatus(ProgramStatus status) {
         this.status = status;
+    }
+
+    public VisitType getVisitType() {
+        return visitType;
+    }
+
+    public void setVisitType(VisitType visitType) {
+        this.visitType = visitType;
     }
 
     public LocalDateTime getCreatedAt() {

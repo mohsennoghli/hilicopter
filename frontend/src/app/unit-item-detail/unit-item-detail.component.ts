@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CannibalizationRequest, CarryForward, Defect, DueTransferResult, EndDayResult, FlightRecord, FlightRecordRequest, FlightRecordUpdateRequest, HistoryRecord, Inspection, InspectionItem, InspectionUpdateRequest, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, ProgramRequest, RecurringDefect, Reference, TestRecord, UnitItem, UnitItemDetail, WorkOrder } from '../api.service';
+import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CannibalizationRequest, CarryForward, Defect, DueTransferResult, EndDayResult, Engine, FlightRecord, FlightRecordRequest, FlightRecordUpdateRequest, HistoryRecord, Inspection, InspectionCompleteRequest, InspectionItem, InspectionUpdateRequest, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, ProgramRequest, RecurringDefect, Reference, TestRecord, UnitItem, UnitItemDetail, WorkOrder } from '../api.service';
 import { photoForType } from '../type-photos';
 
 @Component({
@@ -32,6 +32,12 @@ export class UnitItemDetailComponent implements OnInit {
   cannibalizations: Cannibalization[] = [];
   testRecords: TestRecord[] = [];
   flightRecords: FlightRecord[] = [];
+  /** Engines of this aircraft (CC-02): engine 1 always, engine 2 on twin-engine types. */
+  engines: Engine[] = [];
+  /** One-line outcome of the last inspection completion, shown in the -18 section. */
+  inspectionMessage = '';
+  /** Visit types for the -18 form (CH-11): PMI / PMP / OCM / OTHER. */
+  visitTypes = ['PMI', 'PMP', 'OCM', 'OTHER'];
   /** Last due-transfer outcome for this aircraft (shown after Run Due Check). */
   dueTransferResult: DueTransferResult | null = null;
   /** One-line outcome of the last manual due check / EndDay, shown in its section. */
@@ -89,6 +95,7 @@ export class UnitItemDetailComponent implements OnInit {
     lastDoneDate: string; nextDueDate: string;
     nextDueHours: number | null; nextDueLanding: number | null;
     engineSerial: string; dueChangeAuthorization: string; dueChangedBy: string;
+    visitType: string; pmpIntervalHours: number | null;
   } = this.emptyInspectionForm();
   activeTab: 'logbook' | 'history' = 'logbook';
   /** Which accordion section is open inside the active tab. */
@@ -121,6 +128,7 @@ export class UnitItemDetailComponent implements OnInit {
     this.api.getHistory(id).subscribe(records => this.history = records);
     this.api.getPrograms(id).subscribe(list => this.programs = list);
     this.api.getInspections(id).subscribe(list => this.inspections = list);
+    this.api.getEngines(id).subscribe(list => this.engines = list);
     this.api.getFlightRecords(id).subscribe(list => this.flightRecords = list);
     this.api.getReferences().subscribe(list => this.references = list);
     this.api.getInspectionItems().subscribe(list => this.inspectionItems = list);
@@ -149,6 +157,70 @@ export class UnitItemDetailComponent implements OnInit {
       },
       () => this.loadDefects(id)
     );
+  }
+
+  /** Twin-engine aircraft: two engine rows (CC-02). Drives the engine
+   *  picker in the inspection form and the 2nd-engine fields of the
+   *  flight form — the frontend does not duplicate the twin-type list. */
+  isTwinEngine(): boolean {
+    return this.engines.length === 2;
+  }
+
+  /** Reload the engines list (their totals change on EndDay). */
+  private reloadEngines(): void {
+    if (this.item == null) { return; }
+    this.api.getEngines(this.item.id).subscribe(list => this.engines = list);
+  }
+
+  /**
+   * Due Soon — Complete Early (CH-12, OR planning): inspections due
+   * within 2 days, or already DUE / OVERDUE. They are done today,
+   * together with other work, so the mission goes without a due inspection.
+   */
+  get dueSoonInspections(): Inspection[] {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const inTwoDays = new Date(today.getTime() + 2 * 86400000);
+    return this.inspections.filter(i => {
+      const s = (i.status || '').toUpperCase();
+      if (s === 'DUE' || s === 'OVERDUE') { return true; }
+      if (!i.nextDueDate) { return false; }
+      const due = new Date(i.nextDueDate); due.setHours(0, 0, 0, 0);
+      return due.getTime() >= today.getTime() && due.getTime() <= inTwoDays.getTime();
+    });
+  }
+
+  /**
+   * Complete an inspection now (CH-11): records the actual done hours/date
+   * (defaults: the aircraft's current total hours / today) and recomputes
+   * the next due — PMI/PMP advance on the scheduled grid, OCM/OTHER move
+   * with the actual completion. Used by the row Complete button and by
+   * Complete Early in the Due Soon list.
+   */
+  completeInspection(i: Inspection): void {
+    if (!confirm('Complete "' + i.title + '" now? The next due is recomputed from the completion'
+        + ' (PMI/PMP stay on the scheduled grid; OCM moves with the actual completion).')) {
+      return;
+    }
+    this.inspectionMessage = '';
+    this.error = '';
+    const payload: InspectionCompleteRequest = {};
+    this.api.completeInspection(i.id, payload).subscribe(
+      done => {
+        this.inspectionMessage = 'Completed "' + done.title + '" at '
+          + (done.lastDoneHours != null ? done.lastDoneHours + 'h' : 'current hours')
+          + ' on ' + (done.lastDoneDate || 'today')
+          + ' — next due ' + (done.nextDueHours != null ? done.nextDueHours + 'h' : '—')
+          + (done.nextDueDate ? ' / ' + done.nextDueDate : '') + '.';
+        this.reloadInspections();
+      },
+      err => { this.error = (err && err.error && err.error.message) || 'Failed to complete inspection.'; }
+    );
+  }
+
+  /** Whether an inspection can be completed (transferred/cancelled items cannot). */
+  canCompleteInspection(i: Inspection): boolean {
+    const s = (i.status || '').toUpperCase();
+    return s !== 'TRANSFERRED' && s !== 'CANCELLED' && s !== 'COMPLETED';
   }
 
   /** Defects of this asset, split open/closed. Phase D (CH-25): faults
@@ -400,6 +472,7 @@ export class UnitItemDetailComponent implements OnInit {
             ? ' Due check created ' + result.transfer.created + ' new defect(s).' : ' No due items.');
         this.reloadFlightRecords();
         this.reloadAssetAndLogbook();
+        this.reloadEngines();
         this.loadDefects(id);
         this.reloadInspections();
         this.reloadPrograms();
@@ -635,6 +708,7 @@ export class UnitItemDetailComponent implements OnInit {
     lastDoneDate: string; nextDueDate: string;
     nextDueHours: number | null; nextDueLanding: number | null;
     engineSerial: string; dueChangeAuthorization: string; dueChangedBy: string;
+    visitType: string; pmpIntervalHours: number | null;
   } {
     return {
       itemInspectionId: null, title: '', description: '', referenceCode: null,
@@ -642,7 +716,8 @@ export class UnitItemDetailComponent implements OnInit {
       frequencyWeek: null, frequencyMonth: null, frequencyYear: null,
       lastDoneDate: '', nextDueDate: '',
       nextDueHours: null, nextDueLanding: null,
-      engineSerial: '', dueChangeAuthorization: '', dueChangedBy: ''
+      engineSerial: '', dueChangeAuthorization: '', dueChangedBy: '',
+      visitType: 'OTHER', pmpIntervalHours: null
     };
   }
 
@@ -662,7 +737,8 @@ export class UnitItemDetailComponent implements OnInit {
       frequencyWeek: i.frequencyWeek, frequencyMonth: i.frequencyMonth, frequencyYear: i.frequencyYear,
       lastDoneDate: i.lastDoneDate || '', nextDueDate: i.nextDueDate || '',
       nextDueHours: i.nextDueHours, nextDueLanding: i.nextDueLanding,
-      engineSerial: i.engineSerial || '', dueChangeAuthorization: '', dueChangedBy: ''
+      engineSerial: i.engineSerial || '', dueChangeAuthorization: '', dueChangedBy: '',
+      visitType: i.visitType || 'OTHER', pmpIntervalHours: i.pmpIntervalHours
     };
     this.inspectionError = '';
     this.inspectionModalOpen = true;
@@ -702,6 +778,11 @@ export class UnitItemDetailComponent implements OnInit {
     if (this.item == null) { return; }
     this.inspectionError = '';
     const f = this.inspectionForm;
+    // CC-02: a twin-engine aircraft needs an engine picked, not free text.
+    if (this.isTwinEngine() && !(f.engineSerial || '').trim()) {
+      this.inspectionError = 'An engine serial is required for a twin-engine aircraft — pick Engine 1 or Engine 2.';
+      return;
+    }
     if (this.editingInspection == null) {
       const payload = {
         assetId: this.item.id,
@@ -713,15 +794,17 @@ export class UnitItemDetailComponent implements OnInit {
         frequencyWeek: f.frequencyWeek, frequencyMonth: f.frequencyMonth, frequencyYear: f.frequencyYear,
         lastDoneDate: f.lastDoneDate || null, nextDueDate: f.nextDueDate || null,
         nextDueHours: f.nextDueHours, nextDueLanding: f.nextDueLanding,
-        engineSerial: (f.engineSerial || '').trim() || null
+        engineSerial: (f.engineSerial || '').trim() || null,
+        visitType: f.visitType || 'OTHER', pmpIntervalHours: f.pmpIntervalHours
       };
       this.api.createInspection(payload).subscribe(
         () => { this.cancelInspection(); this.reloadInspections(); },
         err => { this.inspectionError = (err && err.error && err.error.message) || 'Failed to create inspection.'; }
       );
     } else {
-      // Edit: only reference, frequency and last-time / next-due fields are
-      // editable — asset, item, title, description and status never change.
+      // Edit: only reference, frequency, visit type and last-time /
+      // next-due fields are editable — asset, item, title, description
+      // and status never change.
       const payload: InspectionUpdateRequest = {
         referenceCode: f.referenceCode || null,
         intervalHours: f.intervalHours, intervalDays: f.intervalDays,
@@ -730,7 +813,8 @@ export class UnitItemDetailComponent implements OnInit {
         nextDueHours: f.nextDueHours, nextDueLanding: f.nextDueLanding,
         engineSerial: (f.engineSerial || '').trim() || null,
         dueChangeAuthorization: (f.dueChangeAuthorization || '').trim() || null,
-        dueChangedBy: (f.dueChangedBy || '').trim() || null
+        dueChangedBy: (f.dueChangedBy || '').trim() || null,
+        visitType: f.visitType || 'OTHER', pmpIntervalHours: f.pmpIntervalHours
       };
       this.api.updateInspection(this.editingInspection.id, payload).subscribe(
         () => { this.cancelInspection(); this.reloadInspections(); },

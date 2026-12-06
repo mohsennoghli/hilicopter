@@ -36,6 +36,9 @@ public interface DefectService {
 
     List<DeferredFaultDto> listDeferrals(Long defectId);
 
+    /** All -14-1 deferral records of one aircraft (print sheet CH-40). */
+    List<DeferredFaultDto> listDeferredFaultsByAsset(Long assetId);
+
     /**
      * Correct a fault (fill the -13-1 Correcting Information, Part II).
      * A grounding X / circled X fault needs an independent TI sign-off:

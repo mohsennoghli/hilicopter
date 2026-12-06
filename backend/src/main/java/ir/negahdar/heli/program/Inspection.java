@@ -105,6 +105,26 @@ public class Inspection {
     @Column(name = "due_changed_by", length = 100)
     private String dueChangedBy;
 
+    /**
+     * Visit type (CH-11, decision 4): PMI / PMP / OCM / OTHER. Drives the
+     * due-recomputation rule of the complete endpoint; null reads as OTHER.
+     */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "visit_type")
+    private VisitType visitType;
+
+    /**
+     * The parent PMP interval (hours) of a PMI item — informational only.
+     * The PMI's own interval_hours drives its next due, not this field.
+     */
+    @Column(name = "pmp_interval_hours")
+    private BigDecimal pmpIntervalHours;
+
+    /** Hours the inspection was last done at (set by the complete endpoint). */
+    @Column(name = "last_done_hours")
+    private BigDecimal lastDoneHours;
+
     public Inspection() {
     }
 
@@ -274,6 +294,30 @@ public class Inspection {
 
     public void setDueChangedBy(String dueChangedBy) {
         this.dueChangedBy = dueChangedBy;
+    }
+
+    public VisitType getVisitType() {
+        return visitType;
+    }
+
+    public void setVisitType(VisitType visitType) {
+        this.visitType = visitType;
+    }
+
+    public BigDecimal getPmpIntervalHours() {
+        return pmpIntervalHours;
+    }
+
+    public void setPmpIntervalHours(BigDecimal pmpIntervalHours) {
+        this.pmpIntervalHours = pmpIntervalHours;
+    }
+
+    public BigDecimal getLastDoneHours() {
+        return lastDoneHours;
+    }
+
+    public void setLastDoneHours(BigDecimal lastDoneHours) {
+        this.lastDoneHours = lastDoneHours;
     }
 
 }

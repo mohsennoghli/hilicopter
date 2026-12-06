@@ -43,6 +43,29 @@
     <ng-container *ngTemplateOutlet="signatures"></ng-container>
   </section>
 
+  <!-- DA 2408-12 — Aviator and Flight Record (CH-39) -->
+  <section class="sheet">
+    <h2>DA 2408-12 — Aviator and Flight Record</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note">Flight time, landings, auto-rotations and hot starts per flying day, with the crew that flew it and the day status (OPEN until EndDay closes it).</p>
+    <table *ngIf="flightRecords.length">
+      <thead><tr><th>Date</th><th>Flight Time</th><th>Landings</th><th>Auto-Rotations</th><th>Hot Starts</th><th>Crew</th><th>Day Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let f of flightRecords">
+          <td>{{ f.flightDate }}</td>
+          <td>{{ f.flightHours }}h {{ f.flightMinutes }}m</td>
+          <td>{{ f.landings }}</td>
+          <td>{{ f.autoRotations }}</td>
+          <td>{{ f.hotStarts }}</td>
+          <td>{{ crewText(f) }}</td>
+          <td>{{ f.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="flightRecords.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
   <!-- DA 2408-13 — Defect / Failure Report -->
   <section class="sheet">
     <h2>DA 2408-13 — Defect / Failure Report</h2>
@@ -59,6 +82,20 @@
       </tbody>
     </table>
     <p *ngIf="defects.length === 0" class="no-records">No records.</p>
+    <!-- Transferred Red X items (CH-41): due -18/-16 items moved to -13. -->
+    <div *ngIf="transferredDefects.length">
+      <h3>Transferred Red X Items</h3>
+      <p class="form-note">Due inspections (-18) and time-limited programs (-16) transferred to form -13 as Red X defects. Source status: TRANSFERRED.</p>
+      <table>
+        <thead><tr><th>Title</th><th>ATA Chapter</th><th>Red X Symbol</th><th>Source</th><th>Reported Date</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let d of transferredDefects">
+            <td>{{ d.title }}</td><td>{{ d.ataChapter }}</td><td>{{ d.statusSymbol }}</td>
+            <td>{{ d.sourceType }} #{{ d.sourceId }} — TRANSFERRED</td><td>{{ d.reportedDate }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <ng-container *ngTemplateOutlet="signatures"></ng-container>
   </section>
 
@@ -77,6 +114,29 @@
       </tbody>
     </table>
     <p *ngIf="recurringDefects.length === 0" class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
+  <!-- DA 2408-14-1 — Uncorrected Faults (CH-40; separate from the -14 recurring-defects sheet) -->
+  <section class="sheet">
+    <h2>DA 2408-14-1 — Uncorrected Faults</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note">Paper-form column mapping (CH-32): column <strong>b — Fault</strong> is the fault/defect data; column <strong>f — Dates</strong> is the three dates (observed / transferred / returned). A fault returns to form -13 when it is re-entered.</p>
+    <table *ngIf="deferredFaults.length">
+      <thead><tr><th>b — Fault (Defect)</th><th>Reason for Delay</th><th>Authorised By</th><th>Transferred By</th><th>Reason Type</th><th>f — Dates (Observed / Transferred / Returned)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let d of deferredFaults">
+          <td>{{ d.defectTitle }}</td>
+          <td>{{ d.reasonForDelay }}</td>
+          <td>{{ d.authorisedBy }}</td>
+          <td>{{ d.transferredBy }}</td>
+          <td>{{ d.reasonType }}</td>
+          <td>{{ d.observedDate }} / {{ d.transferredDate }} / {{ d.returnDate }}</td>
+          <td>{{ d.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="deferredFaults.length === 0" class="no-records">No records.</p>
     <ng-container *ngTemplateOutlet="signatures"></ng-container>
   </section>
 
