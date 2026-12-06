@@ -5,10 +5,6 @@
       <a class="brand" routerLink="/">
         <span class="brand-en">{{ title }}</span>
       </a>
-      <select class="tail-select" [(ngModel)]="selectedAssetId" (change)="onAssetSelect()" aria-label="Select aircraft">
-        <option [ngValue]="null">Fleet — All Aircraft</option>
-        <option *ngFor="let a of assets" [ngValue]="a.id">{{ a.code }} — {{ a.name }}</option>
-      </select>
     </div>
   </div>
 </header>

@@ -1,4 +1,4 @@
-/* Top bar: black, full width, no left sidebar. Brand + aircraft selector only. */
+/* Top bar: black, full width, no left sidebar. Brand only. */
 .app-header { background: #111417; color: #fff; }
 .topbar {
   display: flex;
@@ -18,13 +18,3 @@
 .brand { color: #fff; display: flex; flex-direction: column; line-height: 1.15; }
 .brand:hover { text-decoration: none; }
 .brand-en { font-size: 16px; font-weight: 700; }
-.tail-select {
-  background: #1d2126;
-  color: #fff;
-  border: 1px solid #3a4046;
-  border-radius: 4px;
-  padding: 6px 8px;
-  font-size: 13px;
-  max-width: 220px;
-}
-.tail-select option { color: #111417; }
