@@ -133,11 +133,44 @@
     </div>
 
     <div class="section">
+      <button class="section-head" (click)="toggleSection('flight-records')">
+        <span>Aviator and Flight Record (Form 12-2408)</span><span class="count-badge">{{ flightRecords.length }}</span><span class="chev">{{ openSection === 'flight-records' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'flight-records'">
+        <button type="button" class="btn-new" (click)="startCreateFlightRecord()">+ New Flight Record</button>
+        <p *ngIf="endDayMessage" class="empty">{{ endDayMessage }}</p>
+        <table *ngIf="flightRecords.length">
+          <thead>
+            <tr><th>Date</th><th>Flight Time</th><th>Landings</th><th>Auto-Rotations</th><th>Hot Starts</th><th>Crew</th><th>Status</th><th>Operations</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of flightRecords">
+              <td>{{ f.flightDate }}</td>
+              <td>{{ flightTimeText(f) }}</td>
+              <td>{{ f.landings }}</td>
+              <td>{{ f.autoRotations }}</td>
+              <td>{{ f.hotStarts }}</td>
+              <td>{{ f.crew ? f.crew.length : 0 }}</td>
+              <td>{{ f.status }}</td>
+              <td>
+                <button type="button" (click)="startEditFlightRecord(f)" [disabled]="!canEditFlightRecord(f)" [title]="editFlightRecordHint(f)">Edit</button>
+                <button type="button" *ngIf="f.status === 'OPEN'" (click)="endDayFlightRecord(f)">End Day</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="flightRecords.length === 0" class="empty">No flight records.</p>
+      </div>
+    </div>
+
+    <div class="section">
       <button class="section-head" (click)="toggleSection('defects-open')">
         <span>Open Defects (Form -13)</span><span class="count-badge">{{ defectsOpen.length }}</span><span class="chev">{{ openSection === 'defects-open' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'defects-open'">
         <a class="btn-new" [routerLink]="['/defects/new']" [queryParams]="{ assetId: item.id }">+ Report New Defect</a>
+        <button type="button" class="btn-new" (click)="runDueCheck()">Run Due Check</button>
+        <p *ngIf="dueCheckMessage" class="empty">{{ dueCheckMessage }}</p>
         <table *ngIf="defectsOpen.length">
           <thead>
             <tr><th>Title</th><th>ATA</th><th>Symbol</th><th>Status</th><th>Reported</th></tr>
@@ -684,6 +717,54 @@
         <div class="form-actions">
           <button type="submit">Save</button>
           <button type="button" (click)="cancelInspection()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="flightModalOpen" (click)="cancelFlightRecord()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>{{ editingFlightRecord ? 'Edit Flight Record' : 'New Flight Record' }}</h2>
+      <button type="button" class="modal-close" (click)="cancelFlightRecord()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="flightError" class="error">{{ flightError }}</div>
+      <p *ngIf="editingFlightRecord" class="empty">Only the last flight record can be edited. A closed record (EndDay done) cannot be edited.</p>
+      <form (ngSubmit)="saveFlightRecord()">
+        <label>Flight Date *
+          <input type="date" [(ngModel)]="flightForm.flightDate" name="flightDate" required>
+        </label>
+        <label>Flight Hours *
+          <input type="number" min="0" [(ngModel)]="flightForm.flightHours" name="flightHours" required>
+        </label>
+        <label>Flight Minutes (0–60) *
+          <input type="number" min="0" max="60" [(ngModel)]="flightForm.flightMinutes" name="flightMinutes" required>
+        </label>
+        <label>Landings <input type="number" min="0" [(ngModel)]="flightForm.landings" name="flightLandings"></label>
+        <label>Auto-Rotations <input type="number" min="0" [(ngModel)]="flightForm.autoRotations" name="flightAutoRotations"></label>
+        <label>Hot Starts <input type="number" min="0" [(ngModel)]="flightForm.hotStarts" name="flightHotStarts"></label>
+        <label>Organization (Mission Unit)
+          <input type="text" [(ngModel)]="flightForm.organization" name="flightOrganization" placeholder="Mission unit — recorded, not enforced">
+        </label>
+        <label>Station <input type="text" [(ngModel)]="flightForm.station" name="flightStation"></label>
+        <label>Engine 1 Serial <input type="text" [(ngModel)]="flightForm.engine1Serial" name="flightEngine1Serial"></label>
+        <label>Engine 1 Hours <input type="number" step="0.1" min="0" [(ngModel)]="flightForm.engine1Hours" name="flightEngine1Hours"></label>
+        <label>Engine 2 Serial <input type="text" [(ngModel)]="flightForm.engine2Serial" name="flightEngine2Serial"></label>
+        <label>Engine 2 Hours <input type="number" step="0.1" min="0" [(ngModel)]="flightForm.engine2Hours" name="flightEngine2Hours"></label>
+        <h3>Crew</h3>
+        <div *ngFor="let c of flightForm.crew; let ci = index" class="crew-row">
+          <select [(ngModel)]="c.role" [name]="'crewRole' + ci">
+            <option *ngFor="let r of crewRoles" [value]="r">{{ r }}</option>
+          </select>
+          <input type="text" [(ngModel)]="c.name" [name]="'crewName' + ci" placeholder="Name" required>
+          <button type="button" (click)="removeCrewRow(ci)">Remove</button>
+        </div>
+        <button type="button" (click)="addCrewRow()">+ Add Crew</button>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancelFlightRecord()">Cancel</button>
         </div>
       </form>
     </div>

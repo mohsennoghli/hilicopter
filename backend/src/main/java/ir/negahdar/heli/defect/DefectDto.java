@@ -38,7 +38,9 @@ public record DefectDto(
         LocalDate correctedDate,
         String tiPid,
         BigDecimal tiManHours,
-        Boolean inspOk) {
+        Boolean inspOk,
+        DefectSourceType sourceType,
+        Long sourceId) {
 
     /** Shared mapping used by the defect module and by work-order detail. */
     public static DefectDto from(Defect d) {
@@ -53,6 +55,7 @@ public record DefectDto(
                 d.getDelayReason(), d.getTimeDiscovered(), d.getCorrosionFlag(),
                 d.getActionCode(), d.getActionText(), d.getCorrectedBy(),
                 d.getCorrectingCategory(), d.getCorrectingManHours(),
-                d.getCorrectedDate(), d.getTiPid(), d.getTiManHours(), d.getInspOk());
+                d.getCorrectedDate(), d.getTiPid(), d.getTiManHours(), d.getInspOk(),
+                d.getSourceType(), d.getSourceId());
     }
 }

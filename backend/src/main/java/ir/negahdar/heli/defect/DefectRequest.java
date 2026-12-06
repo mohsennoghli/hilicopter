@@ -30,5 +30,7 @@ public record DefectRequest(
         String functionalGroupCode,
         String delayReason,
         LocalTime timeDiscovered,
-        Boolean corrosionFlag) {
+        Boolean corrosionFlag,
+        DefectSourceType sourceType,
+        Long sourceId) {
 }

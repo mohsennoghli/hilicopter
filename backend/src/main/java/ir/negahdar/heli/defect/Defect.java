@@ -73,6 +73,22 @@ public class Defect {
     @JoinColumn(name = "work_order_id", nullable = true)
     private WorkOrder workOrder;
 
+    /**
+     * Transfer source (Phase B, CH-06/CH-22): the -18 inspection or -16
+     * program this defect was transferred from. Null for manually
+     * reported defects. Together with sourceId it is what makes the
+     * transfer engine traceable — and it is NOT the idempotency guard;
+     * that is the source row's TRANSFERRED status.
+     */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "source_type", length = 20)
+    private DefectSourceType sourceType;
+
+    /** Id of the inspection (-18) or program (-16) this defect came from. */
+    @Column(name = "source_id")
+    private Long sourceId;
+
     // ---- DA Form 2408-13-1, Fault Information Block, Part I ----
     // Codes come from DA Pam 95-4 Tables 1-4 to 1-9 (Sep 2026 form).
     @Enumerated(EnumType.STRING)
@@ -253,6 +269,22 @@ public class Defect {
 
     public void setWorkOrder(WorkOrder workOrder) {
         this.workOrder = workOrder;
+    }
+
+    public DefectSourceType getSourceType() {
+        return sourceType;
+    }
+
+    public void setSourceType(DefectSourceType sourceType) {
+        this.sourceType = sourceType;
+    }
+
+    public Long getSourceId() {
+        return sourceId;
+    }
+
+    public void setSourceId(Long sourceId) {
+        this.sourceId = sourceId;
     }
 
     public LocalDateTime getCreatedAt() {

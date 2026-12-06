@@ -22,6 +22,7 @@ import { ReferenceListComponent } from './reference-list/reference-list.componen
 import { InspectionItemListComponent } from './inspection-item-list/inspection-item-list.component';
 import { InspectionTemplateListComponent } from './inspection-template-list/inspection-template-list.component';
 import { InspectionRecordSearchComponent } from './inspection-record-search/inspection-record-search.component';
+import { FlightRecordSearchComponent } from './flight-record-search/flight-record-search.component';
 import { PaginationComponent } from './pagination/pagination.component';
 
 const routes: Routes = [
@@ -42,6 +43,7 @@ const routes: Routes = [
   { path: 'inspection-items', component: InspectionItemListComponent },
   { path: 'inspection-templates', component: InspectionTemplateListComponent },
   { path: 'inspection-records', component: InspectionRecordSearchComponent },
+  { path: 'flight-records', component: FlightRecordSearchComponent },
   { path: '**', redirectTo: '' }
 ];
 
@@ -65,6 +67,7 @@ const routes: Routes = [
     InspectionItemListComponent,
     InspectionTemplateListComponent,
     InspectionRecordSearchComponent,
+    FlightRecordSearchComponent,
     PaginationComponent
   ],
   imports: [

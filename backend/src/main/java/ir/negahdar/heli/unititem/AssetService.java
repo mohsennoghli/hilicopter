@@ -1,5 +1,7 @@
 package ir.negahdar.heli.unititem;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 /** Unit-item (asset) operations: register, list, search, detail, logbook and history views. */
@@ -20,4 +22,15 @@ public interface AssetService {
     List<LogbookEntryDto> logbook(Long assetId);
 
     List<HistoricalRecordDto> history(Long assetId);
+
+    /**
+     * Add flown time to an asset's totals (EndDay, form 12-2408, CH-17):
+     * total hours grow by the flown hours and total landings and total
+     * cycles both grow by the landings of the day.
+     */
+    AssetDto addFlightTime(Long assetId, BigDecimal flightHours, int landings);
+
+    /** Record one logbook entry for an asset (used by EndDay, CH-17). */
+    LogbookEntryDto addLogbookEntry(Long assetId, LocalDate entryDate, LogbookEntryType entryType,
+                                   String description, BigDecimal flightHours, Integer flightCycles);
 }

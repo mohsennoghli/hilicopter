@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CannibalizationRequest, CarryForward, Defect, HistoryRecord, Inspection, InspectionItem, InspectionUpdateRequest, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, ProgramRequest, RecurringDefect, Reference, TestRecord, UnitItem, UnitItemDetail, WorkOrder } from '../api.service';
+import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CannibalizationRequest, CarryForward, Defect, DueTransferResult, EndDayResult, FlightRecord, FlightRecordRequest, FlightRecordUpdateRequest, HistoryRecord, Inspection, InspectionItem, InspectionUpdateRequest, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, ProgramRequest, RecurringDefect, Reference, TestRecord, UnitItem, UnitItemDetail, WorkOrder } from '../api.service';
 import { photoForType } from '../type-photos';
 
 @Component({
@@ -31,6 +31,27 @@ export class UnitItemDetailComponent implements OnInit {
   carryForwards: CarryForward[] = [];
   cannibalizations: Cannibalization[] = [];
   testRecords: TestRecord[] = [];
+  flightRecords: FlightRecord[] = [];
+  /** Last due-transfer outcome for this aircraft (shown after Run Due Check). */
+  dueTransferResult: DueTransferResult | null = null;
+  /** One-line outcome of the last manual due check / EndDay, shown in its section. */
+  dueCheckMessage = '';
+  endDayMessage = '';
+  crewRoles = ['PILOT', 'CO_PILOT', 'CREW_CHIEF', 'TROUBLESHOOTER', 'TI', 'PASSENGER'];
+  /** True while the new/edit flight record form is open as a modal dialog. */
+  flightModalOpen = false;
+  /** Save error of the flight record form; shown inside the modal only. */
+  flightError = '';
+  /** Flight record being edited; null while creating a new one. */
+  editingFlightRecord: FlightRecord | null = null;
+  flightForm: {
+    flightDate: string; flightHours: number | null; flightMinutes: number | null;
+    landings: number | null; autoRotations: number | null; hotStarts: number | null;
+    organization: string; station: string;
+    engine1Serial: string; engine2Serial: string;
+    engine1Hours: number | null; engine2Hours: number | null;
+    crew: { role: string; name: string }[];
+  } = this.emptyFlightForm();
   loading = false;
   error = '';
   partStatuses = ['INSTALLED', 'SERVICEABLE', 'UNSERVICEABLE', 'IN_REPAIR', 'SCRAPPED', 'QUARANTINED'];
@@ -82,6 +103,11 @@ export class UnitItemDetailComponent implements OnInit {
       this.activeTab = 'logbook';
       this.openSection = 'inspections';
     }
+    // Deep link from the Flight Records page: open the -12 section (CH-19/CH-20).
+    if (this.route.snapshot.queryParamMap.get('section') === 'flight-records') {
+      this.activeTab = 'logbook';
+      this.openSection = 'flight-records';
+    }
     this.loading = true;
     this.api.getUnitItem(id).subscribe(
       item => {
@@ -95,6 +121,7 @@ export class UnitItemDetailComponent implements OnInit {
     this.api.getHistory(id).subscribe(records => this.history = records);
     this.api.getPrograms(id).subscribe(list => this.programs = list);
     this.api.getInspections(id).subscribe(list => this.inspections = list);
+    this.api.getFlightRecords(id).subscribe(list => this.flightRecords = list);
     this.api.getReferences().subscribe(list => this.references = list);
     this.api.getInspectionItems().subscribe(list => this.inspectionItems = list);
     this.api.getModifications(id).subscribe(list => this.modifications = list);
@@ -109,10 +136,224 @@ export class UnitItemDetailComponent implements OnInit {
     this.api.getCarryForwards(id).subscribe(list =>
       this.carryForwards = list.filter(c => (c.status || '').toUpperCase() !== 'CLOSED'));
     this.api.getCannibalizations(id).subscribe(list => this.cannibalizations = list);
+    // Phase B (CH-06/CH-22): run the due-transfer check when the detail
+    // page loads, BEFORE loading the defects list — due items reflect on
+    // form -13 the moment it is opened. The page still loads if the
+    // check fails; the defects list is then loaded as-is.
+    this.api.runDueTransfer(id).subscribe(
+      result => {
+        this.dueTransferResult = result;
+        this.loadDefects(id);
+        this.reloadInspections();
+        this.reloadPrograms();
+      },
+      () => this.loadDefects(id)
+    );
+  }
+
+  /** Defects of this asset, split open/closed. */
+  private loadDefects(id: number): void {
     this.api.getDefects(id).subscribe(list => {
       this.defectsOpen = list.filter(d => (d.status || '').toUpperCase() !== 'CLOSED');
       this.defectsClosed = list.filter(d => (d.status || '').toUpperCase() === 'CLOSED');
     });
+  }
+
+  /** Manual trigger of the due-transfer engine from the Open Defects section. */
+  runDueCheck(): void {
+    if (this.item == null) { return; }
+    this.dueCheckMessage = '';
+    this.error = '';
+    const id = this.item.id;
+    this.api.runDueTransfer(id).subscribe(
+      result => {
+        this.dueTransferResult = result;
+        this.dueCheckMessage = result.created === 0
+          ? 'Due check: nothing due — no new defects.'
+          : 'Due check: ' + result.created + ' new defect(s) ('
+            + result.inspections + ' inspection(s), ' + result.programs + ' program(s)).';
+        this.loadDefects(id);
+        this.reloadInspections();
+        this.reloadPrograms();
+      },
+      err => { this.error = (err && err.error && err.error.message) || 'Due check failed.'; }
+    );
+  }
+
+  // ---- Form 12-2408 flight records (Phase C, CH-13–CH-20) ----
+
+  emptyFlightForm(): {
+    flightDate: string; flightHours: number | null; flightMinutes: number | null;
+    landings: number | null; autoRotations: number | null; hotStarts: number | null;
+    organization: string; station: string;
+    engine1Serial: string; engine2Serial: string;
+    engine1Hours: number | null; engine2Hours: number | null;
+    crew: { role: string; name: string }[];
+  } {
+    return {
+      flightDate: new Date().toISOString().substring(0, 10),
+      flightHours: 0, flightMinutes: 0,
+      landings: 0, autoRotations: 0, hotStarts: 0,
+      organization: '', station: '',
+      engine1Serial: '', engine2Serial: '',
+      engine1Hours: null, engine2Hours: null,
+      crew: [{ role: 'PILOT', name: '' }]
+    };
+  }
+
+  startCreateFlightRecord(): void {
+    this.editingFlightRecord = null;
+    this.flightForm = this.emptyFlightForm();
+    this.flightError = '';
+    this.flightModalOpen = true;
+  }
+
+  startEditFlightRecord(f: FlightRecord): void {
+    this.editingFlightRecord = f;
+    this.flightForm = {
+      flightDate: f.flightDate || '', flightHours: f.flightHours, flightMinutes: f.flightMinutes,
+      landings: f.landings, autoRotations: f.autoRotations, hotStarts: f.hotStarts,
+      organization: f.organization || '', station: f.station || '',
+      engine1Serial: f.engine1Serial || '', engine2Serial: f.engine2Serial || '',
+      engine1Hours: f.engine1Hours, engine2Hours: f.engine2Hours,
+      crew: (f.crew || []).map(c => ({ role: c.role, name: c.name }))
+    };
+    if (this.flightForm.crew.length === 0) {
+      this.flightForm.crew = [{ role: 'PILOT', name: '' }];
+    }
+    this.flightError = '';
+    this.flightModalOpen = true;
+  }
+
+  cancelFlightRecord(): void {
+    this.editingFlightRecord = null;
+    this.flightForm = this.emptyFlightForm();
+    this.flightModalOpen = false;
+  }
+
+  addCrewRow(): void {
+    this.flightForm.crew.push({ role: 'PASSENGER', name: '' });
+  }
+
+  removeCrewRow(index: number): void {
+    this.flightForm.crew.splice(index, 1);
+  }
+
+  /** Flight time as entered: hours + minutes. */
+  flightTimeText(f: FlightRecord): string {
+    return (f.flightHours || 0) + 'h ' + (f.flightMinutes || 0) + 'm';
+  }
+
+  /** Only the last flight record can be edited (CH-16, control 3). */
+  isLastFlightRecord(f: FlightRecord): boolean {
+    if (!this.flightRecords.length) { return false; }
+    return Math.max.apply(null, this.flightRecords.map(r => r.id)) === f.id;
+  }
+
+  /** Editable only while it is the last record and still OPEN. */
+  canEditFlightRecord(f: FlightRecord): boolean {
+    return this.isLastFlightRecord(f) && (f.status || '').toUpperCase() === 'OPEN';
+  }
+
+  /** Why the Edit button is disabled, shown as a hint. */
+  editFlightRecordHint(f: FlightRecord): string {
+    if ((f.status || '').toUpperCase() === 'CLOSED') {
+      return 'Closed (EndDay done) — a closed record cannot be edited.';
+    }
+    if (!this.isLastFlightRecord(f)) {
+      return 'Only the last flight record can be edited.';
+    }
+    return '';
+  }
+
+  /** Reload the flight records list after a create, edit or EndDay. */
+  private reloadFlightRecords(): void {
+    if (this.item == null) { return; }
+    this.api.getFlightRecords(this.item.id).subscribe(list => this.flightRecords = list);
+  }
+
+  /** Reload the asset (totals change on EndDay) and the log book (EndDay writes a FLIGHT entry). */
+  private reloadAssetAndLogbook(): void {
+    if (this.item == null) { return; }
+    const id = this.item.id;
+    this.api.getUnitItem(id).subscribe(item => { this.item = item; });
+    this.api.getLogbook(id).subscribe(entries => this.logbook = entries);
+  }
+
+  saveFlightRecord(): void {
+    if (this.item == null) { return; }
+    this.flightError = '';
+    const f = this.flightForm;
+    const crew = f.crew
+      .filter(c => (c.name || '').trim() !== '')
+      .map(c => ({ role: c.role, name: (c.name || '').trim() }));
+    if (this.editingFlightRecord == null) {
+      const payload: FlightRecordRequest = {
+        assetId: this.item.id,
+        flightDate: f.flightDate || null,
+        flightHours: f.flightHours == null ? 0 : f.flightHours,
+        flightMinutes: f.flightMinutes == null ? 0 : f.flightMinutes,
+        landings: f.landings, autoRotations: f.autoRotations, hotStarts: f.hotStarts,
+        organization: (f.organization || '').trim() || null,
+        station: (f.station || '').trim() || null,
+        engine1Serial: (f.engine1Serial || '').trim() || null,
+        engine2Serial: (f.engine2Serial || '').trim() || null,
+        engine1Hours: f.engine1Hours, engine2Hours: f.engine2Hours,
+        crew
+      };
+      this.api.createFlightRecord(payload).subscribe(
+        () => { this.cancelFlightRecord(); this.reloadFlightRecords(); },
+        err => { this.flightError = (err && err.error && err.error.message) || 'Failed to create flight record.'; }
+      );
+    } else {
+      const payload: FlightRecordUpdateRequest = {
+        flightDate: f.flightDate || null,
+        flightHours: f.flightHours == null ? 0 : f.flightHours,
+        flightMinutes: f.flightMinutes == null ? 0 : f.flightMinutes,
+        landings: f.landings, autoRotations: f.autoRotations, hotStarts: f.hotStarts,
+        organization: (f.organization || '').trim() || null,
+        station: (f.station || '').trim() || null,
+        engine1Serial: (f.engine1Serial || '').trim() || null,
+        engine2Serial: (f.engine2Serial || '').trim() || null,
+        engine1Hours: f.engine1Hours, engine2Hours: f.engine2Hours,
+        crew
+      };
+      this.api.updateFlightRecord(this.editingFlightRecord.id, payload).subscribe(
+        () => { this.cancelFlightRecord(); this.reloadFlightRecords(); },
+        err => { this.flightError = (err && err.error && err.error.message) || 'Failed to update flight record.'; }
+      );
+    }
+  }
+
+  /**
+   * Save_EndDay (CH-17): transfer the day's hours/landings to form -13,
+   * run the due-transfer engine, and close the record. Then reload the
+   * records, the asset totals, the log book and the defects list.
+   */
+  endDayFlightRecord(f: FlightRecord): void {
+    if (this.item == null) { return; }
+    if (!confirm('Close the day for ' + f.flightDate + ' (' + this.flightTimeText(f)
+        + ')? The flight time is transferred to form -13, the due check runs, and the record closes.')) {
+      return;
+    }
+    this.endDayMessage = '';
+    this.error = '';
+    const id = this.item.id;
+    this.api.endDayFlightRecord(f.id).subscribe(
+      (result: EndDayResult) => {
+        this.endDayMessage = 'EndDay done: ' + result.flightRecord.flightDate
+          + ' closed. Aircraft totals now ' + result.totalHours + 'h, '
+          + result.totalLandings + ' landings, ' + result.totalCycles + ' cycles.'
+          + (result.transfer.created > 0
+            ? ' Due check created ' + result.transfer.created + ' new defect(s).' : ' No due items.');
+        this.reloadFlightRecords();
+        this.reloadAssetAndLogbook();
+        this.loadDefects(id);
+        this.reloadInspections();
+        this.reloadPrograms();
+      },
+      err => { this.error = (err && err.error && err.error.message) || 'EndDay failed.'; }
+    );
   }
 
   /** Work orders of this asset, split open/closed; test records follow their WOs. */

@@ -484,6 +484,94 @@ export interface RecurringDefect {
   createdDate: string;
 }
 
+export interface FlightCrewMember {
+  id: number;
+  role: string;
+  name: string;
+}
+
+export interface FlightRecord {
+  id: number;
+  assetId: number;
+  assetCode: string;
+  flightDate: string;
+  tailNumber: string;
+  serialNumber: string;
+  model: string;
+  organization: string;
+  station: string;
+  flightHours: number;
+  flightMinutes: number;
+  landings: number;
+  autoRotations: number;
+  hotStarts: number;
+  engine1Serial: string;
+  engine2Serial: string;
+  engine1Hours: number;
+  engine2Hours: number;
+  status: string;
+  crew: FlightCrewMember[];
+}
+
+export interface FlightCrewRequest {
+  role: string;
+  name: string;
+}
+
+export interface FlightRecordRequest {
+  assetId: number;
+  flightDate?: string;
+  tailNumber?: string;
+  serialNumber?: string;
+  model?: string;
+  organization?: string;
+  station?: string;
+  flightHours: number;
+  flightMinutes: number;
+  landings?: number;
+  autoRotations?: number;
+  hotStarts?: number;
+  engine1Serial?: string;
+  engine2Serial?: string;
+  engine1Hours?: number;
+  engine2Hours?: number;
+  crew?: FlightCrewRequest[];
+}
+
+export interface FlightRecordUpdateRequest {
+  flightDate?: string;
+  tailNumber?: string;
+  serialNumber?: string;
+  model?: string;
+  organization?: string;
+  station?: string;
+  flightHours: number;
+  flightMinutes: number;
+  landings?: number;
+  autoRotations?: number;
+  hotStarts?: number;
+  engine1Serial?: string;
+  engine2Serial?: string;
+  engine1Hours?: number;
+  engine2Hours?: number;
+  crew?: FlightCrewRequest[];
+}
+
+/** Outcome of one due-transfer run: {created, inspections, programs}. */
+export interface DueTransferResult {
+  created: number;
+  inspections: number;
+  programs: number;
+}
+
+export interface EndDayResult {
+  flightRecord: FlightRecord;
+  transfer: DueTransferResult;
+  totalHours: number;
+  totalLandings: number;
+  totalCycles: number;
+}
+
 export interface Cannibalization {
   id: number;
   cannibalizationNumber: string;
@@ -805,5 +893,29 @@ export class ApiService {
 
   createDefect(d: DefectRequest): Observable<Defect> {
     return this.http.post<Defect>(`${this.base}/defects`, d);
+  }
+
+  /** Due-transfer engine (Phase B): move due -18/-16 items of one asset to form -13 as Red X defects. */
+  runDueTransfer(assetId: number): Observable<DueTransferResult> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.post<DueTransferResult>(`${this.base}/due-transfer/run`, {}, { params });
+  }
+
+  getFlightRecords(assetId: number): Observable<FlightRecord[]> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.get<FlightRecord[]>(`${this.base}/flight-records`, { params });
+  }
+
+  createFlightRecord(r: FlightRecordRequest): Observable<FlightRecord> {
+    return this.http.post<FlightRecord>(`${this.base}/flight-records`, r);
+  }
+
+  updateFlightRecord(id: number, r: FlightRecordUpdateRequest): Observable<FlightRecord> {
+    return this.http.put<FlightRecord>(`${this.base}/flight-records/${id}`, r);
+  }
+
+  /** Save_EndDay: transfer the day to form -13 and close the record. */
+  endDayFlightRecord(id: number): Observable<EndDayResult> {
+    return this.http.post<EndDayResult>(`${this.base}/flight-records/${id}/end-day`, {});
   }
 }

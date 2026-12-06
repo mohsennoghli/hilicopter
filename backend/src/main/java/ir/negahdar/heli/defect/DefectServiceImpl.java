@@ -91,6 +91,8 @@ public class DefectServiceImpl implements DefectService {
         defect.setDelayReason(request.delayReason());
         defect.setTimeDiscovered(request.timeDiscovered());
         defect.setCorrosionFlag(request.corrosionFlag());
+        defect.setSourceType(request.sourceType());
+        defect.setSourceId(request.sourceId());
         defect.setCreatedAt(LocalDateTime.now());
         return toDto(defectRepository.save(defect));
     }

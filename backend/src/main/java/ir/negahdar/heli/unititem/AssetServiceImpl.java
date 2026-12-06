@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -134,6 +135,36 @@ public class AssetServiceImpl implements AssetService {
     public Asset findById(Long id) {
         return assetRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Asset not found: " + id));
+    }
+
+    @Override
+    @Transactional
+    public AssetDto addFlightTime(Long assetId, BigDecimal flightHours, int landings) {
+        Asset asset = findById(assetId);
+        BigDecimal hours = flightHours == null ? BigDecimal.ZERO : flightHours;
+        asset.setTotalHours(asset.getTotalHours().add(hours));
+        asset.setTotalLandings(asset.getTotalLandings() + landings);
+        asset.setTotalCycles(asset.getTotalCycles() + landings);
+        return toDto(assetRepository.save(asset));
+    }
+
+    @Override
+    @Transactional
+    public LogbookEntryDto addLogbookEntry(Long assetId, LocalDate entryDate, LogbookEntryType entryType,
+                                           String description, BigDecimal flightHours, Integer flightCycles) {
+        Asset asset = findById(assetId);
+        LogbookEntry entry = new LogbookEntry();
+        entry.setAsset(asset);
+        entry.setEntryDate(entryDate == null ? LocalDate.now() : entryDate);
+        entry.setEntryType(entryType);
+        entry.setDescription(description);
+        entry.setFlightHours(flightHours);
+        entry.setFlightCycles(flightCycles);
+        entry.setCreatedAt(LocalDateTime.now());
+        entry = logbookEntryRepository.save(entry);
+        return new LogbookEntryDto(entry.getId(), entry.getEntryDate(), entry.getEntryType(),
+                entry.getDescription(), entry.getFlightHours(), entry.getFlightCycles(),
+                entry.getCrsReference(), entry.getCreatedBy());
     }
 
     @Override
