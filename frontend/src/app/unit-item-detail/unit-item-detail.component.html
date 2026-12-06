@@ -97,147 +97,389 @@
   <p *ngIf="!item.assemblies || item.assemblies.length === 0" class="empty">No assemblies registered.</p>
 </div>
 
-<div *ngIf="item && parts.length" class="card">
-  <h2>قطعات و عمر باقی‌مانده (Parts &amp; Remaining Life)</h2>
-  <p>هشدار وقتی ≤۱۰٪ عمر (ساعت/سیکل) باقی مانده باشد یا تاریخ حد عمر در ۳۰ روز آینده باشد.</p>
-  <table>
-    <thead>
-      <tr><th>Part</th><th>Serial</th><th>TSN (h)</th><th>CSN</th><th>Limit (h)</th><th>Limit (cycles)</th><th>Limit Date</th><th>Remaining</th><th></th></tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let p of parts">
-        <td>{{ p.nomenclature }} ({{ p.partNumber }})</td>
-        <td>{{ p.serialNumber }}</td>
-        <td>{{ p.tsnHours }}</td>
-        <td>{{ p.csnCycles }}</td>
-        <td>{{ p.lifeLimitHours }}</td>
-        <td>{{ p.lifeLimitCycles }}</td>
-        <td>{{ p.lifeLimitDate }}</td>
-        <td>{{ lifeRemainingText(p) }}</td>
-        <td><span *ngIf="lifeWarning(p)" class="badge badge-danger">نزدیک به حد عمر!</span></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<div *ngIf="item && programs.length" class="card">
-  <h2>Maintenance Programs</h2>
-  <table>
-    <thead>
-      <tr><th>Title</th><th>Activity Card</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let p of programs">
-        <td>{{ p.title }}</td>
-        <td>{{ cardTitle(p.activityCardId) }}</td>
-        <td>{{ p.intervalHours }}</td>
-        <td>{{ p.nextDueHours }}</td>
-        <td>{{ p.nextDueDate }}</td>
-        <td><span class="badge" [ngClass]="programStatusClass(p.status)">{{ p.status }}</span></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<div *ngIf="item" class="card">
-  <h2>Directives (AD / SB / SOF / ASAM / MWO)</h2>
-  <table *ngIf="directives.length">
-    <thead>
-      <tr><th>Reference</th><th>Title</th><th>Type</th><th>Due Date</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let d of directives">
-        <td>{{ d.referenceNumber }}</td>
-        <td>{{ d.title }}</td>
-        <td>{{ d.type }}</td>
-        <td>{{ d.dueDate }}</td>
-        <td><span [ngClass]="directiveStatusClass(d.status)">{{ d.status }}</span></td>
-      </tr>
-    </tbody>
-  </table>
-  <p *ngIf="directives.length === 0" class="empty">No directives registered.</p>
-</div>
-
-<div *ngIf="item" class="card">
-  <h2>Special Inspections (Form -18)</h2>
-  <table *ngIf="inspections.length">
-    <thead>
-      <tr><th>Title</th><th>Interval (Hours)</th><th>Interval (Days)</th><th>Last Done</th><th>Next Due</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let i of inspections">
-        <td>{{ i.title }}</td>
-        <td>{{ i.intervalHours }}</td>
-        <td>{{ i.intervalDays }}</td>
-        <td>{{ i.lastDoneDate }}</td>
-        <td>{{ i.nextDueDate }}</td>
-        <td><span [ngClass]="inspectionStatusClass(i.status)">{{ i.status }}</span></td>
-      </tr>
-    </tbody>
-  </table>
-  <p *ngIf="inspections.length === 0" class="empty">No special inspections registered.</p>
-</div>
-
-<div *ngIf="item" class="card">
-  <h2>Modifications (Form -5)</h2>
-  <table *ngIf="modifications.length">
-    <thead>
-      <tr><th>Number</th><th>Title</th><th>MWO Reference</th><th>Compliance</th><th>Applied Date</th></tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let m of modifications">
-        <td>{{ m.modificationNumber }}</td>
-        <td>{{ m.title }}</td>
-        <td>{{ m.mwoReference }}</td>
-        <td>{{ m.complianceStatus }}</td>
-        <td>{{ m.appliedDate }}</td>
-      </tr>
-    </tbody>
-  </table>
-  <p *ngIf="modifications.length === 0" class="empty">No modifications registered.</p>
-</div>
-
+<!-- Log Book / Historical: every form lives under one of the two, as a
+     sub-item; clicking a sub-item opens its form. -->
 <div *ngIf="item" class="card">
   <div class="tabs">
     <button [class.active]="activeTab === 'logbook'" (click)="setTab('logbook')">Log Book</button>
     <button [class.active]="activeTab === 'history'" (click)="setTab('history')">Historical</button>
   </div>
 
+  <!-- ============ LOG BOOK — current state and open work ============ -->
   <div *ngIf="activeTab === 'logbook'">
-    <table>
-      <thead>
-        <tr><th>Date</th><th>Type</th><th>Description</th><th>Flight Hours</th><th>Cycles</th><th>CRS Ref</th></tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let e of logbook">
-          <td>{{ e.entryDate }}</td>
-          <td>{{ e.entryType }}</td>
-          <td>{{ e.description }}</td>
-          <td>{{ e.flightHours }}</td>
-          <td>{{ e.flightCycles }}</td>
-          <td>{{ e.crsReference }}</td>
-        </tr>
-      </tbody>
-    </table>
-    <p *ngIf="logbook.length === 0" class="empty">No log book entries.</p>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('logbook-entries')">
+        <span>ثبت‌های لاگ‌بوک</span><span class="count-badge">{{ logbook.length }}</span><span class="chev">{{ openSection === 'logbook-entries' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'logbook-entries'">
+        <table *ngIf="logbook.length">
+          <thead>
+            <tr><th>Date</th><th>Type</th><th>Description</th><th>Flight Hours</th><th>Cycles</th><th>CRS Ref</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of logbook">
+              <td>{{ e.entryDate }}</td>
+              <td>{{ e.entryType }}</td>
+              <td>{{ e.description }}</td>
+              <td>{{ e.flightHours }}</td>
+              <td>{{ e.flightCycles }}</td>
+              <td>{{ e.crsReference }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="logbook.length === 0" class="empty">No log book entries.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('defects-open')">
+        <span>عیب‌های باز (فرم -13)</span><span class="count-badge">{{ defectsOpen.length }}</span><span class="chev">{{ openSection === 'defects-open' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'defects-open'">
+        <table *ngIf="defectsOpen.length">
+          <thead>
+            <tr><th>Title</th><th>ATA</th><th>Symbol</th><th>Status</th><th>Reported</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of defectsOpen" class="clickable" (click)="openDefect(d.id)">
+              <td>{{ d.title }}</td>
+              <td>{{ d.ataChapter }}</td>
+              <td>{{ d.statusSymbol }}</td>
+              <td>{{ d.status }}</td>
+              <td>{{ d.reportedDate }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="defectsOpen.length === 0" class="empty">No open defects.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('recurring')">
+        <span>عیب‌های تکرارشونده (فرم -14)</span><span class="count-badge">{{ recurringDefects.length }}</span><span class="chev">{{ openSection === 'recurring' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'recurring'">
+        <table *ngIf="recurringDefects.length">
+          <thead>
+            <tr><th>Failure Mode</th><th>ATA</th><th>Occurrences</th><th>Window (segments)</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of recurringDefects">
+              <td>{{ r.failureMode }}</td>
+              <td>{{ r.ataChapter }}</td>
+              <td>{{ r.occurrenceCount }}</td>
+              <td>{{ r.flightSegmentsWindow }}</td>
+              <td>{{ r.status }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="recurringDefects.length === 0" class="empty">No recurring defects.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('work-orders-open')">
+        <span>احکام کار باز (2408)</span><span class="count-badge">{{ workOrdersOpen.length }}</span><span class="chev">{{ openSection === 'work-orders-open' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'work-orders-open'">
+        <table *ngIf="workOrdersOpen.length">
+          <thead>
+            <tr><th>WO No.</th><th>Type</th><th>Priority</th><th>Status</th><th>Station</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let w of workOrdersOpen" class="clickable" (click)="openWorkOrder(w.id)">
+              <td>{{ w.woNumber }}</td>
+              <td>{{ w.type }}</td>
+              <td>{{ w.priority }}</td>
+              <td>{{ w.status }}</td>
+              <td>{{ w.station }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="workOrdersOpen.length === 0" class="empty">No open work orders.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('programs')">
+        <span>برنامه‌های نگهداری (فرم -16)</span><span class="count-badge">{{ programs.length }}</span><span class="chev">{{ openSection === 'programs' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'programs'">
+        <table *ngIf="programs.length">
+          <thead>
+            <tr><th>Title</th><th>Activity Card</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of programs">
+              <td>{{ p.title }}</td>
+              <td>{{ cardTitle(p.activityCardId) }}</td>
+              <td>{{ p.intervalHours }}</td>
+              <td>{{ p.nextDueHours }}</td>
+              <td>{{ p.nextDueDate }}</td>
+              <td><span class="badge" [ngClass]="programStatusClass(p.status)">{{ p.status }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="programs.length === 0" class="empty">No maintenance programs.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('inspections')">
+        <span>بازرسی‌های ویژه (فرم -18)</span><span class="count-badge">{{ inspections.length }}</span><span class="chev">{{ openSection === 'inspections' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'inspections'">
+        <table *ngIf="inspections.length">
+          <thead>
+            <tr><th>Title</th><th>Interval (Hours)</th><th>Interval (Days)</th><th>Last Done</th><th>Next Due</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let i of inspections">
+              <td>{{ i.title }}</td>
+              <td>{{ i.intervalHours }}</td>
+              <td>{{ i.intervalDays }}</td>
+              <td>{{ i.lastDoneDate }}</td>
+              <td>{{ i.nextDueDate }}</td>
+              <td><span [ngClass]="inspectionStatusClass(i.status)">{{ i.status }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="inspections.length === 0" class="empty">No special inspections registered.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('carry-forwards')">
+        <span>موارد Carry Forward</span><span class="count-badge">{{ carryForwards.length }}</span><span class="chev">{{ openSection === 'carry-forwards' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'carry-forwards'">
+        <table *ngIf="carryForwards.length">
+          <thead>
+            <tr><th>Defect</th><th>Reason</th><th>Symbol</th><th>Status</th><th>Carried From</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of carryForwards">
+              <td>{{ c.defectTitle }}</td>
+              <td>{{ c.reason }}</td>
+              <td>{{ c.statusSymbol }}</td>
+              <td>{{ c.status }}</td>
+              <td>{{ c.carriedFromDate }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="carryForwards.length === 0" class="empty">No carry-forward items.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('directives')">
+        <span>دستورالعمل‌ها (AD / SB / SOF / ASAM / MWO)</span><span class="count-badge">{{ directives.length }}</span><span class="chev">{{ openSection === 'directives' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'directives'">
+        <table *ngIf="directives.length">
+          <thead>
+            <tr><th>Reference</th><th>Title</th><th>Type</th><th>Due Date</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of directives">
+              <td>{{ d.referenceNumber }}</td>
+              <td>{{ d.title }}</td>
+              <td>{{ d.type }}</td>
+              <td>{{ d.dueDate }}</td>
+              <td><span [ngClass]="directiveStatusClass(d.status)">{{ d.status }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="directives.length === 0" class="empty">No directives registered.</p>
+      </div>
+    </div>
   </div>
 
+  <!-- ============ HISTORICAL — permanent record ============ -->
   <div *ngIf="activeTab === 'history'">
-    <table>
-      <thead>
-        <tr><th>Date</th><th>Type</th><th>Description</th><th>Hours</th><th>Cycles</th><th>Reference</th></tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let r of history">
-          <td>{{ r.eventDate }}</td>
-          <td>{{ r.recordType }}</td>
-          <td>{{ r.description }}</td>
-          <td>{{ r.hoursAtEvent }}</td>
-          <td>{{ r.cyclesAtEvent }}</td>
-          <td>{{ r.reference }}</td>
-        </tr>
-      </tbody>
-    </table>
-    <p *ngIf="history.length === 0" class="empty">No historical records.</p>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('history-records')">
+        <span>سوابق ثبت‌شده</span><span class="count-badge">{{ history.length }}</span><span class="chev">{{ openSection === 'history-records' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'history-records'">
+        <table *ngIf="history.length">
+          <thead>
+            <tr><th>Date</th><th>Type</th><th>Description</th><th>Hours</th><th>Cycles</th><th>Reference</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of history">
+              <td>{{ r.eventDate }}</td>
+              <td>{{ r.recordType }}</td>
+              <td>{{ r.description }}</td>
+              <td>{{ r.hoursAtEvent }}</td>
+              <td>{{ r.cyclesAtEvent }}</td>
+              <td>{{ r.reference }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="history.length === 0" class="empty">No historical records.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('modifications')">
+        <span>مدیفیکیشن‌ها (فرم -5)</span><span class="count-badge">{{ modifications.length }}</span><span class="chev">{{ openSection === 'modifications' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'modifications'">
+        <table *ngIf="modifications.length">
+          <thead>
+            <tr><th>Number</th><th>Title</th><th>MWO Reference</th><th>Compliance</th><th>Applied Date</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of modifications">
+              <td>{{ m.modificationNumber }}</td>
+              <td>{{ m.title }}</td>
+              <td>{{ m.mwoReference }}</td>
+              <td>{{ m.complianceStatus }}</td>
+              <td>{{ m.appliedDate }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="modifications.length === 0" class="empty">No modifications registered.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('parts')">
+        <span>قطعات و عمر باقی‌مانده (فرم -16 / 2408-16)</span><span class="count-badge">{{ parts.length }}</span><span class="chev">{{ openSection === 'parts' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'parts'">
+        <p>هشدار وقتی ≤۱۰٪ عمر (ساعت/سیکل) باقی مانده باشد یا تاریخ حد عمر در ۳۰ روز آینده باشد.</p>
+        <table *ngIf="parts.length">
+          <thead>
+            <tr><th>Part</th><th>Serial</th><th>TSN (h)</th><th>CSN</th><th>Limit (h)</th><th>Limit (cycles)</th><th>Limit Date</th><th>Remaining</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of parts">
+              <td>{{ p.nomenclature }} ({{ p.partNumber }})</td>
+              <td>{{ p.serialNumber }}</td>
+              <td>{{ p.tsnHours }}</td>
+              <td>{{ p.csnCycles }}</td>
+              <td>{{ p.lifeLimitHours }}</td>
+              <td>{{ p.lifeLimitCycles }}</td>
+              <td>{{ p.lifeLimitDate }}</td>
+              <td>{{ lifeRemainingText(p) }}</td>
+              <td><span *ngIf="lifeWarning(p)" class="badge badge-danger">نزدیک به حد عمر!</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="parts.length === 0" class="empty">No parts registered.</p>
+        <h3 *ngIf="lifeExtensions.length">تمدیدهای عمر (Life Extensions)</h3>
+        <table *ngIf="lifeExtensions.length">
+          <thead>
+            <tr><th>Part</th><th>Previous Limit (h)</th><th>New Limit (h)</th><th>Basis</th><th>Status</th><th>Approved</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of lifeExtensions">
+              <td>{{ e.partNomenclature }} ({{ e.partSerialNumber }})</td>
+              <td>{{ e.previousLimitHours }}</td>
+              <td>{{ e.newLimitHours }}</td>
+              <td>{{ e.basis }}</td>
+              <td>{{ e.status }}</td>
+              <td>{{ e.approvedDate }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('defects-closed')">
+        <span>عیب‌های بسته‌شده (فرم -13)</span><span class="count-badge">{{ defectsClosed.length }}</span><span class="chev">{{ openSection === 'defects-closed' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'defects-closed'">
+        <table *ngIf="defectsClosed.length">
+          <thead>
+            <tr><th>Title</th><th>ATA</th><th>Symbol</th><th>Status</th><th>Reported</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of defectsClosed" class="clickable" (click)="openDefect(d.id)">
+              <td>{{ d.title }}</td>
+              <td>{{ d.ataChapter }}</td>
+              <td>{{ d.statusSymbol }}</td>
+              <td>{{ d.status }}</td>
+              <td>{{ d.reportedDate }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="defectsClosed.length === 0" class="empty">No closed defects.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('work-orders-closed')">
+        <span>احکام کار تمام‌شده (2408)</span><span class="count-badge">{{ workOrdersClosed.length }}</span><span class="chev">{{ openSection === 'work-orders-closed' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'work-orders-closed'">
+        <table *ngIf="workOrdersClosed.length">
+          <thead>
+            <tr><th>WO No.</th><th>Type</th><th>Priority</th><th>Status</th><th>Station</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let w of workOrdersClosed" class="clickable" (click)="openWorkOrder(w.id)">
+              <td>{{ w.woNumber }}</td>
+              <td>{{ w.type }}</td>
+              <td>{{ w.priority }}</td>
+              <td>{{ w.status }}</td>
+              <td>{{ w.station }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="workOrdersClosed.length === 0" class="empty">No completed work orders.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('test-records')">
+        <span>تست‌ها و بازرسی TI (فرم -13-3)</span><span class="count-badge">{{ testRecords.length }}</span><span class="chev">{{ openSection === 'test-records' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'test-records'">
+        <table *ngIf="testRecords.length">
+          <thead>
+            <tr><th>WO No.</th><th>Test Type</th><th>Result</th><th>Inspector</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of testRecords">
+              <td>{{ t.woNumber }}</td>
+              <td>{{ t.testType }}</td>
+              <td>{{ t.result }}</td>
+              <td>{{ t.inspector }}</td>
+              <td>{{ t.testDate }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="testRecords.length === 0" class="empty">No test records.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="section-head" (click)="toggleSection('cannibalizations')">
+        <span>کنیبالیزیشن</span><span class="count-badge">{{ cannibalizations.length }}</span><span class="chev">{{ openSection === 'cannibalizations' ? '▾' : '▸' }}</span>
+      </button>
+      <div class="section-body" *ngIf="openSection === 'cannibalizations'">
+        <table *ngIf="cannibalizations.length">
+          <thead>
+            <tr><th>Number</th><th>Part</th><th>Donor</th><th>Receiving</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of cannibalizations">
+              <td>{{ c.cannibalizationNumber }}</td>
+              <td>{{ c.partNomenclature }} ({{ c.partSerialNumber }})</td>
+              <td>{{ c.donorAssetCode }}</td>
+              <td>{{ c.receivingAssetCode }}</td>
+              <td>{{ c.status }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="cannibalizations.length === 0" class="empty">No cannibalizations.</p>
+      </div>
+    </div>
   </div>
 </div>

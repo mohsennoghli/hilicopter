@@ -39,10 +39,29 @@
   </div>
 </div>
 
-<div class="search-row">
-  <input type="search" [(ngModel)]="searchText" (ngModelChange)="onSearchInput()"
-    placeholder="Search by code, type, serial or registration...">
-  <button (click)="onSearchClick()">Search</button>
+<div class="search-form">
+  <label>Code
+    <input [(ngModel)]="filterCode" (ngModelChange)="applyFilter()" placeholder="HELI-001">
+  </label>
+  <label>Type
+    <input [(ngModel)]="filterType" (ngModelChange)="applyFilter()" placeholder="UH-60">
+  </label>
+  <label>Serial
+    <input [(ngModel)]="filterSerial" (ngModelChange)="applyFilter()" placeholder="90-00234">
+  </label>
+  <label>Registration
+    <input [(ngModel)]="filterRegistration" (ngModelChange)="applyFilter()" placeholder="N60HM">
+  </label>
+  <label>Status
+    <select [(ngModel)]="filterStatus" (ngModelChange)="applyFilter()">
+      <option value="">All</option>
+      <option value="AIRWORTHY">AIRWORTHY</option>
+      <option value="GROUNDED">GROUNDED</option>
+      <option value="IN_MAINTENANCE">IN_MAINTENANCE</option>
+      <option value="RETIRED">RETIRED</option>
+    </select>
+  </label>
+  <button class="clear-btn" (click)="clearFilter()">Clear</button>
 </div>
 
 <div *ngIf="loading" class="loading">Loading...</div>
@@ -60,6 +79,7 @@
       <th>Total Hours</th>
       <th>Next Maintenance Due</th>
       <th>Open Defects</th>
+      <th>عملیات</th>
     </tr>
   </thead>
   <tbody>
@@ -73,6 +93,7 @@
       <td>{{ item.totalHours }}</td>
       <td>{{ item.nextMaintenanceDue }}</td>
       <td><span *ngIf="item.openDefects > 0" class="pill-overdue">{{ item.openDefects }}</span><span *ngIf="!item.openDefects">{{ item.openDefects }}</span></td>
+      <td><button class="btn-ops" (click)="$event.stopPropagation(); openDetail(item)">لاگ‌بوک و سوابق</button></td>
     </tr>
   </tbody>
 </table>

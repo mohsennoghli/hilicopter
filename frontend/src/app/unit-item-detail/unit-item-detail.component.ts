@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
-import { ActivityCard, AdSbRecord, ApiService, Assembly, HistoryRecord, Inspection, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, UnitItemDetail } from '../api.service';
+import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CarryForward, Defect, HistoryRecord, Inspection, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, RecurringDefect, TestRecord, UnitItemDetail, WorkOrder } from '../api.service';
 
 @Component({
   selector: 'app-unit-item-detail',
@@ -19,17 +19,32 @@ export class UnitItemDetailComponent implements OnInit {
   activityCards: ActivityCard[] = [];
   mostSerious: MostSerious | null = null;
   parts: PartItem[] = [];
+  lifeExtensions: LifeExtension[] = [];
+  defectsOpen: Defect[] = [];
+  defectsClosed: Defect[] = [];
+  workOrdersOpen: WorkOrder[] = [];
+  workOrdersClosed: WorkOrder[] = [];
+  recurringDefects: RecurringDefect[] = [];
+  carryForwards: CarryForward[] = [];
+  cannibalizations: Cannibalization[] = [];
+  testRecords: TestRecord[] = [];
   loading = false;
   error = '';
   activeTab: 'logbook' | 'history' = 'logbook';
+  /** Which accordion section is open inside the active tab. */
+  openSection = 'logbook-entries';
 
-  constructor(private route: ActivatedRoute, private api: ApiService) { }
+  constructor(private route: ActivatedRoute, private router: Router, private api: ApiService) { }
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.loading = true;
     this.api.getUnitItem(id).subscribe(
-      item => { this.item = item; this.loading = false; },
+      item => {
+        this.item = item;
+        this.loading = false;
+        this.loadWorkOrders(item.code);
+      },
       () => { this.error = 'Failed to load asset.'; this.loading = false; }
     );
     this.api.getLogbook(id).subscribe(entries => this.logbook = entries);
@@ -41,6 +56,30 @@ export class UnitItemDetailComponent implements OnInit {
     this.api.getActivityCards().subscribe(list => this.activityCards = list);
     this.api.getMostSerious(id).subscribe(s => this.mostSerious = s);
     this.api.getParts(id).subscribe(list => this.parts = list);
+    this.api.getLifeExtensions(undefined, id).subscribe(list => this.lifeExtensions = list);
+    this.api.getRecurringDefects().subscribe(list =>
+      this.recurringDefects = list.filter(r => r.assetId === id));
+    this.api.getCarryForwards(id).subscribe(list =>
+      this.carryForwards = list.filter(c => (c.status || '').toUpperCase() !== 'CLOSED'));
+    this.api.getCannibalizations(id).subscribe(list => this.cannibalizations = list);
+    this.api.getDefects(id).subscribe(list => {
+      this.defectsOpen = list.filter(d => (d.status || '').toUpperCase() !== 'CLOSED');
+      this.defectsClosed = list.filter(d => (d.status || '').toUpperCase() === 'CLOSED');
+    });
+  }
+
+  /** Work orders of this asset, split open/closed; test records follow their WOs. */
+  private loadWorkOrders(assetCode: string): void {
+    this.api.getWorkOrders().subscribe(list => {
+      const mine = list.filter(w => w.assetCode === assetCode);
+      this.workOrdersOpen = mine.filter(w =>
+        ['COMPLETED', 'VERIFIED', 'CANCELLED'].indexOf((w.status || '').toUpperCase()) === -1);
+      this.workOrdersClosed = mine.filter(w =>
+        ['COMPLETED', 'VERIFIED', 'CANCELLED'].indexOf((w.status || '').toUpperCase()) !== -1);
+      const numbers = mine.map(w => w.woNumber);
+      this.api.getTestRecords().subscribe(all =>
+        this.testRecords = all.filter(t => numbers.indexOf(t.woNumber) !== -1));
+    });
   }
 
   /** Title of the activity card a program (-16) comes from. */
@@ -150,6 +189,20 @@ export class UnitItemDetailComponent implements OnInit {
 
   setTab(tab: 'logbook' | 'history'): void {
     this.activeTab = tab;
+    this.openSection = tab === 'logbook' ? 'logbook-entries' : 'history-records';
+  }
+
+  /** Open one accordion section; clicking the open one closes it. */
+  toggleSection(name: string): void {
+    this.openSection = this.openSection === name ? '' : name;
+  }
+
+  openDefect(id: number): void {
+    this.router.navigate(['/defects', id]);
+  }
+
+  openWorkOrder(id: number): void {
+    this.router.navigate(['/work-orders', id]);
   }
 
   statusClass(status: string): string {

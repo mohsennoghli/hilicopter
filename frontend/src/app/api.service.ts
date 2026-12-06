@@ -393,8 +393,10 @@ export class ApiService {
     return this.http.get<HistoryRecord[]>(`${this.base}/unit-items/${id}/history`);
   }
 
-  getDefects(): Observable<Defect[]> {
-    return this.http.get<Defect[]>(`${this.base}/defects`);
+  getDefects(assetId?: number): Observable<Defect[]> {
+    let params = new HttpParams();
+    if (assetId != null) { params = params.set('assetId', String(assetId)); }
+    return this.http.get<Defect[]>(`${this.base}/defects`, { params });
   }
 
   getDefect(id: number): Observable<DefectDetail> {
@@ -446,8 +448,10 @@ export class ApiService {
     return this.http.get<RecurringDefect[]>(`${this.base}/defects/recurring`);
   }
 
-  getWorkOrders(): Observable<WorkOrder[]> {
-    return this.http.get<WorkOrder[]>(`${this.base}/work-orders`);
+  getWorkOrders(assetId?: number): Observable<WorkOrder[]> {
+    let params = new HttpParams();
+    if (assetId != null) { params = params.set('assetId', String(assetId)); }
+    return this.http.get<WorkOrder[]>(`${this.base}/work-orders`, { params });
   }
 
   getWorkOrderDetail(id: number): Observable<WorkOrderDetail> {

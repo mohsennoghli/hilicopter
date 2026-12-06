@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, forkJoin, of } from 'rxjs';
-import { catchError, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs/operators';
+import { catchError, takeUntil } from 'rxjs/operators';
 
 import { ApiService, Inspection, MaintenanceProgram, PartItem, UnitItem, WorkOrder } from '../api.service';
 
@@ -11,10 +11,18 @@ import { ApiService, Inspection, MaintenanceProgram, PartItem, UnitItem, WorkOrd
   styleUrls: ['./unit-item-list.component.css']
 })
 export class UnitItemListComponent implements OnInit, OnDestroy {
+  /** Full fleet list — the KPI strip is fleet-wide, so it reads this. */
+  allItems: UnitItem[] = [];
+  /** Filtered view shown in the table. */
   items: UnitItem[] = [];
   loading = false;
   error = '';
-  searchText = '';
+  /** Search criteria of the main form: one field per value. */
+  filterCode = '';
+  filterType = '';
+  filterSerial = '';
+  filterRegistration = '';
+  filterStatus = '';
   /** Fleet KPI strip (CAMP AHM dashboard cards), computed from real API data. */
   kpiTotal = 0;
   kpiOpenDefects = 0;
@@ -22,24 +30,12 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   kpiWorkOrdersInProgress = 0;
   kpiPartsNearLimit = 0;
   kpiLoaded = false;
-  private search$ = new Subject<string>();
   private destroy$ = new Subject<void>();
 
   constructor(private api: ApiService, private router: Router) { }
 
   ngOnInit(): void {
     this.loadAll();
-    this.search$.pipe(
-      debounceTime(400),
-      distinctUntilChanged(),
-      switchMap(q => q.trim()
-        ? this.api.searchUnitItems(q.trim())
-        : this.api.getUnitItems()),
-      takeUntil(this.destroy$)
-    ).subscribe(
-      items => { this.items = items; this.loading = false; this.computeKpis(); },
-      () => { this.error = 'Failed to load unit items.'; this.loading = false; }
-    );
   }
 
   ngOnDestroy(): void {
@@ -47,20 +43,34 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  onSearchInput(): void {
-    this.loading = true;
-    this.search$.next(this.searchText);
+  /** Multi-field search over the loaded fleet list (fleet is small). */
+  applyFilter(): void {
+    const code = this.filterCode.trim().toLowerCase();
+    const type = this.filterType.trim().toLowerCase();
+    const serial = this.filterSerial.trim().toLowerCase();
+    const reg = this.filterRegistration.trim().toLowerCase();
+    const status = this.filterStatus;
+    this.items = this.allItems.filter(i =>
+      (!code || (i.code || '').toLowerCase().indexOf(code) !== -1) &&
+      (!type || (i.type || '').toLowerCase().indexOf(type) !== -1) &&
+      (!serial || (i.serialNumber || '').toLowerCase().indexOf(serial) !== -1) &&
+      (!reg || (i.registration || '').toLowerCase().indexOf(reg) !== -1) &&
+      (!status || (i.status || '') === status));
   }
 
-  onSearchClick(): void {
-    this.loading = true;
-    this.search$.next(this.searchText);
+  clearFilter(): void {
+    this.filterCode = '';
+    this.filterType = '';
+    this.filterSerial = '';
+    this.filterRegistration = '';
+    this.filterStatus = '';
+    this.applyFilter();
   }
 
   loadAll(): void {
     this.loading = true;
     this.api.getUnitItems().subscribe(
-      items => { this.items = items; this.loading = false; this.computeKpis(); },
+      items => { this.allItems = items; this.applyFilter(); this.loading = false; this.computeKpis(); },
       () => { this.error = 'Failed to load unit items.'; this.loading = false; }
     );
   }
@@ -109,15 +119,15 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   }
 
   private computeKpis(): void {
-    this.kpiTotal = this.items.length;
-    this.kpiOpenDefects = this.items.reduce((n, i) => n + (i.openDefects || 0), 0);
+    this.kpiTotal = this.allItems.length;
+    this.kpiOpenDefects = this.allItems.reduce((n, i) => n + (i.openDefects || 0), 0);
     this.kpiLoaded = false;
     this.kpiOverdueInspections = 0;
     this.kpiWorkOrdersInProgress = 0;
     this.kpiPartsNearLimit = 0;
-    if (!this.items.length) { this.kpiLoaded = true; return; }
+    if (!this.allItems.length) { this.kpiLoaded = true; return; }
 
-    const perAsset = this.items.map(item => forkJoin({
+    const perAsset = this.allItems.map(item => forkJoin({
       inspections: this.api.getInspections(item.id).pipe(catchError(() => of([] as Inspection[]))),
       programs: this.api.getPrograms(item.id).pipe(catchError(() => of([] as MaintenanceProgram[]))),
       parts: this.api.getParts(item.id).pipe(catchError(() => of([] as PartItem[])))
