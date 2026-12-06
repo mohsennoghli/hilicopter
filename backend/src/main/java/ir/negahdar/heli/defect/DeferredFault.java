@@ -56,6 +56,32 @@ public class DeferredFault {
     @JoinColumn(name = "re_entered_fault_id")
     private Defect reEnteredFault;
 
+    /**
+     * Phase E (CH-29/CH-31): the three -14 dates and the transferring user.
+     * observedDate is the date the fault was discovered (the defect's
+     * reported date; its creation date when that is missing). transferredDate
+     * is the day the fault moved to -14. returnDate is set when the fault is
+     * re-entered on the current -13-1. transferredBy is free text until
+     * milestone-2 auth (same pattern as authorisedBy / tiPid).
+     */
+    @Column(name = "observed_date")
+    private LocalDate observedDate;
+
+    @Column(name = "transferred_date")
+    private LocalDate transferredDate;
+
+    @Column(name = "return_date")
+    private LocalDate returnDate;
+
+    @Column(name = "transferred_by")
+    private String transferredBy;
+
+    /** FAULT (the fault itself) or INSPECTION (a due -18/-16 item, CH-31). */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "reason_type")
+    private DeferredReasonType reasonType;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "status", nullable = false)
@@ -118,6 +144,46 @@ public class DeferredFault {
 
     public void setReEnteredFault(Defect reEnteredFault) {
         this.reEnteredFault = reEnteredFault;
+    }
+
+    public LocalDate getObservedDate() {
+        return observedDate;
+    }
+
+    public void setObservedDate(LocalDate observedDate) {
+        this.observedDate = observedDate;
+    }
+
+    public LocalDate getTransferredDate() {
+        return transferredDate;
+    }
+
+    public void setTransferredDate(LocalDate transferredDate) {
+        this.transferredDate = transferredDate;
+    }
+
+    public LocalDate getReturnDate() {
+        return returnDate;
+    }
+
+    public void setReturnDate(LocalDate returnDate) {
+        this.returnDate = returnDate;
+    }
+
+    public String getTransferredBy() {
+        return transferredBy;
+    }
+
+    public void setTransferredBy(String transferredBy) {
+        this.transferredBy = transferredBy;
+    }
+
+    public DeferredReasonType getReasonType() {
+        return reasonType;
+    }
+
+    public void setReasonType(DeferredReasonType reasonType) {
+        this.reasonType = reasonType;
     }
 
     public DeferredFaultStatus getStatus() {

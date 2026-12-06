@@ -51,4 +51,11 @@ public class WorkOrderController {
                                      @Valid @RequestBody WorkOrderStatusRequest request) {
         return workOrderService.updateStatus(id, request);
     }
+
+    /** Phase D (CH-24): "send to shop" — record the shop and move a DRAFT order to OPEN. */
+    @PostMapping("/{id}/send-to-shop")
+    public WorkOrderDto sendToShop(@PathVariable Long id,
+                                   @Valid @RequestBody SendToShopRequest request) {
+        return workOrderService.sendToShop(id, request);
+    }
 }

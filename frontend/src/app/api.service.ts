@@ -83,6 +83,11 @@ export interface Defect {
   tiPid?: string;
   tiManHours?: number;
   inspOk?: boolean;
+  sourceType?: string;
+  sourceId?: number;
+  grounding?: boolean;
+  symbolAssignedBy?: string;
+  symbolAssignedDate?: string;
 }
 
 export interface RelatedAction {
@@ -124,6 +129,11 @@ export interface DeferredFault {
   reEnteredFaultId: number;
   status: string;
   createdAt: string;
+  observedDate?: string;
+  transferredDate?: string;
+  returnDate?: string;
+  transferredBy?: string;
+  reasonType?: string;
 }
 
 export interface DefectDetail {
@@ -190,6 +200,9 @@ export interface WorkOrder {
   closedDate: string;
   crsBy: string;
   crsDate: string;
+  shop?: string;
+  defectId?: number;
+  defectTitle?: string;
 }
 
 export interface MaintenanceProgram {
@@ -361,6 +374,7 @@ export interface DefectRequest {
   delayReason?: string;
   timeDiscovered?: string;
   corrosionFlag?: boolean;
+  grounding?: boolean;
 }
 
 export interface Inspection {
@@ -686,6 +700,16 @@ export class ApiService {
     return this.http.post<DeferredFault>(`${this.base}/defects/${id}/defer`, d);
   }
 
+  /** Phase D (CH-23): TI symbol assignment — assign/change a defect's status symbol. */
+  assignDefectSymbol(id: number, s: { symbol: string; tiPid: string; date?: string }): Observable<Defect> {
+    return this.http.patch<Defect>(`${this.base}/defects/${id}/symbol`, s);
+  }
+
+  /** Phase D (CH-24): convert a defect into a work order (DRAFT, auto-numbered WO-XXXX). */
+  createWorkOrderForDefect(id: number): Observable<WorkOrder> {
+    return this.http.post<WorkOrder>(`${this.base}/defects/${id}/create-work-order`, {});
+  }
+
   carryForwardDefect(id: number, c: any): Observable<Defect> {
     return this.http.post<Defect>(`${this.base}/defects/${id}/carry-forward`, c || {});
   }
@@ -710,6 +734,11 @@ export class ApiService {
 
   createWorkOrder(w: WorkOrderRequest): Observable<WorkOrder> {
     return this.http.post<WorkOrder>(`${this.base}/work-orders`, w);
+  }
+
+  /** Phase D (CH-24): "send to shop" — record the shop and move a DRAFT work order to OPEN. */
+  sendWorkOrderToShop(id: number, shop: string): Observable<WorkOrder> {
+    return this.http.post<WorkOrder>(`${this.base}/work-orders/${id}/send-to-shop`, { shop });
   }
 
   getPrograms(assetId: number): Observable<MaintenanceProgram[]> {

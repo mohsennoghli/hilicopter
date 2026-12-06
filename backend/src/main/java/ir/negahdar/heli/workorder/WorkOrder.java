@@ -79,6 +79,14 @@ public class WorkOrder {
     @Column(name = "crs_date")
     private LocalDateTime crsDate;
 
+    /**
+     * Phase D (CH-24): free-text shop a DRAFT work order is sent to.
+     * Phase 1 has no separate shop entity — "send to shop" just records
+     * this value and moves the order DRAFT -> OPEN.
+     */
+    @Column(length = 200, name = "shop")
+    private String shop;
+
     @Column(nullable = false, name = "created_at")
     private LocalDateTime createdAt;
 
@@ -211,6 +219,14 @@ public class WorkOrder {
 
     public void setCrsDate(LocalDateTime crsDate) {
         this.crsDate = crsDate;
+    }
+
+    public String getShop() {
+        return shop;
+    }
+
+    public void setShop(String shop) {
+        this.shop = shop;
     }
 
     public LocalDateTime getCreatedAt() {

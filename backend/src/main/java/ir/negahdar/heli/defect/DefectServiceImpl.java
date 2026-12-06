@@ -6,6 +6,7 @@ import ir.negahdar.heli.common.exception.ResourceNotFoundException;
 import ir.negahdar.heli.component.CarryForwardStatus;
 import ir.negahdar.heli.component.ComponentService;
 import ir.negahdar.heli.unititem.AssetService;
+import ir.negahdar.heli.workorder.WorkOrderDto;
 import ir.negahdar.heli.workorder.WorkOrderService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -93,8 +94,15 @@ public class DefectServiceImpl implements DefectService {
         defect.setCorrosionFlag(request.corrosionFlag());
         defect.setSourceType(request.sourceType());
         defect.setSourceId(request.sourceId());
+        defect.setGrounding(request.grounding() != null && request.grounding());
         defect.setCreatedAt(LocalDateTime.now());
-        return toDto(defectRepository.save(defect));
+        Defect saved = defectRepository.save(defect);
+        // Phase E (CH-28): count repetitions and, on the 3rd occurrence,
+        // flag the fault recurring and transfer it to form -14.
+        checkRecurringAndAutoTransfer(saved);
+        // The auto-transfer above may have moved the fault to IN_14; return
+        // the fault as it now stands.
+        return toDto(defectRepository.findById(saved.getId()).orElse(saved));
     }
 
     @Override
@@ -127,11 +135,13 @@ public class DefectServiceImpl implements DefectService {
     public MostSeriousDto mostSeriousOpen(Long assetId) {
         String assetCode = assetService.findById(assetId).getCode();
         // Deferred faults still count: deferral does not clear the symbol
-        // (DA Pam 95-4). Carried-forward and closed faults do not.
+        // (DA Pam 95-4). Carried-forward and closed faults do not. IN_14
+        // faults count too — they are deferred faults, only filed on -14.
         List<Defect> open = defectRepository.findByAssetId(assetId).stream()
                 .filter(d -> d.getStatus() == DefectStatus.OPEN
                         || d.getStatus() == DefectStatus.IN_PROGRESS
-                        || d.getStatus() == DefectStatus.DEFERRED)
+                        || d.getStatus() == DefectStatus.DEFERRED
+                        || d.getStatus() == DefectStatus.IN_14)
                 .toList();
         Defect worst = open.stream()
                 .max(Comparator.comparingInt(d -> severity(d.getStatusSymbol())))
@@ -264,18 +274,140 @@ public class DefectServiceImpl implements DefectService {
         if (defect.getStatusSymbol() == StatusSymbol.X || defect.getStatusSymbol() == StatusSymbol.CIRCLED_X) {
             throw new InvalidStateException("A grounding X or circled X fault shall never be deferred (DA Form 2408-14-1).");
         }
+        // Phase D (CH-26): a grounding fault (any symbol) shall never move to -14.
+        if (Boolean.TRUE.equals(defect.getGrounding())) {
+            throw new InvalidStateException("A grounding fault shall never be deferred to Form -14.");
+        }
+        // Phase E (CH-30): only a Red - (DASH) or Red / (DIAGONAL) fault
+        // may be transferred to -14.
+        if (defect.getStatusSymbol() != StatusSymbol.DASH && defect.getStatusSymbol() != StatusSymbol.DIAGONAL) {
+            throw new InvalidStateException("Only a Red - (DASH) or Red / (DIAGONAL) fault can be transferred to Form -14.");
+        }
+        return toDeferredFaultDto(transferToFourteen(defect, request.reasonForDelay(),
+                request.authorisedBy(), request.reEnterByDate(),
+                request.transferredBy(), request.reasonType()));
+    }
+
+    @Override
+    public DefectDto assignSymbol(Long id, SymbolAssignmentRequest request) {
+        Defect defect = findDefect(id);
+        if (defect.getStatus() == DefectStatus.CLOSED || defect.getStatus() == DefectStatus.CARRIED_FORWARD) {
+            throw new InvalidStateException("Symbol cannot be assigned to a CLOSED or CARRIED_FORWARD fault: " + id);
+        }
+        defect.setStatusSymbol(request.symbol());
+        defect.setSymbolAssignedBy(request.tiPid());
+        defect.setSymbolAssignedDate(request.date() == null ? LocalDate.now() : request.date());
+        return toDto(defectRepository.save(defect));
+    }
+
+    @Override
+    public WorkOrderDto createWorkOrderForDefect(Long id) {
+        Defect defect = findDefect(id);
+        if (defect.getWorkOrder() != null) {
+            throw new InvalidStateException("Fault already has a work order: "
+                    + defect.getWorkOrder().getWoNumber());
+        }
+        if (defect.getStatus() == DefectStatus.CLOSED
+                || defect.getStatus() == DefectStatus.CARRIED_FORWARD
+                || defect.getStatus() == DefectStatus.IN_14) {
+            throw new InvalidStateException("Only an OPEN, IN_PROGRESS or DEFERRED fault can be converted to a work order: " + id);
+        }
+        WorkOrderDto created = workOrderService.createForDefect(defect);
+        defect.setWorkOrder(workOrderService.findById(created.id()));
+        if (defect.getStatus() == DefectStatus.OPEN) {
+            defect.setStatus(DefectStatus.IN_PROGRESS);
+        }
+        defectRepository.save(defect);
+        return created;
+    }
+
+    /**
+     * The single transfer path to DA Form 2408-14-1, used by the manual
+     * defer (gate and row button, CH-30) and by the automatic 3-times
+     * transfer (CH-28). Creates the -14-1 record with the three dates
+     * (CH-29) and the reason type (CH-31) and moves the fault to IN_14
+     * (CH-25), off form -13. Callers enforce the transfer rules first.
+     */
+    private DeferredFault transferToFourteen(Defect defect, String reasonForDelay,
+                                             String authorisedBy, LocalDate reEnterByDate,
+                                             String transferredBy, DeferredReasonType reasonType) {
         DeferredFault deferred = new DeferredFault();
         deferred.setDefect(defect);
-        deferred.setReasonForDelay(request.reasonForDelay());
-        deferred.setAuthorisedBy(request.authorisedBy());
+        deferred.setReasonForDelay(reasonForDelay);
+        deferred.setAuthorisedBy(authorisedBy);
         deferred.setAuthorisationDate(LocalDate.now());
-        deferred.setReEnterByDate(request.reEnterByDate());
+        deferred.setReEnterByDate(reEnterByDate);
+        // CH-29: observed = the defect's discovery date. whenDiscovered is a
+        // code and timeDiscovered a time, not dates, so the recorded
+        // discovery date is reportedDate; the creation date is the fallback.
+        deferred.setObservedDate(defect.getReportedDate() == null
+                ? defect.getCreatedAt().toLocalDate() : defect.getReportedDate());
+        deferred.setTransferredDate(LocalDate.now());
+        deferred.setTransferredBy(transferredBy);
+        deferred.setReasonType(reasonType == null ? reasonTypeFor(defect) : reasonType);
         deferred.setStatus(DeferredFaultStatus.DEFERRED);
         deferred.setCreatedAt(LocalDateTime.now());
         deferred = deferredFaultRepository.save(deferred);
-        defect.setStatus(DefectStatus.DEFERRED);
+        defect.setStatus(DefectStatus.IN_14);
         defectRepository.save(defect);
-        return toDeferredFaultDto(deferred);
+        return deferred;
+    }
+
+    /** CH-31: a fault transferred by the due-transfer engine is an INSPECTION reason, the rest are FAULT. */
+    private DeferredReasonType reasonTypeFor(Defect defect) {
+        return defect.getSourceType() == DefectSourceType.INSPECTION
+                || defect.getSourceType() == DefectSourceType.PROGRAM
+                ? DeferredReasonType.INSPECTION : DeferredReasonType.FAULT;
+    }
+
+    /** CH-26/CH-30: only a non-grounding Red - or Red / fault may go to -14. */
+    private boolean isTransferableToFourteen(Defect defect) {
+        return !Boolean.TRUE.equals(defect.getGrounding())
+                && (defect.getStatusSymbol() == StatusSymbol.DASH
+                || defect.getStatusSymbol() == StatusSymbol.DIAGONAL);
+    }
+
+    /**
+     * Phase E (CH-28): automatic 3-times detection. The matching rule is
+     * exact: same asset + same title (the failure mode) + same ATA chapter,
+     * counted over every -13 fault row for that asset — the count includes
+     * the fault just created. The recurring row is created on the first
+     * occurrence and updated on every later one (occurrenceCount follows
+     * the count, isRecurring turns true at 3). On exactly the 3rd
+     * occurrence the fault is automatically transferred to -14 — but only
+     * when it is transferable (non-grounding Red - / Red /); an X,
+     * circled X or grounding 3rd occurrence is only flagged recurring,
+     * never auto-transferred.
+     */
+    private void checkRecurringAndAutoTransfer(Defect defect) {
+        long occurrences = defectRepository.countByAssetIdAndTitleAndAtaChapter(
+                defect.getAsset().getId(), defect.getTitle(), defect.getAtaChapter());
+        RecurringDefect row = recurringDefectRepository
+                .findByAssetIdAndAtaChapterAndFailureMode(defect.getAsset().getId(),
+                        defect.getAtaChapter(), defect.getTitle())
+                .orElseGet(() -> {
+                    RecurringDefect created = new RecurringDefect();
+                    created.setDefect(defect);
+                    created.setAsset(defect.getAsset());
+                    created.setAtaChapter(defect.getAtaChapter());
+                    created.setFailureMode(defect.getTitle());
+                    created.setFlightSegmentsWindow(15);
+                    created.setStatus(RecurringDefectStatus.OPEN);
+                    created.setCreatedDate(LocalDate.now());
+                    return created;
+                });
+        row.setDefect(defect);
+        row.setOccurrenceCount((int) occurrences);
+        row.setRecurring(occurrences >= 3);
+        recurringDefectRepository.save(row);
+        if (occurrences == 3 && isTransferableToFourteen(defect)
+                && (defect.getStatus() == DefectStatus.OPEN
+                || defect.getStatus() == DefectStatus.IN_PROGRESS)) {
+            transferToFourteen(defect,
+                    "Automatic transfer: same fault reported 3 times (Form -14).",
+                    "System (3-times rule)", LocalDate.now().plusDays(30),
+                    "System (3-times rule)", null);
+        }
     }
 
     @Override
@@ -313,8 +445,10 @@ public class DefectServiceImpl implements DefectService {
         next = defectRepository.save(next);
         deferred.setStatus(DeferredFaultStatus.RE_ENTERED);
         deferred.setReEnteredFault(next);
+        // CH-29: the fault returns to -13 today.
+        deferred.setReturnDate(LocalDate.now());
         deferredFaultRepository.save(deferred);
-        // The original fault stays DEFERRED: its -14-1 record is history,
+        // The original fault stays IN_14: its -14-1 record is history,
         // the new -13-1 fault is the live one.
         return toDto(next);
     }
@@ -346,6 +480,7 @@ public class DefectServiceImpl implements DefectService {
         next.setDelayReason(source.getDelayReason());
         next.setTimeDiscovered(source.getTimeDiscovered());
         next.setCorrosionFlag(source.getCorrosionFlag());
+        next.setGrounding(source.getGrounding());
         next.setCreatedAt(LocalDateTime.now());
         return next;
     }
@@ -377,6 +512,8 @@ public class DefectServiceImpl implements DefectService {
                 d.getDefect().getTitle(), d.getReasonForDelay(), d.getAuthorisedBy(),
                 d.getAuthorisationDate(), d.getReEnterByDate(),
                 d.getReEnteredFault() == null ? null : d.getReEnteredFault().getId(),
-                d.getStatus(), d.getCreatedAt());
+                d.getStatus(), d.getCreatedAt(),
+                d.getObservedDate(), d.getTransferredDate(), d.getReturnDate(),
+                d.getTransferredBy(), d.getReasonType());
     }
 }

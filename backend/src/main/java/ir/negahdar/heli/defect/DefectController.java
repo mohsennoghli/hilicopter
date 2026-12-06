@@ -1,8 +1,10 @@
 package ir.negahdar.heli.defect;
 
 import jakarta.validation.Valid;
+import ir.negahdar.heli.workorder.WorkOrderDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -87,12 +89,26 @@ public class DefectController {
         return defectService.correctDefect(id, request);
     }
 
-    /** Fix-or-defer gate, step 2: defer the fault to DA Form 2408-14-1. */
+    /** Fix-or-defer gate, step 2: defer the fault to DA Form 2408-14-1 (CH-25/CH-26/CH-30). */
     @PostMapping("/{id}/defer")
     @ResponseStatus(HttpStatus.CREATED)
     public DeferredFaultDto defer(@PathVariable Long id,
                                   @Valid @RequestBody DeferRequest request) {
         return defectService.deferDefect(id, request);
+    }
+
+    /** Phase D (CH-23): TI symbol assignment — assign/change the fault's status symbol. */
+    @PatchMapping("/{id}/symbol")
+    public DefectDto assignSymbol(@PathVariable Long id,
+                                  @Valid @RequestBody SymbolAssignmentRequest request) {
+        return defectService.assignSymbol(id, request);
+    }
+
+    /** Phase D (CH-24): convert the fault into a work order (DRAFT, auto-numbered WO-XXXX). */
+    @PostMapping("/{id}/create-work-order")
+    @ResponseStatus(HttpStatus.CREATED)
+    public WorkOrderDto createWorkOrder(@PathVariable Long id) {
+        return defectService.createWorkOrderForDefect(id);
     }
 
     /** Fix-or-defer gate, step 3: carry the fault forward (explicit "CF" closeout). */

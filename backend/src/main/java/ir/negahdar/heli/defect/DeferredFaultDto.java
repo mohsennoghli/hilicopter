@@ -13,5 +13,10 @@ public record DeferredFaultDto(
         LocalDate reEnterByDate,
         Long reEnteredFaultId,
         DeferredFaultStatus status,
-        LocalDateTime createdAt) {
+        LocalDateTime createdAt,
+        LocalDate observedDate,
+        LocalDate transferredDate,
+        LocalDate returnDate,
+        String transferredBy,
+        DeferredReasonType reasonType) {
 }

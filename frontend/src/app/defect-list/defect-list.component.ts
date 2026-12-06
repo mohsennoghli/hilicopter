@@ -42,6 +42,7 @@ export class DefectListComponent implements OnInit {
       case 'IN PROGRESS': return 'badge-warning';
       case 'CLOSED': case 'RESOLVED': return 'badge-success';
       case 'CARRIED FORWARD': return 'badge-info';
+      case 'IN_14': return 'badge-warning';
       default: return '';
     }
   }
@@ -79,6 +80,6 @@ export class DefectListComponent implements OnInit {
 
   deferredCount(): number {
     return this.defects.filter(d =>
-      ['DEFERRED', 'CARRIEDFORWARD'].indexOf(this.norm(d.status)) !== -1).length;
+      ['DEFERRED', 'IN14', 'CARRIEDFORWARD'].indexOf(this.norm(d.status)) !== -1).length;
   }
 }

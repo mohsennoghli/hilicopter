@@ -45,10 +45,33 @@ public interface DefectService {
     DefectDto correctDefect(Long id, CorrectRequest request);
 
     /**
-     * Defer a fault to DA Form 2408-14-1. A grounding X / circled X fault
-     * shall NEVER be deferred.
+     * Defer a fault to DA Form 2408-14-1 (CH-25/CH-26/CH-29/CH-30/CH-31).
+     * A grounding X / circled X fault shall NEVER be deferred, and a
+     * grounding fault (any symbol) shall never be deferred either. Only a
+     * Red - (DASH) or Red / (DIAGONAL) fault may be transferred. The fault
+     * becomes IN_14 and leaves form -13; the -14-1 record carries the three
+     * dates (observed / transferred / return on re-enter), the transferring
+     * user and the reason type (FAULT or INSPECTION, derived from the
+     * fault's source when the request does not say).
      */
     DeferredFaultDto deferDefect(Long id, DeferRequest request);
+
+    /**
+     * Phase D (CH-23): TI symbol assignment — a separate step from reporting
+     * the fault. Assigns/changes the status symbol and records the TI id
+     * and date on the fault. Does not change the create-time symbol rule
+     * or the X / circled X defer/correct rules.
+     */
+    DefectDto assignSymbol(Long id, SymbolAssignmentRequest request);
+
+    /**
+     * Phase D (CH-24): convert a fault into a work order. The order is
+     * created DRAFT with a server-generated WO-XXXX number, linked to the
+     * fault (defects.work_order_id), and the fault becomes IN_PROGRESS.
+     * A fault that already has a work order, or is CLOSED, CARRIED_FORWARD
+     * or IN_14, cannot be converted.
+     */
+    ir.negahdar.heli.workorder.WorkOrderDto createWorkOrderForDefect(Long id);
 
     /**
      * Carry a fault forward: the old fault is closed with an explicit "CF"
@@ -59,8 +82,8 @@ public interface DefectService {
 
     /**
      * Re-enter a deferred fault on the current -13-1 by its re-enter date.
-     * The original fault stays DEFERRED (its -14-1 record is history); the
-     * new fault is the live one.
+     * The original fault stays IN_14 (its -14-1 record is history, now
+     * stamped with the return date); the new fault is the live one.
      */
     DefectDto reEnterDeferredFault(Long deferredFaultId);
 }

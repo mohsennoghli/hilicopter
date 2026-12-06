@@ -10,6 +10,9 @@
   <table class="kv">
     <tr><th>Asset</th><td>{{ d.assetCode }}</td></tr>
     <tr><th>Status Symbol</th><td><strong>{{ d.statusSymbol }}</strong></td></tr>
+    <tr><th>Grounding Fault</th><td>{{ d.grounding ? 'Yes — aircraft grounded' : 'No' }}</td></tr>
+    <tr><th>Symbol Assigned By (TI)</th><td>{{ d.symbolAssignedBy }}</td></tr>
+    <tr><th>Symbol Assigned Date</th><td>{{ d.symbolAssignedDate }}</td></tr>
     <tr><th>Status</th><td>{{ d.status }}</td></tr>
     <tr><th>ATA Chapter</th><td>{{ d.ataChapter }}</td></tr>
     <tr><th>Description</th><td>{{ d.description }}</td></tr>
@@ -42,6 +45,29 @@
       <tr><th>Insp OK</th><td>{{ d.inspOk ? 'Yes' : 'No' }}</td></tr>
     </table>
   </div>
+</div>
+
+<div *ngIf="detail" class="card">
+  <h2>TI Symbol Assignment</h2>
+  <p>The Technical Inspector assigns or changes the status symbol as a separate step from reporting the fault. The TI id and date are recorded on the fault.</p>
+  <form (ngSubmit)="saveSymbol()" *ngIf="isOpen">
+    <label>Status Symbol *
+      <select [(ngModel)]="symbolForm.symbol" name="sSymbol" required>
+        <option *ngFor="let s of symbols" [value]="s.value">{{ s.label }}</option>
+      </select>
+    </label>
+    <label>TI PID * <input type="text" [(ngModel)]="symbolForm.tiPid" name="sTiPid" required></label>
+    <label>Date <input type="date" [(ngModel)]="symbolForm.date" name="sDate"></label>
+    <div class="form-actions"><button type="submit">Assign Symbol</button></div>
+  </form>
+  <p *ngIf="!isOpen" class="empty">Symbol assignment is closed for this fault (status {{ d.status }}).</p>
+</div>
+
+<div *ngIf="detail && isOpen" class="card">
+  <h2>Work Order</h2>
+  <p *ngIf="d.workOrderId">This fault already has work order #{{ d.workOrderId }}.</p>
+  <p *ngIf="!d.workOrderId">Convert this fault into a work order: a DRAFT order with an auto-generated WO number is created and linked to the fault, and the fault becomes IN_PROGRESS.</p>
+  <div class="form-actions" *ngIf="!d.workOrderId"><button type="button" (click)="createWorkOrder()">Create Work Order</button></div>
 </div>
 
 <div *ngIf="detail" class="card">
@@ -103,11 +129,13 @@
 <div *ngIf="detail && detail.deferrals.length" class="card">
   <h2>Deferred Faults (Form -14-1)</h2>
   <table>
-    <thead><tr><th>Reason</th><th>Authorised By</th><th>Authorisation Date</th><th>Re-enter By</th><th>Status</th><th>Re-entered As</th><th></th></tr></thead>
+    <thead><tr><th>Reason</th><th>Authorised By</th><th>Authorisation Date</th><th>Re-enter By</th><th>Observed</th><th>Transferred</th><th>Returned</th><th>Transferred By</th><th>Reason Type</th><th>Status</th><th>Re-entered As</th><th></th></tr></thead>
     <tbody>
       <tr *ngFor="let df of detail.deferrals">
         <td>{{ df.reasonForDelay }}</td><td>{{ df.authorisedBy }}</td><td>{{ df.authorisationDate }}</td>
-        <td>{{ df.reEnterByDate }}</td><td>{{ df.status }}</td><td>{{ df.reEnteredFaultId }}</td>
+        <td>{{ df.reEnterByDate }}</td><td>{{ df.observedDate }}</td><td>{{ df.transferredDate }}</td>
+        <td>{{ df.returnDate }}</td><td>{{ df.transferredBy }}</td><td>{{ df.reasonType }}</td>
+        <td>{{ df.status }}</td><td>{{ df.reEnteredFaultId }}</td>
         <td><button *ngIf="df.status === 'DEFERRED'" (click)="reEnter(df.id)">Re-enter on -13-1</button></td>
       </tr>
     </tbody>
@@ -140,11 +168,17 @@
   </form>
 
   <h3>2) Defer to -14-1</h3>
-  <p>Only faults that do not affect safe operation may be deferred; an X or Circled X fault is <strong>never</strong> deferred.</p>
+  <p>Only faults that do not affect safe operation may be deferred; an X or Circled X fault is <strong>never</strong> deferred, a grounding fault is <strong>never</strong> deferred, and only a Red - (Dash) or Red / (Diagonal) fault can be transferred to -14. After transfer the fault leaves form -13 (status IN-14).</p>
   <form (ngSubmit)="saveDefer()">
     <label>Reason for Delay * <input type="text" [(ngModel)]="deferForm.reasonForDelay" name="dReason" required></label>
     <label>Authorised By (Commander) * <input type="text" [(ngModel)]="deferForm.authorisedBy" name="dAuth" required></label>
     <label>Re-enter By Date * <input type="date" [(ngModel)]="deferForm.reEnterByDate" name="dDate" required></label>
+    <label>Transferred By <input type="text" [(ngModel)]="deferForm.transferredBy" name="dTransferredBy"></label>
+    <label>Reason Type (blank = auto: INSPECTION for a transferred due item, otherwise FAULT)
+      <select [(ngModel)]="deferForm.reasonType" name="dReasonType">
+        <option value="">Auto</option><option value="FAULT">FAULT — Fault</option><option value="INSPECTION">INSPECTION — Due inspection / program</option>
+      </select>
+    </label>
     <div class="form-actions"><button type="submit">Record Deferral</button></div>
   </form>
 

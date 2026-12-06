@@ -22,5 +22,8 @@ public record WorkOrderDto(
         LocalDate openedDate,
         LocalDate closedDate,
         String crsBy,
-        LocalDateTime crsDate) {
+        LocalDateTime crsDate,
+        String shop,
+        Long defectId,
+        String defectTitle) {
 }

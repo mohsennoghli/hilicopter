@@ -61,6 +61,7 @@
     <label>Time Discovered <input type="time" [(ngModel)]="form.timeDiscovered" name="timeDiscovered"></label>
     <label>Delay Reason (work order number / parts request) <input type="text" [(ngModel)]="form.delayReason" name="delayReason"></label>
     <label class="checkbox"><input type="checkbox" [(ngModel)]="form.corrosionFlag" name="corrosionFlag"> Corrosion</label>
+    <label class="checkbox"><input type="checkbox" [(ngModel)]="form.grounding" name="grounding"> Grounding fault — aircraft must not fly with this fault open; a grounding fault can never move to Form -14</label>
     <div class="form-actions">
       <button type="submit">Report Defect</button>
     </div>

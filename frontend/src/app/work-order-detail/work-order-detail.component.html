@@ -3,6 +3,7 @@
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="notice" class="notice">{{ notice }}</div>
 
 <div *ngIf="detail && w" class="card">
   <h2>Work Order Header (DA Form 2407 / 2408)</h2>
@@ -16,7 +17,15 @@
     <tr><th>Station</th><td>{{ w.station }}</td></tr>
     <tr><th>Planned Start / Finish</th><td>{{ w.plannedStart }} / {{ w.plannedFinish }}</td></tr>
     <tr><th>Est. / Actual Hours</th><td>{{ w.estHours }} / {{ w.actualHours }}</td></tr>
+    <tr><th>Shop</th><td>{{ w.shop }}</td></tr>
+    <tr><th>Defect</th><td>{{ w.defectTitle }}</td></tr>
   </table>
+  <div *ngIf="w.status === 'DRAFT'">
+    <h3>Send to Shop</h3>
+    <p>A DRAFT work order goes to the shop with this action: the shop is recorded and the order moves to OPEN.</p>
+    <label>Shop * <input type="text" [(ngModel)]="shopName" name="shopName"></label>
+    <div class="form-actions"><button type="button" (click)="sendToShop()">Send to Shop</button></div>
+  </div>
   <h3>CRS — Certificate of Release to Service</h3>
   <p *ngIf="w.status === 'VERIFIED'">This work order is verified (VERIFIED) — CRS issued and the aircraft is airworthy.</p>
   <p *ngIf="w.status !== 'VERIFIED'">Not verified yet. To reach VERIFIED, at least one test/TI record with a PASS result is required.</p>

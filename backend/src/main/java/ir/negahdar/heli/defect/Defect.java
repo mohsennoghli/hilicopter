@@ -89,6 +89,26 @@ public class Defect {
     @Column(name = "source_id")
     private Long sourceId;
 
+    /**
+     * Phase D (CH-26): grounding fault — the aircraft must not fly with
+     * this fault open. A grounding fault can NEVER move to form -14
+     * (enforced in DefectServiceImpl.deferDefect, in addition to the
+     * existing X / circled X block).
+     */
+    @Column(nullable = false, name = "grounding")
+    private Boolean grounding = false;
+
+    /**
+     * Phase D (CH-23): who assigned/changed the status symbol last, and
+     * when. Set by the TI symbol-assignment step (PATCH /api/defects/{id}/symbol);
+     * the create-time symbol does not fill these.
+     */
+    @Column(name = "symbol_assigned_by")
+    private String symbolAssignedBy;
+
+    @Column(name = "symbol_assigned_date")
+    private LocalDate symbolAssignedDate;
+
     // ---- DA Form 2408-13-1, Fault Information Block, Part I ----
     // Codes come from DA Pam 95-4 Tables 1-4 to 1-9 (Sep 2026 form).
     @Enumerated(EnumType.STRING)
@@ -285,6 +305,30 @@ public class Defect {
 
     public void setSourceId(Long sourceId) {
         this.sourceId = sourceId;
+    }
+
+    public Boolean getGrounding() {
+        return grounding;
+    }
+
+    public void setGrounding(Boolean grounding) {
+        this.grounding = grounding;
+    }
+
+    public String getSymbolAssignedBy() {
+        return symbolAssignedBy;
+    }
+
+    public void setSymbolAssignedBy(String symbolAssignedBy) {
+        this.symbolAssignedBy = symbolAssignedBy;
+    }
+
+    public LocalDate getSymbolAssignedDate() {
+        return symbolAssignedDate;
+    }
+
+    public void setSymbolAssignedDate(LocalDate symbolAssignedDate) {
+        this.symbolAssignedDate = symbolAssignedDate;
     }
 
     public LocalDateTime getCreatedAt() {

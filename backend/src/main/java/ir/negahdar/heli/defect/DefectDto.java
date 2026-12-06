@@ -40,7 +40,10 @@ public record DefectDto(
         BigDecimal tiManHours,
         Boolean inspOk,
         DefectSourceType sourceType,
-        Long sourceId) {
+        Long sourceId,
+        Boolean grounding,
+        String symbolAssignedBy,
+        LocalDate symbolAssignedDate) {
 
     /** Shared mapping used by the defect module and by work-order detail. */
     public static DefectDto from(Defect d) {
@@ -56,6 +59,7 @@ public record DefectDto(
                 d.getActionCode(), d.getActionText(), d.getCorrectedBy(),
                 d.getCorrectingCategory(), d.getCorrectingManHours(),
                 d.getCorrectedDate(), d.getTiPid(), d.getTiManHours(), d.getInspOk(),
-                d.getSourceType(), d.getSourceId());
+                d.getSourceType(), d.getSourceId(), d.getGrounding(),
+                d.getSymbolAssignedBy(), d.getSymbolAssignedDate());
     }
 }

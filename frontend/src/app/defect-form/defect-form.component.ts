@@ -118,7 +118,8 @@ export class DefectFormComponent implements OnInit {
       status: 'OPEN', reportedBy: '', flightHoursAtReport: null, flightCyclesAtReport: null,
       reportedDate: '', workOrderId: null,
       whenDiscovered: null, howRecognized: null, malfunctionEffect: null, systemCode: null,
-      wuc: '', functionalGroupCode: '', delayReason: '', timeDiscovered: '', corrosionFlag: false
+      wuc: '', functionalGroupCode: '', delayReason: '', timeDiscovered: '', corrosionFlag: false,
+      grounding: false
     };
   }
 

@@ -1,7 +1,9 @@
 package ir.negahdar.heli.workorder;
 
+import ir.negahdar.heli.common.StatusSymbol;
 import ir.negahdar.heli.common.exception.InvalidStateException;
 import ir.negahdar.heli.common.exception.ResourceNotFoundException;
+import ir.negahdar.heli.defect.Defect;
 import ir.negahdar.heli.defect.DefectDto;
 import ir.negahdar.heli.defect.DefectRepository;
 import ir.negahdar.heli.unititem.AssetService;
@@ -118,8 +120,55 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         order.setPlannedFinish(request.plannedFinish());
         order.setEstHours(request.estHours());
         order.setActualHours(request.actualHours());
+        order.setShop(request.shop());
         order.setOpenedDate(LocalDate.now());
         order.setCreatedAt(LocalDateTime.now());
+        return toDto(workOrderRepository.save(order));
+    }
+
+    @Override
+    public WorkOrderDto createForDefect(Defect defect) {
+        WorkOrder order = new WorkOrder();
+        order.setWoNumber(nextWoNumber());
+        order.setAsset(defect.getAsset());
+        order.setType(WorkOrderType.UNSCHEDULED);
+        // A grounding X / circled X fault grounds the aircraft (AOG); any
+        // other fault converted from -13 is routine work.
+        order.setPriority(defect.getStatusSymbol() == StatusSymbol.X
+                || defect.getStatusSymbol() == StatusSymbol.CIRCLED_X
+                ? WorkOrderPriority.AOG : WorkOrderPriority.ROUTINE);
+        order.setStatus(WorkOrderStatus.DRAFT);
+        order.setSource(WorkOrderSource.PILOT_DEFECT);
+        order.setOpenedDate(LocalDate.now());
+        order.setCreatedAt(LocalDateTime.now());
+        return toDto(workOrderRepository.save(order));
+    }
+
+    /**
+     * Next free number of the form WO-XXXX: one past the highest existing
+     * WO-&lt;digits&gt; number (other number formats are ignored) — same
+     * pattern as the CANN-NNNN numbering in ComponentServiceImpl.
+     */
+    private String nextWoNumber() {
+        int max = 0;
+        for (WorkOrder o : workOrderRepository.findAll()) {
+            String n = o.getWoNumber();
+            if (n != null && n.matches("WO-\\d+")) {
+                max = Math.max(max, Integer.parseInt(n.substring(3)));
+            }
+        }
+        return String.format("WO-%04d", max + 1);
+    }
+
+    @Override
+    public WorkOrderDto sendToShop(Long id, SendToShopRequest request) {
+        WorkOrder order = findById(id);
+        if (order.getStatus() != WorkOrderStatus.DRAFT) {
+            throw new InvalidStateException("Only a DRAFT work order can be sent to a shop: "
+                    + order.getWoNumber());
+        }
+        order.setShop(request.shop());
+        order.setStatus(WorkOrderStatus.OPEN);
         return toDto(workOrderRepository.save(order));
     }
 
@@ -162,10 +211,18 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     }
 
     private WorkOrderDto toDto(WorkOrder o) {
+        // The defect -> work-order link lives on defects (work_order_id);
+        // show the linked fault in the list so a WO created from a defect
+        // is recognisable as the work-order inbox entry for that fault.
+        ir.negahdar.heli.defect.Defect linked = defectRepository.findByWorkOrderId(o.getId())
+                .stream().findFirst().orElse(null);
         return new WorkOrderDto(o.getId(), o.getWoNumber(), o.getAsset().getId(),
                 o.getAsset().getCode(),
                 o.getType(), o.getPriority(), o.getStatus(), o.getSource(), o.getStation(),
                 o.getPlannedStart(), o.getPlannedFinish(), o.getEstHours(), o.getActualHours(),
-                o.getOpenedDate(), o.getClosedDate(), o.getCrsBy(), o.getCrsDate());
+                o.getOpenedDate(), o.getClosedDate(), o.getCrsBy(), o.getCrsDate(),
+                o.getShop(),
+                linked == null ? null : linked.getId(),
+                linked == null ? null : linked.getTitle());
     }
 }

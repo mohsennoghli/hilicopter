@@ -47,7 +47,15 @@ export class DefectDetailComponent implements OnInit {
   ];
 
   correctForm: any = { actionCode: 'C', actionText: '', correctedBy: '', category: 'F', manHours: null, correctedDate: '', tiPid: '', tiManHours: null, inspOk: false };
-  deferForm: any = { reasonForDelay: '', authorisedBy: '', reEnterByDate: '' };
+  deferForm: any = { reasonForDelay: '', authorisedBy: '', reEnterByDate: '', transferredBy: '', reasonType: '' };
+  /** Phase D (CH-23): TI symbol assignment — symbol, TI PID, date (defaults to today). */
+  symbolForm: any = { symbol: 'DASH', tiPid: '', date: '' };
+  symbols = [
+    { value: 'X', label: 'X — Grounded / No Flight' },
+    { value: 'CIRCLED_X', label: 'Circled X — Flight with Restrictions' },
+    { value: 'DASH', label: 'Dash — Red -' },
+    { value: 'DIAGONAL', label: 'Diagonal — Red /' }
+  ];
   carryForm: any = { reason: '', carriedFromDate: '' };
   actionForm: Partial<RelatedAction> = { relatedActionText: '', actionText: '', performerPid: '', category: 'F', mmh: null, staInitialled: false, satisfactory: null };
   tiForm: Partial<TiFinding> = { organization: '', typeInspection: '', inspectionContext: 'IN_PROCESS_FINAL', findings: '', tiPid: '', tiManHours: null, inspOk: false };
@@ -62,7 +70,7 @@ export class DefectDetailComponent implements OnInit {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.loading = true;
     this.api.getDefect(id).subscribe(
-      d => { this.detail = d; this.loading = false; },
+      d => { this.detail = d; this.symbolForm.symbol = d.defect.statusSymbol || 'DASH'; this.loading = false; },
       () => { this.error = 'Failed to load defect.'; this.loading = false; }
     );
   }
@@ -92,9 +100,29 @@ export class DefectDetailComponent implements OnInit {
 
   saveDefer(): void {
     this.error = ''; this.notice = '';
-    this.api.deferDefect(this.d.id, this.deferForm).subscribe(
-      () => { this.notice = 'Fault deferred to DA Form 2408-14-1.'; this.load(); },
+    const payload = { ...this.deferForm };
+    if (!payload.reasonType) { delete payload.reasonType; }
+    this.api.deferDefect(this.d.id, payload).subscribe(
+      () => { this.notice = 'Fault deferred to DA Form 2408-14-1 (status IN-14).'; this.load(); },
       err => { this.error = (err && err.error && err.error.message) || 'Failed to defer fault.'; }
+    );
+  }
+
+  saveSymbol(): void {
+    this.error = ''; this.notice = '';
+    const payload = { ...this.symbolForm };
+    if (!payload.date) { delete payload.date; }
+    this.api.assignDefectSymbol(this.d.id, payload).subscribe(
+      () => { this.notice = 'Status symbol assigned by TI ' + this.symbolForm.tiPid + '.'; this.load(); },
+      err => { this.error = (err && err.error && err.error.message) || 'Failed to assign symbol.'; }
+    );
+  }
+
+  createWorkOrder(): void {
+    this.error = ''; this.notice = '';
+    this.api.createWorkOrderForDefect(this.d.id).subscribe(
+      wo => { this.notice = 'Work order ' + wo.woNumber + ' created (DRAFT).'; this.router.navigate(['/work-orders', wo.id]); },
+      err => { this.error = (err && err.error && err.error.message) || 'Failed to create work order.'; }
     );
   }
 

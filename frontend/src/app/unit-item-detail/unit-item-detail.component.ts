@@ -151,10 +151,15 @@ export class UnitItemDetailComponent implements OnInit {
     );
   }
 
-  /** Defects of this asset, split open/closed. */
+  /** Defects of this asset, split open/closed. Phase D (CH-25): faults
+   *  transferred to form -14 (IN_14) are hidden from form -13 here; they
+   *  live on the -14 register (Recurring Defects section / defect detail). */
   private loadDefects(id: number): void {
     this.api.getDefects(id).subscribe(list => {
-      this.defectsOpen = list.filter(d => (d.status || '').toUpperCase() !== 'CLOSED');
+      this.defectsOpen = list.filter(d => {
+        const s = (d.status || '').toUpperCase();
+        return s !== 'CLOSED' && s !== 'IN_14';
+      });
       this.defectsClosed = list.filter(d => (d.status || '').toUpperCase() === 'CLOSED');
     });
   }
@@ -177,6 +182,53 @@ export class UnitItemDetailComponent implements OnInit {
         this.reloadPrograms();
       },
       err => { this.error = (err && err.error && err.error.message) || 'Due check failed.'; }
+    );
+  }
+
+  // ---- Form 14-2408 transfer from inside form -13 (Phase E, CH-30) ----
+  /** True while the "Transfer to -14" form is open as a modal dialog. */
+  transferModalOpen = false;
+  /** Save error of the transfer form; shown inside the modal only. */
+  transferError = '';
+  /** Defect the transfer modal is open for; null while closed. */
+  transferDefect: Defect | null = null;
+  transferForm: any = { reasonForDelay: '', authorisedBy: '', reEnterByDate: '', transferredBy: '', reasonType: '' };
+
+  /** A defect can be transferred to -14 only as Red - (DASH) or Red / (DIAGONAL) and only when non-grounding. */
+  canTransferToFourteen(d: Defect): boolean {
+    return (d.status === 'OPEN' || d.status === 'IN_PROGRESS')
+      && !d.grounding
+      && (d.statusSymbol === 'DASH' || d.statusSymbol === 'DIAGONAL');
+  }
+
+  startTransferToFourteen(d: Defect, event: Event): void {
+    event.stopPropagation();
+    this.transferDefect = d;
+    this.transferForm = { reasonForDelay: '', authorisedBy: '', reEnterByDate: '', transferredBy: '', reasonType: '' };
+    this.transferError = '';
+    this.transferModalOpen = true;
+  }
+
+  cancelTransfer(): void {
+    this.transferDefect = null;
+    this.transferModalOpen = false;
+  }
+
+  /** Same defer endpoint as the defect detail page's Fix-or-Defer Gate. */
+  saveTransfer(): void {
+    if (this.transferDefect == null) { return; }
+    if (!confirm('Transfer "' + this.transferDefect.title + '" to Form -14? It will leave Form -13 (status IN-14).')) { return; }
+    this.transferError = '';
+    const payload = { ...this.transferForm };
+    if (!payload.reasonType) { delete payload.reasonType; }
+    const id = this.transferDefect.id;
+    this.api.deferDefect(id, payload).subscribe(
+      () => {
+        this.cancelTransfer();
+        this.dueCheckMessage = 'Fault transferred to Form -14 (IN-14).';
+        if (this.item != null) { this.loadDefects(this.item.id); }
+      },
+      err => { this.transferError = (err && err.error && err.error.message) || 'Failed to transfer fault.'; }
     );
   }
 

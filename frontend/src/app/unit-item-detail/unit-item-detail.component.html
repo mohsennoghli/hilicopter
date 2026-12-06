@@ -173,7 +173,7 @@
         <p *ngIf="dueCheckMessage" class="empty">{{ dueCheckMessage }}</p>
         <table *ngIf="defectsOpen.length">
           <thead>
-            <tr><th>Title</th><th>ATA</th><th>Symbol</th><th>Status</th><th>Reported</th></tr>
+            <tr><th>Title</th><th>ATA</th><th>Symbol</th><th>Status</th><th>Reported</th><th></th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let d of defectsOpen" class="clickable" (click)="openDefect(d.id)">
@@ -182,6 +182,7 @@
               <td>{{ d.statusSymbol }}</td>
               <td>{{ d.status }}</td>
               <td>{{ d.reportedDate }}</td>
+              <td><button type="button" *ngIf="canTransferToFourteen(d)" (click)="startTransferToFourteen(d, $event)">Transfer to -14</button></td>
             </tr>
           </tbody>
         </table>
@@ -765,6 +766,40 @@
         <div class="form-actions">
           <button type="submit">Save</button>
           <button type="button" (click)="cancelFlightRecord()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="transferModalOpen" (click)="cancelTransfer()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>Transfer to Form -14</h2>
+      <button type="button" class="modal-close" (click)="cancelTransfer()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <p *ngIf="transferDefect">Transfer "{{ transferDefect.title }}" ({{ transferDefect.statusSymbol }}) to the uncorrected-fault register. Only a Red - (Dash) or Red / (Diagonal) non-grounding fault can be transferred; the fault leaves Form -13 (status IN-14). Same action as "Defer to -14-1" on the fault detail page.</p>
+      <div *ngIf="transferError" class="error">{{ transferError }}</div>
+      <form (ngSubmit)="saveTransfer()">
+        <label>Reason for Delay *
+          <input type="text" [(ngModel)]="transferForm.reasonForDelay" name="tReason" required>
+        </label>
+        <label>Authorised By (Commander) *
+          <input type="text" [(ngModel)]="transferForm.authorisedBy" name="tAuth" required>
+        </label>
+        <label>Re-enter By Date *
+          <input type="date" [(ngModel)]="transferForm.reEnterByDate" name="tDate" required>
+        </label>
+        <label>Transferred By <input type="text" [(ngModel)]="transferForm.transferredBy" name="tTransferredBy"></label>
+        <label>Reason Type (blank = auto: INSPECTION for a transferred due item, otherwise FAULT)
+          <select [(ngModel)]="transferForm.reasonType" name="tReasonType">
+            <option value="">Auto</option><option value="FAULT">FAULT — Fault</option><option value="INSPECTION">INSPECTION — Due inspection / program</option>
+          </select>
+        </label>
+        <div class="form-actions">
+          <button type="submit">Transfer to -14</button>
+          <button type="button" (click)="cancelTransfer()">Cancel</button>
         </div>
       </form>
     </div>

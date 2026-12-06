@@ -13,6 +13,8 @@
       <th>Priority</th>
       <th>Status</th>
       <th>Source</th>
+      <th>Defect</th>
+      <th>Shop</th>
       <th>Est Hours</th>
       <th>Actual Hours</th>
     </tr>
@@ -25,6 +27,8 @@
       <td><span class="badge" [ngClass]="priorityClass(wo.priority)">{{ wo.priority }}</span></td>
       <td><span class="badge" [ngClass]="statusClass(wo.status)">{{ wo.status }}</span></td>
       <td>{{ wo.source }}</td>
+      <td>{{ wo.defectTitle }}</td>
+      <td>{{ wo.shop }}</td>
       <td>{{ wo.estHours }}</td>
       <td>{{ wo.actualHours }}</td>
     </tr>

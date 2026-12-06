@@ -8,5 +8,7 @@ import java.time.LocalDate;
 public record DeferRequest(
         @NotBlank String reasonForDelay,
         @NotBlank String authorisedBy,
-        @NotNull LocalDate reEnterByDate) {
+        @NotNull LocalDate reEnterByDate,
+        String transferredBy,
+        DeferredReasonType reasonType) {
 }

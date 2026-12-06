@@ -32,5 +32,6 @@ public record DefectRequest(
         LocalTime timeDiscovered,
         Boolean corrosionFlag,
         DefectSourceType sourceType,
-        Long sourceId) {
+        Long sourceId,
+        Boolean grounding) {
 }

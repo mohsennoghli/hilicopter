@@ -18,5 +18,6 @@ public record WorkOrderRequest(
         LocalDateTime plannedStart,
         LocalDateTime plannedFinish,
         BigDecimal estHours,
-        BigDecimal actualHours) {
+        BigDecimal actualHours,
+        String shop) {
 }
