@@ -21,6 +21,12 @@ public interface Form13Service {
     /** All OPEN -13 records of the asset, newest first. */
     List<Form13RecordDto> listOpenByAsset(Long assetId);
 
+    /**
+     * All -13 records, newest first (global grid). A null status means
+     * all statuses; otherwise only records of that status.
+     */
+    List<Form13RecordDto> listAll(Form13Status status);
+
     Form13RecordDto getById(Long id);
 
     /**

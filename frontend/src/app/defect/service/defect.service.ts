@@ -97,6 +97,13 @@ export class DefectService {
     return this.http.get<Form13Record[]>(`${this.base}/form-13`, { params });
   }
 
+  /** All Form -13 records (global grid): optional status filter (OPEN/CLOSED); no filter = all, newest first. */
+  listForm13(status?: string): Observable<Form13Record[]> {
+    let params = new HttpParams();
+    if (status) { params = params.set('status', status); }
+    return this.http.get<Form13Record[]>(`${this.base}/form-13`, { params });
+  }
+
   getForm13(id: number): Observable<Form13Record> {
     return this.http.get<Form13Record>(`${this.base}/form-13/${id}`);
   }

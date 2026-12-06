@@ -10,6 +10,7 @@ import { UnitItemDetailComponent } from './unit-item/components/unit-item-detail
 import { DefectListComponent } from './defect/components/defect-list/defect-list.component';
 import { DefectFormComponent } from './defect/components/defect-form/defect-form.component';
 import { DefectDetailComponent } from './defect/components/defect-detail/defect-detail.component';
+import { Form13ListComponent } from './defect/components/form-13-list/form-13-list.component';
 import { WorkOrderListComponent } from './work-order/components/work-order-list/work-order-list.component';
 import { WorkOrderFormComponent } from './work-order/components/work-order-form/work-order-form.component';
 import { WorkOrderDetailComponent } from './work-order/components/work-order-detail/work-order-detail.component';
@@ -32,6 +33,7 @@ const routes: Routes = [
   { path: 'defects/new', component: DefectFormComponent },
   { path: 'defects/:id', component: DefectDetailComponent },
   { path: 'defects', component: DefectListComponent },
+  { path: 'form-13', component: Form13ListComponent },
   { path: 'work-orders/new', component: WorkOrderFormComponent },
   { path: 'work-orders/:id', component: WorkOrderDetailComponent },
   { path: 'work-orders', component: WorkOrderListComponent },
@@ -55,6 +57,7 @@ const routes: Routes = [
     DefectListComponent,
     DefectFormComponent,
     DefectDetailComponent,
+    Form13ListComponent,
     WorkOrderListComponent,
     WorkOrderFormComponent,
     WorkOrderDetailComponent,

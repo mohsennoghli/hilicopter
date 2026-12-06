@@ -60,6 +60,9 @@ export interface Form13Record {
   id: number;
   assetId: number;
   assetCode: string;
+  assetType: string;
+  assetSerial: string;
+  assetRegistration?: string;
   status: Form13Status;
   openedDate: string;
   closedDate?: string;

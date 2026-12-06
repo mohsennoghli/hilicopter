@@ -14,6 +14,9 @@ public record Form13RecordDto(
         Long id,
         Long assetId,
         String assetCode,
+        String assetType,
+        String assetSerial,
+        String assetRegistration,
         Form13Status status,
         LocalDate openedDate,
         LocalDate closedDate,
@@ -40,6 +43,7 @@ public record Form13RecordDto(
                 .filter(d -> d.status() == DefectStatus.CLOSED)
                 .count();
         return new Form13RecordDto(r.getId(), r.getAsset().getId(), r.getAsset().getCode(),
+                r.getAsset().getType(), r.getAsset().getSerialNumber(), r.getAsset().getRegistration(),
                 r.getStatus(), r.getOpenedDate(), r.getClosedDate(), r.getRemarks(),
                 defects, open, correctedViaWorkOrder, transferredTo14, closed);
     }

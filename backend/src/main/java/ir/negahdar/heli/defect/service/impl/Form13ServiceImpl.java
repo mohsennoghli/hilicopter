@@ -61,6 +61,14 @@ public class Form13ServiceImpl implements Form13Service {
     }
 
     @Override
+    public List<Form13RecordDto> listAll(Form13Status status) {
+        List<Form13Record> records = status == null
+                ? form13RecordRepository.findAllByOrderByIdDesc()
+                : form13RecordRepository.findByStatusOrderByIdDesc(status);
+        return records.stream().map(this::toDto).toList();
+    }
+
+    @Override
     public Form13RecordDto getById(Long id) {
         return toDto(findRecord(id));
     }

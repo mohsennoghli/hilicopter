@@ -4,6 +4,7 @@ import ir.negahdar.heli.defect.model.DefectDto;
 import ir.negahdar.heli.defect.model.DefectRequest;
 import ir.negahdar.heli.defect.model.Form13RecordDto;
 import ir.negahdar.heli.defect.model.Form13Request;
+import ir.negahdar.heli.defect.model.Form13Status;
 import ir.negahdar.heli.defect.service.Form13Service;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -33,10 +34,20 @@ public class Form13Controller {
         this.form13Service = form13Service;
     }
 
-    /** All OPEN -13 records of the asset, newest first (empty when none is open). */
+    /**
+     * Form -13 records for the global grid and the per-asset detail view.
+     * With assetId: all OPEN -13 records of that asset, newest first
+     * (empty when none is open) — the detail page's call, unchanged.
+     * Without assetId: ALL -13 records, newest first, optionally filtered
+     * by status (OPEN/CLOSED) — the global grid's call.
+     */
     @GetMapping
-    public List<Form13RecordDto> listOpen(@RequestParam Long assetId) {
-        return form13Service.listOpenByAsset(assetId);
+    public List<Form13RecordDto> list(@RequestParam(required = false) Long assetId,
+                                      @RequestParam(required = false) Form13Status status) {
+        if (assetId != null) {
+            return form13Service.listOpenByAsset(assetId);
+        }
+        return form13Service.listAll(status);
     }
 
     @GetMapping("/{id}")

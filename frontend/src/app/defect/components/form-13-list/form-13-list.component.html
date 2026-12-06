@@ -1,0 +1,69 @@
+<div class="page-head">
+  <h1>Form 13-2408 — Aircraft Status Records</h1>
+  <p>Every Form 13 of the fleet in one grid — open and closed, with per-record actions.</p>
+</div>
+
+<div class="search-form">
+  <label>Search
+    <input [(ngModel)]="query" (ngModelChange)="applyFilter()" placeholder="Code, type or serial">
+  </label>
+  <label>Status
+    <select [(ngModel)]="statusFilter" (ngModelChange)="load()">
+      <option value="">All</option>
+      <option value="OPEN">OPEN</option>
+      <option value="CLOSED">CLOSED</option>
+    </select>
+  </label>
+  <button class="clear-btn" (click)="clearFilter()">Clear</button>
+</div>
+
+<p *ngIf="!loading && !error" class="empty">{{ records.length }} Form 13 records — {{ openTotal }} open, {{ closedTotal }} closed.</p>
+<p *ngIf="closeMessage" class="empty">{{ closeMessage }}</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<table *ngIf="!loading && !error && filteredRecords.length > 0">
+  <thead>
+    <tr>
+      <th>Form 13 #</th>
+      <th>Helicopter</th>
+      <th>Status</th>
+      <th>Opened</th>
+      <th>Closed</th>
+      <th>Defects</th>
+      <th>Open</th>
+      <th>Corrected via WO</th>
+      <th>Transferred to -14</th>
+      <th>Carried Forward</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let r of pagedRecords">
+      <td>#{{ r.id }}</td>
+      <td>{{ helicopter(r) }}</td>
+      <td><span class="badge" [ngClass]="statusClass(r.status)">{{ r.status }}</span></td>
+      <td>{{ r.openedDate }}</td>
+      <td>{{ r.closedDate || '—' }}</td>
+      <td>{{ r.defects.length }}</td>
+      <td>{{ r.openCount }}</td>
+      <td>{{ r.correctedViaWorkOrderCount }}</td>
+      <td>{{ r.transferredTo14Count }}</td>
+      <td>{{ carriedForwardCount(r) }}</td>
+      <td>
+        <span class="row-actions">
+          <button type="button" class="btn-outline" (click)="view(r)">View</button>
+          <button type="button" class="btn-outline" (click)="addDefects(r)" [disabled]="!isNewestOpen(r)" [title]="isNewestOpen(r) ? '' : 'New defects go to the newest open Form 13 of this aircraft.'">Add Defects</button>
+          <button type="button" class="btn-outline" *ngIf="r.status === 'OPEN'" (click)="closeForm13(r)" [disabled]="hasUndispositioned(r)" [title]="hasUndispositioned(r) ? 'Still open: ' + undispositionedTitles(r) : ''">Close Form 13</button>
+        </span>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<app-pagination *ngIf="!loading && !error && filteredRecords.length > 0"
+  [totalItems]="filteredRecords.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+
+<p *ngIf="!loading && !error && filteredRecords.length === 0" class="empty">No Form 13 records found.</p>
