@@ -18,3 +18,22 @@
 .brand { color: #fff; display: flex; flex-direction: column; line-height: 1.15; }
 .brand:hover { text-decoration: none; }
 .brand-en { font-size: 16px; font-weight: 700; }
+/* Light second-level strip: the main form plus the general base-data forms. */
+.view-strip {
+  background: #fff;
+  border-bottom: 1px solid #e3e8ee;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 20px;
+  flex-wrap: wrap;
+}
+.section-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.section-links a {
+  color: #33475b;
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.section-links a:hover { text-decoration: none; background: #f0f7fc; color: #0277bd; }
+.section-links a.active { background: #e3f2fd; color: #0277bd; font-weight: 600; }

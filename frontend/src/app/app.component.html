@@ -7,6 +7,13 @@
       </a>
     </div>
   </div>
+  <div class="view-strip">
+    <nav class="section-links" aria-label="Sections">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Unit Items</a>
+      <a routerLink="/activity-cards" routerLinkActive="active">Activity Cards</a>
+      <a routerLink="/directives" routerLinkActive="active">Directives</a>
+    </nav>
+  </div>
 </header>
 <main class="container">
   <router-outlet></router-outlet>
