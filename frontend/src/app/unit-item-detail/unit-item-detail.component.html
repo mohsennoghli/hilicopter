@@ -14,14 +14,14 @@
       <div><dt>Cycles</dt><dd>{{ item.totalCycles }}</dd></div>
       <div><dt>Next Due</dt><dd>{{ item.nextMaintenanceDue }}</dd></div>
       <div><dt>Status</dt><dd><span class="badge" [ngClass]="statusClass(item.status)">{{ item.status }}</span></dd></div>
-      <div><dt>System Status (فرم 2408-13، بلوک 10)</dt>
+      <div><dt>System Status (Form 2408-13, Block 10)</dt>
         <dd>
           <span *ngIf="mostSerious && mostSerious.symbol" class="pill-overdue">{{ mostSerious.symbol }} — {{ mostSerious.defectTitle }}</span>
-          <span *ngIf="mostSerious && !mostSerious.symbol" class="pill-ok">بدون خرابی باز</span>
+          <span *ngIf="mostSerious && !mostSerious.symbol" class="pill-ok">No open defects</span>
         </dd>
       </div>
     </dl>
-    <a class="print-btn" [routerLink]="['/unit-items', item.id, 'print']">🖨 چاپ فرم‌ها</a>
+    <a class="print-btn" [routerLink]="['/unit-items', item.id, 'print']">🖨 Print Forms</a>
   </div>
 
   <!-- CAMP AHM KPI grid for this aircraft. -->
@@ -110,7 +110,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('logbook-entries')">
-        <span>ثبت‌های لاگ‌بوک</span><span class="count-badge">{{ logbook.length }}</span><span class="chev">{{ openSection === 'logbook-entries' ? '▾' : '▸' }}</span>
+        <span>Log Book Entries</span><span class="count-badge">{{ logbook.length }}</span><span class="chev">{{ openSection === 'logbook-entries' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'logbook-entries'">
         <table *ngIf="logbook.length">
@@ -134,7 +134,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('defects-open')">
-        <span>عیب‌های باز (فرم -13)</span><span class="count-badge">{{ defectsOpen.length }}</span><span class="chev">{{ openSection === 'defects-open' ? '▾' : '▸' }}</span>
+        <span>Open Defects (Form -13)</span><span class="count-badge">{{ defectsOpen.length }}</span><span class="chev">{{ openSection === 'defects-open' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'defects-open'">
         <table *ngIf="defectsOpen.length">
@@ -157,7 +157,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('recurring')">
-        <span>عیب‌های تکرارشونده (فرم -14)</span><span class="count-badge">{{ recurringDefects.length }}</span><span class="chev">{{ openSection === 'recurring' ? '▾' : '▸' }}</span>
+        <span>Recurring Defects (Form -14)</span><span class="count-badge">{{ recurringDefects.length }}</span><span class="chev">{{ openSection === 'recurring' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'recurring'">
         <table *ngIf="recurringDefects.length">
@@ -180,7 +180,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('work-orders-open')">
-        <span>احکام کار باز (2408)</span><span class="count-badge">{{ workOrdersOpen.length }}</span><span class="chev">{{ openSection === 'work-orders-open' ? '▾' : '▸' }}</span>
+        <span>Open Work Orders (2408)</span><span class="count-badge">{{ workOrdersOpen.length }}</span><span class="chev">{{ openSection === 'work-orders-open' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'work-orders-open'">
         <table *ngIf="workOrdersOpen.length">
@@ -203,7 +203,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('programs')">
-        <span>برنامه‌های نگهداری (فرم -16)</span><span class="count-badge">{{ programs.length }}</span><span class="chev">{{ openSection === 'programs' ? '▾' : '▸' }}</span>
+        <span>Maintenance Programs (Form -16)</span><span class="count-badge">{{ programs.length }}</span><span class="chev">{{ openSection === 'programs' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'programs'">
         <table *ngIf="programs.length">
@@ -227,7 +227,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('inspections')">
-        <span>بازرسی‌های ویژه (فرم -18)</span><span class="count-badge">{{ inspections.length }}</span><span class="chev">{{ openSection === 'inspections' ? '▾' : '▸' }}</span>
+        <span>Special Inspections (Form -18)</span><span class="count-badge">{{ inspections.length }}</span><span class="chev">{{ openSection === 'inspections' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'inspections'">
         <table *ngIf="inspections.length">
@@ -251,7 +251,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('carry-forwards')">
-        <span>موارد Carry Forward</span><span class="count-badge">{{ carryForwards.length }}</span><span class="chev">{{ openSection === 'carry-forwards' ? '▾' : '▸' }}</span>
+        <span>Carry Forward Items</span><span class="count-badge">{{ carryForwards.length }}</span><span class="chev">{{ openSection === 'carry-forwards' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'carry-forwards'">
         <table *ngIf="carryForwards.length">
@@ -274,7 +274,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('directives')">
-        <span>دستورالعمل‌ها (AD / SB / SOF / ASAM / MWO)</span><span class="count-badge">{{ directives.length }}</span><span class="chev">{{ openSection === 'directives' ? '▾' : '▸' }}</span>
+        <span>Directives (AD / SB / SOF / ASAM / MWO)</span><span class="count-badge">{{ directives.length }}</span><span class="chev">{{ openSection === 'directives' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'directives'">
         <table *ngIf="directives.length">
@@ -301,7 +301,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('history-records')">
-        <span>سوابق ثبت‌شده</span><span class="count-badge">{{ history.length }}</span><span class="chev">{{ openSection === 'history-records' ? '▾' : '▸' }}</span>
+        <span>Historical Records</span><span class="count-badge">{{ history.length }}</span><span class="chev">{{ openSection === 'history-records' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'history-records'">
         <table *ngIf="history.length">
@@ -325,7 +325,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('modifications')">
-        <span>مدیفیکیشن‌ها (فرم -5)</span><span class="count-badge">{{ modifications.length }}</span><span class="chev">{{ openSection === 'modifications' ? '▾' : '▸' }}</span>
+        <span>Modifications (Form -5)</span><span class="count-badge">{{ modifications.length }}</span><span class="chev">{{ openSection === 'modifications' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'modifications'">
         <table *ngIf="modifications.length">
@@ -348,10 +348,10 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('parts')">
-        <span>قطعات و عمر باقی‌مانده (فرم -16 / 2408-16)</span><span class="count-badge">{{ parts.length }}</span><span class="chev">{{ openSection === 'parts' ? '▾' : '▸' }}</span>
+        <span>Parts & Remaining Life (Form -16 / 2408-16)</span><span class="count-badge">{{ parts.length }}</span><span class="chev">{{ openSection === 'parts' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'parts'">
-        <p>هشدار وقتی ≤۱۰٪ عمر (ساعت/سیکل) باقی مانده باشد یا تاریخ حد عمر در ۳۰ روز آینده باشد.</p>
+        <p>Warning when ≤10% of life (hours/cycles) remains, or the calendar life limit falls within 30 days.</p>
         <table *ngIf="parts.length">
           <thead>
             <tr><th>Part</th><th>Serial</th><th>TSN (h)</th><th>CSN</th><th>Limit (h)</th><th>Limit (cycles)</th><th>Limit Date</th><th>Remaining</th><th></th></tr>
@@ -366,12 +366,12 @@
               <td>{{ p.lifeLimitCycles }}</td>
               <td>{{ p.lifeLimitDate }}</td>
               <td>{{ lifeRemainingText(p) }}</td>
-              <td><span *ngIf="lifeWarning(p)" class="badge badge-danger">نزدیک به حد عمر!</span></td>
+              <td><span *ngIf="lifeWarning(p)" class="badge badge-danger">Near life limit!</span></td>
             </tr>
           </tbody>
         </table>
         <p *ngIf="parts.length === 0" class="empty">No parts registered.</p>
-        <h3 *ngIf="lifeExtensions.length">تمدیدهای عمر (Life Extensions)</h3>
+        <h3 *ngIf="lifeExtensions.length">Life Extensions</h3>
         <table *ngIf="lifeExtensions.length">
           <thead>
             <tr><th>Part</th><th>Previous Limit (h)</th><th>New Limit (h)</th><th>Basis</th><th>Status</th><th>Approved</th></tr>
@@ -392,7 +392,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('defects-closed')">
-        <span>عیب‌های بسته‌شده (فرم -13)</span><span class="count-badge">{{ defectsClosed.length }}</span><span class="chev">{{ openSection === 'defects-closed' ? '▾' : '▸' }}</span>
+        <span>Closed Defects (Form -13)</span><span class="count-badge">{{ defectsClosed.length }}</span><span class="chev">{{ openSection === 'defects-closed' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'defects-closed'">
         <table *ngIf="defectsClosed.length">
@@ -415,7 +415,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('work-orders-closed')">
-        <span>احکام کار تمام‌شده (2408)</span><span class="count-badge">{{ workOrdersClosed.length }}</span><span class="chev">{{ openSection === 'work-orders-closed' ? '▾' : '▸' }}</span>
+        <span>Completed Work Orders (2408)</span><span class="count-badge">{{ workOrdersClosed.length }}</span><span class="chev">{{ openSection === 'work-orders-closed' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'work-orders-closed'">
         <table *ngIf="workOrdersClosed.length">
@@ -438,7 +438,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('test-records')">
-        <span>تست‌ها و بازرسی TI (فرم -13-3)</span><span class="count-badge">{{ testRecords.length }}</span><span class="chev">{{ openSection === 'test-records' ? '▾' : '▸' }}</span>
+        <span>Tests & TI Inspection (Form -13-3)</span><span class="count-badge">{{ testRecords.length }}</span><span class="chev">{{ openSection === 'test-records' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'test-records'">
         <table *ngIf="testRecords.length">
@@ -461,7 +461,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('cannibalizations')">
-        <span>کنیبالیزیشن</span><span class="count-badge">{{ cannibalizations.length }}</span><span class="chev">{{ openSection === 'cannibalizations' ? '▾' : '▸' }}</span>
+        <span>Cannibalization</span><span class="count-badge">{{ cannibalizations.length }}</span><span class="chev">{{ openSection === 'cannibalizations' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'cannibalizations'">
         <table *ngIf="cannibalizations.length">

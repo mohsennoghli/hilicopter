@@ -1,6 +1,6 @@
 <div class="page-head">
   <h1>Unit Items — Fleet Dashboard</h1>
-  <p>ناوگان بالگردها — وضعیت سلامت هر بالگرد در یک نگاه، مثل داشبورد CAMP AHM.</p>
+  <p>Helicopter fleet — the health of every aircraft at a glance, like the CAMP AHM dashboard.</p>
 </div>
 
 <div class="kpi-grid" *ngIf="!loading && !error">
@@ -79,7 +79,7 @@
       <th>Total Hours</th>
       <th>Next Maintenance Due</th>
       <th>Open Defects</th>
-      <th>عملیات</th>
+      <th>Operations</th>
     </tr>
   </thead>
   <tbody>
@@ -93,7 +93,7 @@
       <td>{{ item.totalHours }}</td>
       <td>{{ item.nextMaintenanceDue }}</td>
       <td><span *ngIf="item.openDefects > 0" class="pill-overdue">{{ item.openDefects }}</span><span *ngIf="!item.openDefects">{{ item.openDefects }}</span></td>
-      <td><button class="btn-ops" (click)="$event.stopPropagation(); openDetail(item)">لاگ‌بوک و سوابق</button></td>
+      <td><button class="btn-ops" (click)="$event.stopPropagation(); openDetail(item)">Log Book & History</button></td>
     </tr>
   </tbody>
 </table>

@@ -1,45 +1,15 @@
 <header class="app-header">
   <div class="topbar">
     <div class="topbar-start">
-      <span class="menu-ico" aria-hidden="true">☰</span>
       <span class="red-bar" aria-hidden="true"></span>
       <a class="brand" routerLink="/">
-        <span class="brand-fa">نگهدار بالگردی</span>
         <span class="brand-en">{{ title }}</span>
       </a>
       <select class="tail-select" [(ngModel)]="selectedAssetId" (change)="onAssetSelect()" aria-label="Select aircraft">
-        <option [ngValue]="null">Fleet — همه بالگردها</option>
+        <option [ngValue]="null">Fleet — All Aircraft</option>
         <option *ngFor="let a of assets" [ngValue]="a.id">{{ a.code }} — {{ a.name }}</option>
       </select>
     </div>
-    <div class="module-block">
-      <div class="app-title">Aircraft Health Management</div>
-      <nav class="module-pills" aria-label="Modules">
-        <a routerLink="/" [class.active]="activeModule === 'tracking'">Maintenance Tracking</a>
-        <a routerLink="/life-extensions" [class.active]="activeModule === 'inventory'">Inventory</a>
-        <a routerLink="/activity-cards" [class.active]="activeModule === 'scheduling'">Flight Scheduling</a>
-        <a routerLink="/work-orders" [class.active]="activeModule === 'analytics'">Analytics</a>
-      </nav>
-    </div>
-    <div class="topbar-icons">
-      <span class="ico" title="Documents">▤</span>
-      <span class="ico" title="Settings">⚙</span>
-      <span class="ico" title="History">◷</span>
-      <span class="ico bell" title="Notifications">🔔<span class="bell-dot"></span></span>
-      <span class="ico user-ico" title="Profile">👤</span>
-    </div>
-  </div>
-  <div class="view-strip">
-    <span class="view-name">{{ viewName }}</span>
-    <nav class="section-links" aria-label="Sections">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Unit Items</a>
-      <a routerLink="/defects" routerLinkActive="active">Defects</a>
-      <a routerLink="/work-orders" routerLinkActive="active">Work Orders</a>
-      <a routerLink="/activity-cards" routerLinkActive="active">Activity Cards</a>
-      <a routerLink="/directives" routerLinkActive="active">Directives</a>
-      <a routerLink="/test-records" routerLinkActive="active">Test Records</a>
-      <a routerLink="/life-extensions" routerLinkActive="active">Life Extensions</a>
-    </nav>
   </div>
 </header>
 <main class="container">

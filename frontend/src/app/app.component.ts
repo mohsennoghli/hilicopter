@@ -6,11 +6,10 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { ApiService, UnitItem } from './api.service';
 
 /**
- * CAMP AHM-style app shell: black top bar, no left sidebar. The centre of the
- * bar holds the "Aircraft Health Management" title and the four module pills
- * (Maintenance Tracking / Inventory / Flight Scheduling / Analytics), each
- * mapped to the closest existing route (see README "Look & Feel"). The light
- * strip below names the current view and holds every section link.
+ * App shell: black top bar with the brand and the aircraft selector only.
+ * The module pills and the section links were removed: every form now
+ * lives under the Unit Item detail page (Log Book / Historical), so the
+ * top bar is just the brand plus a quick jump to any aircraft.
  */
 @Component({
   selector: 'app-root',
@@ -21,8 +20,6 @@ export class AppComponent implements OnInit, OnDestroy {
   title = 'Helicopter Maintenance';
   assets: UnitItem[] = [];
   selectedAssetId: number | null = null;
-  activeModule: 'tracking' | 'inventory' | 'scheduling' | 'analytics' = 'tracking';
-  viewName = 'Fleet Dashboard';
   private destroy$ = new Subject<void>();
 
   constructor(private api: ApiService, private router: Router) { }
@@ -32,11 +29,11 @@ export class AppComponent implements OnInit, OnDestroy {
       items => { this.assets = items; },
       () => { this.assets = []; }
     );
-    this.syncWithUrl(this.router.url);
+    this.syncAssetFromUrl(this.router.url);
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd),
       takeUntil(this.destroy$)
-    ).subscribe((e: NavigationEnd) => this.syncWithUrl(e.urlAfterRedirects));
+    ).subscribe((e: NavigationEnd) => this.syncAssetFromUrl(e.urlAfterRedirects));
   }
 
   ngOnDestroy(): void {
@@ -52,34 +49,9 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  private syncWithUrl(url: string): void {
+  /** Keep the aircraft selector in sync when arriving via another route. */
+  private syncAssetFromUrl(url: string): void {
     const m = url.match(/^\/unit-items\/(\d+)/);
     this.selectedAssetId = m ? Number(m[1]) : null;
-
-    if (url.startsWith('/life-extensions')) {
-      this.activeModule = 'inventory';
-      this.viewName = 'Inventory — Life Extensions';
-    } else if (url.startsWith('/activity-cards')) {
-      this.activeModule = 'scheduling';
-      this.viewName = 'Flight Scheduling — Activity Cards';
-    } else if (url.startsWith('/work-orders')) {
-      this.activeModule = 'analytics';
-      this.viewName = m ? 'Work Order Detail' : 'Analytics — Work Orders';
-    } else {
-      this.activeModule = 'tracking';
-      if (m) {
-        this.viewName = 'Aircraft Dashboard';
-      } else if (url.startsWith('/defects')) {
-        this.viewName = 'Fleet Discrepancies';
-      } else if (url.startsWith('/directives')) {
-        this.viewName = 'AD/SB Manager — Directives';
-      } else if (url.startsWith('/test-records')) {
-        this.viewName = 'Test Records';
-      } else if (url.indexOf('/print') !== -1) {
-        this.viewName = 'Print Forms';
-      } else {
-        this.viewName = 'Fleet Dashboard';
-      }
-    }
   }
 }

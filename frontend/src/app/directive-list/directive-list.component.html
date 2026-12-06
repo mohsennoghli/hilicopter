@@ -1,5 +1,5 @@
-<h1>مصوبات و دستورالعمل‌ها (Directives)</h1>
-<p>مصوبات استاندارد جدید کارهای تعمیراتی — AD ،SB ،SOF ،ASAM و MWO — که از مرجع صلاحیت پرواز و سازنده می‌آیند و انطباق آن‌ها روی بالگرد و قطعه پیگیری می‌شود.</p>
+<h1>Directives</h1>
+<p>Directives — AD, SB, SOF, ASAM and MWO — issued by the airworthiness authority and the manufacturer; compliance is tracked per aircraft and component.</p>
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>
@@ -25,7 +25,7 @@
 <p *ngIf="!loading && !error && directives.length === 0" class="empty">No directives found.</p>
 
 <div class="card">
-  <h2>{{ editingId ? 'ویرایش مصوبه' : 'مصوبه جدید' }}</h2>
+  <h2>{{ editingId ? 'Edit Directive' : 'New Directive' }}</h2>
   <form (ngSubmit)="save()">
     <label>Asset
       <select [(ngModel)]="form.assetId" name="assetId">

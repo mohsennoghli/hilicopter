@@ -1,5 +1,5 @@
-<h1>تست نتایج تعمیرات (Test Records)</h1>
-<p>نتیجه تعمیرات این‌جا تست و ثبت می‌شود: گراند ران، چک عملیاتی، پرواز آزمایشی تعمیراتی و بازرسی مستقل TI. بازرس TI نمی‌تواند همان کسی باشد که تعمیر را انجام داده است؛ بدون حداقل یک تست قبول‌شده، حکم کار به وضعیت VERIFIED نمی‌رسد.</p>
+<h1>Test Records</h1>
+<p>Repair results are tested and recorded here: ground run, operational check, maintenance test flight, and independent TI inspection. The TI inspector cannot be the person who performed the repair; without at least one passed test, the work order cannot reach VERIFIED status.</p>
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>
@@ -25,7 +25,7 @@
 <p *ngIf="!loading && !error && records.length === 0" class="empty">No test records found.</p>
 
 <div class="card">
-  <h2>ثبت تست جدید</h2>
+  <h2>New Test Record</h2>
   <form (ngSubmit)="save()">
     <label>Work Order *
       <select [(ngModel)]="form.workOrderId" name="workOrderId" required>

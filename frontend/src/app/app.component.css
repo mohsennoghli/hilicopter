@@ -1,16 +1,14 @@
-/* CAMP AHM top bar: black, full width, no left sidebar. */
+/* Top bar: black, full width, no left sidebar. Brand + aircraft selector only. */
 .app-header { background: #111417; color: #fff; }
 .topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
   padding: 0 20px;
   min-height: 64px;
   flex-wrap: wrap;
 }
 .topbar-start { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.menu-ico { font-size: 18px; color: #fff; }
 .red-bar {
   width: 3px;
   height: 28px;
@@ -19,8 +17,7 @@
 }
 .brand { color: #fff; display: flex; flex-direction: column; line-height: 1.15; }
 .brand:hover { text-decoration: none; }
-.brand-fa { font-size: 16px; font-weight: 700; }
-.brand-en { font-size: 11px; color: #9aa7b1; }
+.brand-en { font-size: 16px; font-weight: 700; }
 .tail-select {
   background: #1d2126;
   color: #fff;
@@ -31,49 +28,3 @@
   max-width: 220px;
 }
 .tail-select option { color: #111417; }
-.module-block { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; }
-.app-title { font-size: 13px; font-weight: 600; color: #fff; letter-spacing: 0.2px; }
-.module-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-.module-pills a {
-  color: #d7dde2;
-  padding: 5px 14px;
-  border-radius: 16px;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.module-pills a:hover { color: #fff; text-decoration: none; background: rgba(255, 255, 255, 0.12); }
-.module-pills a.active { background: #0096e6; color: #fff; }
-.topbar-icons { display: flex; align-items: center; gap: 14px; }
-.ico { font-size: 16px; color: #d7dde2; cursor: default; position: relative; }
-.bell-dot {
-  position: absolute;
-  top: -2px;
-  right: -3px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #2fbf71;
-  border: 1px solid #111417;
-}
-.user-ico { font-size: 18px; }
-/* Light second-level strip naming the current view (CAMP "BOMBARDIER Dashboard"). */
-.view-strip {
-  background: #fff;
-  border-bottom: 1px solid #e3e8ee;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 8px 20px;
-  flex-wrap: wrap;
-}
-.view-name { font-size: 14px; font-weight: 700; color: #111417; }
-.section-links { display: flex; gap: 4px; flex-wrap: wrap; }
-.section-links a {
-  color: #33475b;
-  padding: 5px 12px;
-  border-radius: 4px;
-  font-size: 13px;
-}
-.section-links a:hover { text-decoration: none; background: #f0f7fc; color: #0277bd; }
-.section-links a.active { background: #e3f2fd; color: #0277bd; font-weight: 600; }

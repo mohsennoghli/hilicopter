@@ -1,6 +1,6 @@
-<h1>تمدید عمر قطعات (Life Extensions)</h1>
-<p>عمر قطعات دارای عمر (TC/RC/CC) فقط با تایید مرجع مهندسی تمدید می‌شود و تمدید روی سوابق 2408-16 قطعه ثبت می‌شود. رکورد تمدید، حد قبلی را به‌عنوان سوابق نگه می‌دارد؛ با تایید، حد جدید روی خود قطعه اعمال می‌شود.</p>
-<p><strong>قانون تأیید:</strong> تمدید عمر یک اقدام روتین سطح یگان نیست — فقط با دستور AMCOM و تأیید مرجع مهندسی/قابلیت پرواز AMCOM انجام می‌شود. برای تأیید، شماره دستور AMCOM (authorityReference) و مبنای ENGINEERING_ORDER الزامی است.</p>
+<h1>Life Extensions</h1>
+<p>Life-limited parts (TC/RC/CC) may only be extended with engineering-authority approval, and the extension is recorded on the part’s 2408-16 history. The extension record keeps the previous limit as history; on approval, the new limit is applied to the part itself.</p>
+<p><strong>Approval rule:</strong> a life extension is not a routine unit-level action — it requires an AMCOM directive and approval by the AMCOM engineering/airworthiness authority. Approval requires the AMCOM directive number (authorityReference) and the ENGINEERING_ORDER basis.</p>
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>
@@ -29,7 +29,7 @@
 <p *ngIf="!loading && !error && extensions.length === 0" class="empty">No life extensions found.</p>
 
 <div class="card">
-  <h2>درخواست تمدید عمر جدید</h2>
+  <h2>New Life Extension Request</h2>
   <form (ngSubmit)="save()">
     <label>Life-Limited Part *
       <select [(ngModel)]="form.partId" name="partId" (change)="onPartChange()" required>
@@ -37,7 +37,7 @@
         <option *ngFor="let p of parts" [ngValue]="p.id">{{ p.serialNumber }} — {{ p.nomenclature }} (limit {{ p.lifeLimitHours }}h)</option>
       </select>
     </label>
-    <p *ngIf="selectedPart" class="hint">حد فعلی قطعه: {{ selectedPart.lifeLimitHours }} ساعت، {{ selectedPart.lifeLimitCycles }} سیکل، تا {{ selectedPart.lifeLimitDate }}</p>
+    <p *ngIf="selectedPart" class="hint">Current part limit: {{ selectedPart.lifeLimitHours }} hours, {{ selectedPart.lifeLimitCycles }} cycles, until {{ selectedPart.lifeLimitDate }}</p>
     <label>New Limit (Hours) <input type="number" step="0.5" [(ngModel)]="form.newLimitHours" name="newLimitHours"></label>
     <label>New Limit (Cycles) <input type="number" [(ngModel)]="form.newLimitCycles" name="newLimitCycles"></label>
     <label>New Limit (Date) <input type="date" [(ngModel)]="form.newLimitDate" name="newLimitDate"></label>

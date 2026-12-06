@@ -18,10 +18,10 @@ export class LifeExtensionListComponent implements OnInit {
   form: Partial<LifeExtension> = this.emptyForm();
 
   bases = [
-    { value: 'INSPECTION', label: 'Inspection — بازرسی' },
-    { value: 'OVERHAUL', label: 'Overhaul — اورهال' },
-    { value: 'ENGINEERING_ORDER', label: 'Engineering Order — دستور مهندسی' },
-    { value: 'MANUFACTURER_SB', label: 'Manufacturer SB — بولتن سازنده' }
+    { value: 'INSPECTION', label: 'Inspection' },
+    { value: 'OVERHAUL', label: 'Overhaul' },
+    { value: 'ENGINEERING_ORDER', label: 'Engineering Order' },
+    { value: 'MANUFACTURER_SB', label: 'Manufacturer SB' }
   ];
 
   constructor(private api: ApiService) { }

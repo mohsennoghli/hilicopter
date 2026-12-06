@@ -1,11 +1,11 @@
-<h1 *ngIf="w">حکم کار — {{ w.woNumber }}</h1>
-<p><a routerLink="/work-orders">← همه حکم‌های کار</a></p>
+<h1 *ngIf="w">Work Order — {{ w.woNumber }}</h1>
+<p><a routerLink="/work-orders">← All Work Orders</a></p>
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>
 
 <div *ngIf="detail && w" class="card">
-  <h2>سربرگ حکم کار (DA Form 2407 / 2408)</h2>
+  <h2>Work Order Header (DA Form 2407 / 2408)</h2>
   <table class="kv">
     <tr><th>WO Number</th><td>{{ w.woNumber }}</td></tr>
     <tr><th>Asset</th><td>{{ w.assetCode }}</td></tr>
@@ -17,13 +17,13 @@
     <tr><th>Planned Start / Finish</th><td>{{ w.plannedStart }} / {{ w.plannedFinish }}</td></tr>
     <tr><th>Est. / Actual Hours</th><td>{{ w.estHours }} / {{ w.actualHours }}</td></tr>
   </table>
-  <h3>CRS — گواهی بازگشت به خدمت</h3>
-  <p *ngIf="w.status === 'VERIFIED'">این حکم کار تأیید شده است (VERIFIED) — CRS صادر شده و بالگرد قابل پرواز است.</p>
-  <p *ngIf="w.status !== 'VERIFIED'">هنوز تأیید نشده است. برای VERIFIED شدن، حداقل یک رکورد تست/TI با نتیجه PASS لازم است.</p>
+  <h3>CRS — Certificate of Release to Service</h3>
+  <p *ngIf="w.status === 'VERIFIED'">This work order is verified (VERIFIED) — CRS issued and the aircraft is airworthy.</p>
+  <p *ngIf="w.status !== 'VERIFIED'">Not verified yet. To reach VERIFIED, at least one test/TI record with a PASS result is required.</p>
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>خطوط وظیفه (Task Lines — از کارت فعالیت)</h2>
+  <h2>Task Lines (from Activity Card)</h2>
   <table *ngIf="detail.taskLines.length">
     <thead><tr><th>#</th><th>Task Number</th><th>ATA</th><th>Description</th><th>Reference</th><th>Est. Man-Hours</th><th>Status</th></tr></thead>
     <tbody>
@@ -37,7 +37,7 @@
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>قطعات (Parts)</h2>
+  <h2>Parts</h2>
   <table *ngIf="detail.parts.length">
     <thead><tr><th>Part Number</th><th>Quantity</th><th>Batch</th><th>Release Cert</th><th>Removed Serial</th><th>Installed Serial</th></tr></thead>
     <tbody>
@@ -51,7 +51,7 @@
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>خرابی‌های مرتبط (Linked Defects — فرم -13)</h2>
+  <h2>Linked Defects (Form -13)</h2>
   <table *ngIf="detail.defects.length">
     <thead><tr><th>Title</th><th>ATA</th><th>Status Symbol</th><th>Status</th><th>Reported Date</th></tr></thead>
     <tbody>
@@ -65,7 +65,7 @@
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>سوابق تست / TI (Test Records)</h2>
+  <h2>Test / TI Records</h2>
   <table *ngIf="detail.testRecords.length">
     <thead><tr><th>Test Type</th><th>Performed By</th><th>Tested By</th><th>Inspector</th><th>Result</th><th>Test Date</th></tr></thead>
     <tbody>

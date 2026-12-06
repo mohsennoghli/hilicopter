@@ -18,10 +18,10 @@ export class TestRecordListComponent implements OnInit {
   form: Partial<TestRecord> = this.emptyForm();
 
   testTypes = [
-    { value: 'GROUND_RUN', label: 'Ground Run — گراند ران' },
-    { value: 'OPERATIONAL_CHECK', label: 'Operational Check — چک عملیاتی' },
-    { value: 'MAINTENANCE_TEST_FLIGHT', label: 'Maintenance Test Flight — پرواز آزمایشی تعمیراتی' },
-    { value: 'TI_INSPECTION', label: 'TI Inspection — بازرسی مستقل TI' }
+    { value: 'GROUND_RUN', label: 'Ground Run' },
+    { value: 'OPERATIONAL_CHECK', label: 'Operational Check' },
+    { value: 'MAINTENANCE_TEST_FLIGHT', label: 'Maintenance Test Flight' },
+    { value: 'TI_INSPECTION', label: 'TI Inspection' }
   ];
 
   constructor(private api: ApiService) { }

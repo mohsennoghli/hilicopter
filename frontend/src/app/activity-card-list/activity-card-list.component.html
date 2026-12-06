@@ -1,5 +1,5 @@
-<h1>کارت‌های فعالیت (Activity Cards)</h1>
-<p>مشخصات کار نگهداری و تعمیرات در کارت فعالیت ثبت می‌شود؛ برنامه‌های بالگرد (فرم -16) از همین کارت‌ها می‌آیند.</p>
+<h1>Activity Cards</h1>
+<p>Maintenance work specifications are recorded on activity cards; the aircraft programs (Form -16) come from these cards.</p>
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>
@@ -25,7 +25,7 @@
 <p *ngIf="!loading && !error && cards.length === 0" class="empty">No activity cards found.</p>
 
 <div class="card">
-  <h2>{{ editingId ? 'ویرایش کارت فعالیت' : 'کارت فعالیت جدید' }}</h2>
+  <h2>{{ editingId ? 'Edit Activity Card' : 'New Activity Card' }}</h2>
   <form (ngSubmit)="save()">
     <label>Task Number * <input type="text" [(ngModel)]="form.taskNumber" name="taskNumber" required></label>
     <label>ATA Chapter * <input type="text" [(ngModel)]="form.ataChapter" name="ataChapter" required></label>

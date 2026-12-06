@@ -1,12 +1,12 @@
-<h1 *ngIf="d">خرابی — {{ d.title }}</h1>
-<p *ngIf="d"><a routerLink="/defects">← همه خرابی‌ها</a></p>
+<h1 *ngIf="d">Defect — {{ d.title }}</h1>
+<p *ngIf="d"><a routerLink="/defects">← All Defects</a></p>
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>
 <div *ngIf="notice" class="notice">{{ notice }}</div>
 
 <div *ngIf="detail && d" class="card">
-  <h2>بلوک اطلاعات خرابی (Fault Information Block — DA 2408-13-1)</h2>
+  <h2>Fault Information Block (DA 2408-13-1)</h2>
   <table class="kv">
     <tr><th>Asset</th><td>{{ d.assetCode }}</td></tr>
     <tr><th>Status Symbol</th><td><strong>{{ d.statusSymbol }}</strong></td></tr>
@@ -29,7 +29,7 @@
   </table>
 
   <div *ngIf="d.status === 'CLOSED'">
-    <h3>اطلاعات اصلاح (Correcting Information — Part II)</h3>
+    <h3>Correcting Information — Part II</h3>
     <table class="kv">
       <tr><th>Action Code</th><td>{{ d.actionCode }}</td></tr>
       <tr><th>Action</th><td>{{ d.actionText }}</td></tr>
@@ -45,8 +45,8 @@
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>اقدامات مرتبط (Related Actions — فرم -13-2)</h2>
-  <p>هر فرم -13-2 فقط یک خرابی اصلی دارد؛ ساعت‌کار هر اقدام به خرابی اصلی جمع می‌شود. اقدامات مرتبط هرگز جداگانه منتقل (carry forward) نمی‌شوند.</p>
+  <h2>Related Actions (Form -13-2)</h2>
+  <p>Each Form -13-2 has exactly one major fault; each action’s man-hours count toward that major fault. Related actions are never carried forward separately.</p>
   <table *ngIf="detail.relatedActions.length">
     <thead><tr><th>#</th><th>Action</th><th>Action Text</th><th>Performer</th><th>CAT</th><th>MMH</th><th>Symbol Initialled</th><th>Satisfactory</th></tr></thead>
     <tbody>
@@ -57,7 +57,7 @@
       </tr>
     </tbody>
   </table>
-  <p *ngIf="detail.relatedActions.length">مجموع ساعت‌کار اقدامات مرتبط: {{ totalRelatedMmh() }}</p>
+  <p *ngIf="detail.relatedActions.length">Total related-action man-hours: {{ totalRelatedMmh() }}</p>
   <p *ngIf="!detail.relatedActions.length" class="empty">No related actions yet.</p>
   <form (ngSubmit)="saveRelatedAction()" *ngIf="isOpen">
     <label>Related Action * <input type="text" [(ngModel)]="actionForm.relatedActionText" name="raText" required></label>
@@ -67,13 +67,13 @@
       <select [(ngModel)]="actionForm.category" name="raCat"><option value="F">F — Field</option><option value="D">D — Depot</option></select>
     </label>
     <label>MMH <input type="number" step="0.1" [(ngModel)]="actionForm.mmh" name="raMmh"></label>
-    <div class="form-actions"><button type="submit">افزودن اقدام مرتبط</button></div>
+    <div class="form-actions"><button type="submit">Add Related Action</button></div>
   </form>
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>یافته‌های بازرسی فنی (TI Findings — فرم -13-3)</h2>
-  <p>فرم QC/TI — برای بازرسی‌های پذیرش، پایان فاز، درون‌فرایندی و نهایی. بازرسی‌های برنامه‌ای و پرواز آزمایشی در سطح فیلد هرگز در -13-3 ثبت نمی‌شوند.</p>
+  <h2>TI Findings (Form -13-3)</h2>
+  <p>QC/TI form — for acceptance, phase-completion, in-process and final inspections. Scheduled inspections and test flights at field level are never recorded on -13-3.</p>
   <table *ngIf="detail.tiFindings.length">
     <thead><tr><th>Organization</th><th>Type</th><th>Context</th><th>Findings</th><th>TI PID</th><th>TI Man-Hours</th><th>Insp OK</th></tr></thead>
     <tbody>
@@ -96,32 +96,32 @@
     <label>TI PID <input type="text" [(ngModel)]="tiForm.tiPid" name="tiPid"></label>
     <label>TI Man-Hours <input type="number" step="0.1" [(ngModel)]="tiForm.tiManHours" name="tiMmh"></label>
     <label class="checkbox"><input type="checkbox" [(ngModel)]="tiForm.inspOk" name="tiOk"> Insp OK</label>
-    <div class="form-actions"><button type="submit">افزودن یافته TI</button></div>
+    <div class="form-actions"><button type="submit">Add TI Finding</button></div>
   </form>
 </div>
 
 <div *ngIf="detail && detail.deferrals.length" class="card">
-  <h2>تعویق‌ها (Deferred Faults — فرم -14-1)</h2>
+  <h2>Deferred Faults (Form -14-1)</h2>
   <table>
     <thead><tr><th>Reason</th><th>Authorised By</th><th>Authorisation Date</th><th>Re-enter By</th><th>Status</th><th>Re-entered As</th><th></th></tr></thead>
     <tbody>
       <tr *ngFor="let df of detail.deferrals">
         <td>{{ df.reasonForDelay }}</td><td>{{ df.authorisedBy }}</td><td>{{ df.authorisationDate }}</td>
         <td>{{ df.reEnterByDate }}</td><td>{{ df.status }}</td><td>{{ df.reEnteredFaultId }}</td>
-        <td><button *ngIf="df.status === 'DEFERRED'" (click)="reEnter(df.id)">بازگرداندن به -13-1</button></td>
+        <td><button *ngIf="df.status === 'DEFERRED'" (click)="reEnter(df.id)">Re-enter on -13-1</button></td>
       </tr>
     </tbody>
   </table>
 </div>
 
 <div *ngIf="detail && isOpen" class="card gate">
-  <h2>دروازه اصلاح / تعویق / انتقال (Fix-or-Defer Gate)</h2>
-  <p>هر خرابی باز باید دقیقاً به یکی از این سه حالت برسد: اصلاح‌شده، تعویق‌شده (با مجوز فرمانده)، یا منتقل‌شده (با علامت «CF»).</p>
+  <h2>Fix-or-Defer Gate</h2>
+  <p>Every open defect must reach exactly one of these three outcomes: corrected, deferred (with commander authorization), or carried forward (with a “CF” symbol).</p>
 
-  <h3>۱) اصلاح (Correct)</h3>
-  <p *ngIf="needsTi"><strong>این خرابی X یا Circled X است:</strong> تأیید مستقل TI الزامی است — بازرس TI باید با تعمیرکار متفاوت باشد و «Insp OK» بزند.</p>
+  <h3>1) Correct</h3>
+  <p *ngIf="needsTi"><strong>This defect is X or Circled X:</strong> independent TI verification is required — the TI inspector must differ from the person who performed the repair, and must sign “Insp OK”.</p>
   <form (ngSubmit)="saveCorrect()">
-    <label>Action Code (جدول 1-8) *
+    <label>Action Code (Table 1-8) *
       <select [(ngModel)]="correctForm.actionCode" name="cAction" required>
         <option *ngFor="let c of actionCodes" [value]="c.value">{{ c.label }}</option>
       </select>
@@ -136,23 +136,23 @@
     <label>TI PID <input type="text" [(ngModel)]="correctForm.tiPid" name="cTiPid"></label>
     <label>TI Man-Hours <input type="number" step="0.1" [(ngModel)]="correctForm.tiManHours" name="cTiMmh"></label>
     <label class="checkbox"><input type="checkbox" [(ngModel)]="correctForm.inspOk" name="cInspOk"> Insp OK (TI sign-off)</label>
-    <div class="form-actions"><button type="submit">ثبت اصلاح</button></div>
+    <div class="form-actions"><button type="submit">Record Correction</button></div>
   </form>
 
-  <h3>۲) تعویق (Defer to -14-1)</h3>
-  <p>فقط خرابی‌هایی که ایمنی پرواز را تحت تأثیر قرار نمی‌دهند قابل تعویق‌اند؛ خرابی X یا Circled X <strong>هرگز</strong> تعویق نمی‌شود.</p>
+  <h3>2) Defer to -14-1</h3>
+  <p>Only faults that do not affect safe operation may be deferred; an X or Circled X fault is <strong>never</strong> deferred.</p>
   <form (ngSubmit)="saveDefer()">
     <label>Reason for Delay * <input type="text" [(ngModel)]="deferForm.reasonForDelay" name="dReason" required></label>
-    <label>Authorised By (فرمانده) * <input type="text" [(ngModel)]="deferForm.authorisedBy" name="dAuth" required></label>
+    <label>Authorised By (Commander) * <input type="text" [(ngModel)]="deferForm.authorisedBy" name="dAuth" required></label>
     <label>Re-enter By Date * <input type="date" [(ngModel)]="deferForm.reEnterByDate" name="dDate" required></label>
-    <div class="form-actions"><button type="submit">ثبت تعویق</button></div>
+    <div class="form-actions"><button type="submit">Record Deferral</button></div>
   </form>
 
-  <h3>۳) انتقال (Carry Forward — «CF»)</h3>
-  <p>خرابی با علامت «CF» بسته می‌شود و همه داده‌های آن در یک خرابی جدید -13-1 باز می‌شود.</p>
+  <h3>3) Carry Forward (“CF”)</h3>
+  <p>The defect is closed with a “CF” symbol and all of its data is re-opened on a new -13-1 fault.</p>
   <form (ngSubmit)="saveCarryForward()">
     <label>Reason <input type="text" [(ngModel)]="carryForm.reason" name="cfReason"></label>
     <label>Carried From Date <input type="date" [(ngModel)]="carryForm.carriedFromDate" name="cfDate"></label>
-    <div class="form-actions"><button type="submit">انتقال با علامت CF</button></div>
+    <div class="form-actions"><button type="submit">Carry Forward with CF Symbol</button></div>
   </form>
 </div>

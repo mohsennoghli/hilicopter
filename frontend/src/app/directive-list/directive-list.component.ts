@@ -20,7 +20,7 @@ export class DirectiveListComponent implements OnInit {
   types = [
     { value: 'AD', label: 'AD — Airworthiness Directive' },
     { value: 'SB', label: 'SB — Service Bulletin' },
-    { value: 'SOF', label: 'SOF — Safety of Flight (پیام ایمنی پرواز)' },
+    { value: 'SOF', label: 'SOF — Safety of Flight' },
     { value: 'ASAM', label: 'ASAM — Aviation Safety Action Message' },
     { value: 'MWO', label: 'MWO — Modification Work Order' }
   ];

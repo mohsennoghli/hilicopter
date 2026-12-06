@@ -19,10 +19,10 @@ export class DefectFormComponent implements OnInit {
   /** Status symbols (DA Pam 95-4): once entered a symbol is never erased;
    *  it can only be raised in severity, never lowered. */
   symbols = [
-    { value: 'X', label: 'X — زمین‌گیر / پرواز ممنوع' },
-    { value: 'CIRCLED_X', label: 'Circled X — پرواز با محدودیت' },
-    { value: 'DASH', label: 'Dash — وضعیت نامشخص / بازرسی لازم' },
-    { value: 'DIAGONAL', label: 'Diagonal — عیب شناخته‌شده غیراضطراری' }
+    { value: 'X', label: 'X — Grounded / No Flight' },
+    { value: 'CIRCLED_X', label: 'Circled X — Flight with Restrictions' },
+    { value: 'DASH', label: 'Dash — Unknown Status / Inspection Required' },
+    { value: 'DIAGONAL', label: 'Diagonal — Known Non-Urgent Defect' }
   ];
 
   /** DA Form 2408-13-1, Table 1-4 "When Discovered" (DA Pam 95-4, Sep 2026). */

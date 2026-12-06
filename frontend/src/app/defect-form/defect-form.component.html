@@ -1,12 +1,12 @@
-<h1>ثبت اعلام خرابی — فرم -13 (Defect Report)</h1>
-<p>خرابی بالگرد این‌جا ثبت می‌شود. علامت خرابی (Status Symbol) اجباری است و بعد از ثبت پاک نمی‌شود؛ فقط می‌تواند شدیدتر شود، نه کمتر.</p>
+<h1>Defect Report — Form -13</h1>
+<p>Report an aircraft defect here. The defect status symbol is required and cannot be removed after reporting; it can only become more severe, never less.</p>
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>
 
 <div class="card">
   <form (ngSubmit)="save()">
-    <label>Asset (بالگرد) *
+    <label>Asset (Aircraft) *
       <select [(ngModel)]="form.assetId" name="assetId" required>
         <option [ngValue]="null">— Select —</option>
         <option *ngFor="let a of assets" [ngValue]="a.id">{{ a.code }} — {{ a.name }} ({{ a.serialNumber }})</option>
@@ -15,7 +15,7 @@
     <label>Title * <input type="text" [(ngModel)]="form.title" name="title" required></label>
     <label>Description <input type="text" [(ngModel)]="form.description" name="description"></label>
     <label>ATA Chapter * <input type="text" [(ngModel)]="form.ataChapter" name="ataChapter" required></label>
-    <label>Status Symbol (علامت خرابی) *
+    <label>Status Symbol *
       <select [(ngModel)]="form.statusSymbol" name="statusSymbol" required>
         <option *ngFor="let s of symbols" [value]="s.value">{{ s.label }}</option>
       </select>
@@ -30,39 +30,39 @@
         <option *ngFor="let w of workOrders" [ngValue]="w.id">{{ w.woNumber }} — {{ w.assetCode }}</option>
       </select>
     </label>
-    <h2>بلوک اطلاعات خرابی — بخش اول (Fault Information Block, Part I)</h2>
-    <p>کدها از فرم DA 2408-13-1 (DA Pam 95-4) — فقط مقادیر تأییدشده در فهرست آمده است.</p>
-    <label>When Discovered (زمان کشف — جدول 1-4)
+    <h2>Fault Information Block, Part I</h2>
+    <p>Codes from DA Form 2408-13-1 (DA Pam 95-4) — only verified values are listed.</p>
+    <label>When Discovered (Table 1-4)
       <select [(ngModel)]="form.whenDiscovered" name="whenDiscovered">
         <option [ngValue]="null">— Select —</option>
         <option *ngFor="let c of whenDiscoveredCodes" [value]="c.value">{{ c.label }}</option>
       </select>
     </label>
-    <label>How Recognized (نحوه تشخیص — جدول 1-5)
+    <label>How Recognized (Table 1-5)
       <select [(ngModel)]="form.howRecognized" name="howRecognized">
         <option [ngValue]="null">— Select —</option>
         <option *ngFor="let c of howRecognizedCodes" [value]="c.value">{{ c.label }}</option>
       </select>
     </label>
-    <label>Malfunction Effect (اثر خرابی — جدول 1-6)
+    <label>Malfunction Effect (Table 1-6)
       <select [(ngModel)]="form.malfunctionEffect" name="malfunctionEffect">
         <option [ngValue]="null">— Select —</option>
         <option *ngFor="let c of malfunctionEffects" [ngValue]="c.value">{{ c.label }}</option>
       </select>
     </label>
-    <label>System Code (سیستم — جدول 1-7)
+    <label>System Code (Table 1-7)
       <select [(ngModel)]="form.systemCode" name="systemCode">
         <option [ngValue]="null">— Select —</option>
         <option *ngFor="let c of systemCodes" [value]="c.value">{{ c.label }}</option>
       </select>
     </label>
-    <label>WUC (کد واحد کاری) <input type="text" [(ngModel)]="form.wuc" name="wuc"></label>
-    <label>Functional Group Code (کد گروه عملکردی — جدول 1-9) <input type="text" [(ngModel)]="form.functionalGroupCode" name="functionalGroupCode"></label>
-    <label>Time Discovered (ساعت کشف) <input type="time" [(ngModel)]="form.timeDiscovered" name="timeDiscovered"></label>
-    <label>Delay Reason (دلیل تأخیر — شماره حکم کار / درخواست قطعه) <input type="text" [(ngModel)]="form.delayReason" name="delayReason"></label>
-    <label class="checkbox"><input type="checkbox" [(ngModel)]="form.corrosionFlag" name="corrosionFlag"> Corrosion (خوردگی)</label>
+    <label>WUC (Work Unit Code) <input type="text" [(ngModel)]="form.wuc" name="wuc"></label>
+    <label>Functional Group Code (Table 1-9) <input type="text" [(ngModel)]="form.functionalGroupCode" name="functionalGroupCode"></label>
+    <label>Time Discovered <input type="time" [(ngModel)]="form.timeDiscovered" name="timeDiscovered"></label>
+    <label>Delay Reason (work order number / parts request) <input type="text" [(ngModel)]="form.delayReason" name="delayReason"></label>
+    <label class="checkbox"><input type="checkbox" [(ngModel)]="form.corrosionFlag" name="corrosionFlag"> Corrosion</label>
     <div class="form-actions">
-      <button type="submit">ثبت اعلام خرابی</button>
+      <button type="submit">Report Defect</button>
     </div>
   </form>
 </div>
