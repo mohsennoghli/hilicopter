@@ -1,0 +1,44 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { TestRecord, WorkOrder, WorkOrderDetail, WorkOrderRequest } from '../model/work-order.model';
+
+/**
+ * WorkOrder service: backend calls for work orders.
+ */
+@Injectable({ providedIn: 'root' })
+export class WorkOrderService {
+  private base = '/api';
+
+  constructor(private http: HttpClient) { }
+
+  getWorkOrders(assetId?: number): Observable<WorkOrder[]> {
+    let params = new HttpParams();
+    if (assetId != null) { params = params.set('assetId', String(assetId)); }
+    return this.http.get<WorkOrder[]>(`${this.base}/work-orders`, { params });
+  }
+
+  getWorkOrderDetail(id: number): Observable<WorkOrderDetail> {
+    return this.http.get<WorkOrderDetail>(`${this.base}/work-orders/${id}/detail`);
+  }
+
+  createWorkOrder(w: WorkOrderRequest): Observable<WorkOrder> {
+    return this.http.post<WorkOrder>(`${this.base}/work-orders`, w);
+  }
+
+/** Phase D (CH-24): "send to shop" — record the shop and move a DRAFT work order to OPEN. */
+
+  sendWorkOrderToShop(id: number, shop: string): Observable<WorkOrder> {
+    return this.http.post<WorkOrder>(`${this.base}/work-orders/${id}/send-to-shop`, { shop });
+  }
+
+  getTestRecords(workOrderId?: number): Observable<TestRecord[]> {
+    let params = new HttpParams();
+    if (workOrderId != null) { params = params.set('workOrderId', String(workOrderId)); }
+    return this.http.get<TestRecord[]>(`${this.base}/test-records`, { params });
+  }
+
+  createTestRecord(t: Partial<TestRecord>): Observable<TestRecord> {
+    return this.http.post<TestRecord>(`${this.base}/test-records`, t);
+  }
+}

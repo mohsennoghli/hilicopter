@@ -5,25 +5,25 @@ import { HttpClientModule } from '@angular/common/http';
 import { RouterModule, Routes } from '@angular/router';
 
 import { AppComponent } from './app.component';
-import { UnitItemListComponent } from './unit-item-list/unit-item-list.component';
-import { UnitItemDetailComponent } from './unit-item-detail/unit-item-detail.component';
-import { DefectListComponent } from './defect-list/defect-list.component';
-import { DefectFormComponent } from './defect-form/defect-form.component';
-import { DefectDetailComponent } from './defect-detail/defect-detail.component';
-import { WorkOrderListComponent } from './work-order-list/work-order-list.component';
-import { WorkOrderFormComponent } from './work-order-form/work-order-form.component';
-import { WorkOrderDetailComponent } from './work-order-detail/work-order-detail.component';
-import { PrintFormsComponent } from './print-forms/print-forms.component';
-import { ActivityCardListComponent } from './activity-card-list/activity-card-list.component';
-import { DirectiveListComponent } from './directive-list/directive-list.component';
-import { TestRecordListComponent } from './test-record-list/test-record-list.component';
-import { LifeExtensionListComponent } from './life-extension-list/life-extension-list.component';
-import { ReferenceListComponent } from './reference-list/reference-list.component';
-import { InspectionItemListComponent } from './inspection-item-list/inspection-item-list.component';
-import { InspectionTemplateListComponent } from './inspection-template-list/inspection-template-list.component';
-import { InspectionRecordSearchComponent } from './inspection-record-search/inspection-record-search.component';
-import { FlightRecordSearchComponent } from './flight-record-search/flight-record-search.component';
-import { PaginationComponent } from './pagination/pagination.component';
+import { UnitItemListComponent } from './unit-item/components/unit-item-list/unit-item-list.component';
+import { UnitItemDetailComponent } from './unit-item/components/unit-item-detail/unit-item-detail.component';
+import { DefectListComponent } from './defect/components/defect-list/defect-list.component';
+import { DefectFormComponent } from './defect/components/defect-form/defect-form.component';
+import { DefectDetailComponent } from './defect/components/defect-detail/defect-detail.component';
+import { WorkOrderListComponent } from './work-order/components/work-order-list/work-order-list.component';
+import { WorkOrderFormComponent } from './work-order/components/work-order-form/work-order-form.component';
+import { WorkOrderDetailComponent } from './work-order/components/work-order-detail/work-order-detail.component';
+import { PrintFormsComponent } from './unit-item/components/print-forms/print-forms.component';
+import { ActivityCardListComponent } from './program/components/activity-card-list/activity-card-list.component';
+import { DirectiveListComponent } from './program/components/directive-list/directive-list.component';
+import { TestRecordListComponent } from './work-order/components/test-record-list/test-record-list.component';
+import { LifeExtensionListComponent } from './component/components/life-extension-list/life-extension-list.component';
+import { ReferenceListComponent } from './program/components/reference-list/reference-list.component';
+import { InspectionItemListComponent } from './program/components/inspection-item-list/inspection-item-list.component';
+import { InspectionTemplateListComponent } from './program/components/inspection-template-list/inspection-template-list.component';
+import { InspectionRecordSearchComponent } from './program/components/inspection-record-search/inspection-record-search.component';
+import { FlightRecordSearchComponent } from './flight/components/flight-record-search/flight-record-search.component';
+import { PaginationComponent } from './shared/components/pagination/pagination.component';
 
 const routes: Routes = [
   { path: '', component: UnitItemListComponent },

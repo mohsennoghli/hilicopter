@@ -1,0 +1,96 @@
+/**
+ * Part, life-extension, cannibalization and carry-forward models.
+ */
+export interface PartItem {
+  id: number;
+  partNumber: string;
+  serialNumber: string;
+  nomenclature: string;
+  manufacturer: string;
+  status: string;
+  lifeLimitHours: number;
+  lifeLimitCycles: number;
+  lifeLimitDate: string;
+  lifeLimited: boolean;
+  tsnHours: number;
+  csnCycles: number;
+}
+
+export interface LifeExtension {
+  id: number;
+  partId: number;
+  partNumber: string;
+  partSerialNumber: string;
+  partNomenclature: string;
+  previousLimitHours: number;
+  previousLimitCycles: number;
+  previousLimitDate: string;
+  newLimitHours: number;
+  newLimitCycles: number;
+  newLimitDate: string;
+  reason: string;
+  basis: string;
+  authority: string;
+  authorityReference: string;
+  approvedBy: string;
+  approvedDate: string;
+  effectiveDate: string;
+  status: string;
+}
+
+export interface PartRequest {
+  assemblyId: number;
+  partNumber: string;
+  serialNumber: string;
+  nomenclature: string;
+  manufacturer?: string;
+  status?: string;
+  tsnHours?: number;
+  csnCycles?: number;
+  tsoHours?: number;
+  lifeLimitHours?: number;
+  lifeLimitCycles?: number;
+  lifeLimitDate?: string;
+  releaseCertNumber?: string;
+  installedDate?: string;
+}
+
+export interface Cannibalization {
+  id: number;
+  cannibalizationNumber: string;
+  donorAssetCode: string;
+  receivingAssetCode: string;
+  partNumber: string;
+  partSerialNumber: string;
+  partNomenclature: string;
+  reason: string;
+  authorizationBy: string;
+  authorizedDate: string;
+  status: string;
+  removedDate: string;
+  installedDate: string;
+}
+
+export interface CannibalizationRequest {
+  donorAssetId: number;
+  receivingAssetId: number;
+  partId: number;
+  cannibalizationNumber?: string;
+  reason?: string;
+  authorizationBy?: string;
+  authorizedDate?: string;
+  status?: string;
+  removedDate?: string;
+  installedDate?: string;
+}
+
+export interface CarryForward {
+  id: number;
+  assetCode: string;
+  defectTitle: string;
+  reason: string;
+  carriedFromDate: string;
+  statusSymbol: string;
+  status: string;
+  createdDate: string;
+}

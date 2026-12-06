@@ -1,0 +1,223 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subject, forkJoin, of } from 'rxjs';
+import { catchError, takeUntil } from 'rxjs/operators';
+
+import { AssetRequest, UnitItem } from '../../model/unit-item.model';
+import { WorkOrder } from '../../../work-order/model/work-order.model';
+import { Inspection, MaintenanceProgram } from '../../../program/model/program.model';
+import { PartItem } from '../../../component/model/component.model';
+import { UnitItemService } from '../../service/unit-item.service';
+import { WorkOrderService } from '../../../work-order/service/work-order.service';
+import { ProgramService } from '../../../program/service/program.service';
+import { ComponentService } from '../../../component/service/component.service';
+import { IRANIAN_HELICOPTER_TYPES, photoForType } from '../../type-photos';
+
+@Component({
+  selector: 'app-unit-item-list',
+  templateUrl: './unit-item-list.component.html',
+  styleUrls: ['./unit-item-list.component.css']
+})
+export class UnitItemListComponent implements OnInit, OnDestroy {
+  /** Full fleet list — the KPI strip is fleet-wide, so it reads this. */
+  allItems: UnitItem[] = [];
+  /** Filtered view shown in the table. */
+  items: UnitItem[] = [];
+  /** Pagination over the filtered list (page size 20 by default). */
+  page = 1;
+  pageSize = 20;
+  loading = false;
+  error = '';
+  /** Search criteria of the main form: one field per value. */
+  filterCode = '';
+  filterType = '';
+  filterSerial = '';
+  filterRegistration = '';
+  filterStatus = '';
+  /** New-asset form values (type/status dropdowns). */
+  assetTypes = IRANIAN_HELICOPTER_TYPES;
+  assetStatuses = ['AIRWORTHY', 'GROUNDED', 'IN_MAINTENANCE', 'RETIRED'];
+  /** True while the new-asset form is open as a modal dialog. */
+  assetModalOpen = false;
+  /** Save error of the new-asset form; shown inside the modal only. */
+  assetError = '';
+  assetForm: Partial<AssetRequest> = this.emptyAssetForm();
+  /** Fleet KPI strip (CAMP AHM dashboard cards), computed from real API data. */
+  kpiTotal = 0;
+  kpiOpenDefects = 0;
+  kpiOverdueInspections = 0;
+  kpiWorkOrdersInProgress = 0;
+  kpiPartsNearLimit = 0;
+  kpiLoaded = false;
+  /** False when the fleet is too large for per-asset detail calls. */
+  kpiDetailAvailable = true;
+  private destroy$ = new Subject<void>();
+
+  constructor(private router: Router, private unitItemService: UnitItemService, private workOrderService: WorkOrderService, private programService: ProgramService, private componentService: ComponentService) { }
+
+  ngOnInit(): void {
+    this.loadAll();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /** Multi-field search over the loaded fleet list (fleet is small). */
+  applyFilter(): void {
+    const code = this.filterCode.trim().toLowerCase();
+    const type = this.filterType.trim().toLowerCase();
+    const serial = this.filterSerial.trim().toLowerCase();
+    const reg = this.filterRegistration.trim().toLowerCase();
+    const status = this.filterStatus;
+    this.items = this.allItems.filter(i =>
+      (!code || (i.code || '').toLowerCase().indexOf(code) !== -1) &&
+      (!type || (i.type || '').toLowerCase().indexOf(type) !== -1) &&
+      (!serial || (i.serialNumber || '').toLowerCase().indexOf(serial) !== -1) &&
+      (!reg || (i.registration || '').toLowerCase().indexOf(reg) !== -1) &&
+      (!status || (i.status || '') === status));
+    this.page = 1;
+  }
+
+  clearFilter(): void {
+    this.filterCode = '';
+    this.filterType = '';
+    this.filterSerial = '';
+    this.filterRegistration = '';
+    this.filterStatus = '';
+    this.applyFilter();
+  }
+
+  loadAll(): void {
+    this.loading = true;
+    this.unitItemService.getUnitItems().subscribe(
+      items => { this.allItems = items; this.applyFilter(); this.loading = false; this.computeKpis(); },
+      () => { this.error = 'Failed to load unit items.'; this.loading = false; }
+    );
+  }
+
+  /** Current page of the filtered list. */
+  get pagedItems(): UnitItem[] {
+    return this.items.slice((this.page - 1) * this.pageSize, this.page * this.pageSize);
+  }
+
+  onPageChange(p: number): void { this.page = p; }
+
+  onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; }
+
+  emptyAssetForm(): Partial<AssetRequest> {
+    return {
+      code: '', name: '', type: 'Bell 214A', serialNumber: '', registration: '',
+      status: 'AIRWORTHY', totalHours: 0, totalCycles: 0, nextMaintenanceDue: ''
+    };
+  }
+
+  startCreateAsset(): void {
+    this.assetForm = this.emptyAssetForm();
+    this.assetError = '';
+    this.assetModalOpen = true;
+  }
+
+  cancelAsset(): void {
+    this.assetForm = this.emptyAssetForm();
+    this.assetModalOpen = false;
+  }
+
+  saveAsset(): void {
+    this.assetError = '';
+    const payload = {
+      ...this.assetForm,
+      registration: this.assetForm.registration || null,
+      nextMaintenanceDue: this.assetForm.nextMaintenanceDue || null
+    };
+    this.unitItemService.createAsset(payload).subscribe(
+      () => { this.cancelAsset(); this.loadAll(); },
+      err => { this.assetError = (err && err.error && err.error.message) || 'Failed to register asset.'; }
+    );
+  }
+
+  openDetail(item: UnitItem): void {
+    this.router.navigate(['/unit-items', item.id]);
+  }
+
+  /** Photo for the asset type (Iranian fleet, per-type photo). */
+  imageFor(item: UnitItem): string {
+    return photoForType(item.type);
+  }
+
+  statusClass(status: string): string {
+    switch ((status || '').toUpperCase()) {
+      case 'SERVICEABLE': case 'ACTIVE': return 'badge-success';
+      case 'AOG': case 'UNSERVICEABLE': return 'badge-danger';
+      case 'MAINTENANCE': return 'badge-warning';
+      default: return '';
+    }
+  }
+
+  /** CAMP red left border: the aircraft needs attention (open defects / AOG). */
+  attentionRow(item: UnitItem): boolean {
+    return (item.openDefects || 0) > 0
+      || ['AOG', 'UNSERVICEABLE'].indexOf((item.status || '').toUpperCase()) !== -1;
+  }
+
+  private norm(s: string | null | undefined): string {
+    return (s || '').toUpperCase().replace(/[_\s]/g, '');
+  }
+
+  /** Near-life-limit rule, same as the detail view: ≤10% life (hours/cycles) or ≤30 days. */
+  private partNearLimit(p: PartItem): boolean {
+    if (!p.lifeLimited) { return false; }
+    if (p.lifeLimitHours != null && p.tsnHours != null && p.lifeLimitHours > 0
+      && (p.lifeLimitHours - p.tsnHours) / p.lifeLimitHours <= 0.10) { return true; }
+    if (p.lifeLimitCycles != null && p.csnCycles != null && p.lifeLimitCycles > 0
+      && (p.lifeLimitCycles - p.csnCycles) / p.lifeLimitCycles <= 0.10) { return true; }
+    if (p.lifeLimitDate) {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const due = new Date(p.lifeLimitDate); due.setHours(0, 0, 0, 0);
+      if (Math.round((due.getTime() - today.getTime()) / 86400000) <= 30) { return true; }
+    }
+    return false;
+  }
+
+  private computeKpis(): void {
+    this.kpiTotal = this.allItems.length;
+    this.kpiOpenDefects = this.allItems.reduce((n, i) => n + (i.openDefects || 0), 0);
+    this.kpiLoaded = false;
+    this.kpiOverdueInspections = 0;
+    this.kpiWorkOrdersInProgress = 0;
+    this.kpiPartsNearLimit = 0;
+    if (!this.allItems.length) { this.kpiLoaded = true; return; }
+
+    // Per-asset detail calls (3 per asset) were written for a small fleet.
+    // With hundreds of assets they would fire thousands of requests at once,
+    // so above the threshold only the fleet-wide KPIs are computed and the
+    // two per-asset cards show '—' instead of a misleading number.
+    this.kpiDetailAvailable = this.allItems.length <= 50;
+    if (!this.kpiDetailAvailable) { this.kpiLoaded = true; }
+
+    if (this.kpiDetailAvailable) {
+      const perAsset = this.allItems.map(item => forkJoin({
+        inspections: this.programService.getInspections(item.id).pipe(catchError(() => of([] as Inspection[]))),
+        programs: this.programService.getPrograms(item.id).pipe(catchError(() => of([] as MaintenanceProgram[]))),
+        parts: this.componentService.getParts(item.id).pipe(catchError(() => of([] as PartItem[])))
+      }));
+      forkJoin(perAsset).pipe(takeUntil(this.destroy$)).subscribe(
+        results => {
+          this.kpiOverdueInspections = results.reduce((n, r) =>
+            n + r.inspections.filter(i => this.norm(i.status) === 'OVERDUE').length, 0);
+          this.kpiPartsNearLimit = results.reduce((n, r) =>
+            n + r.parts.filter(p => this.partNearLimit(p)).length, 0);
+          this.kpiLoaded = true;
+        },
+        () => { this.kpiLoaded = true; }
+      );
+    }
+    this.workOrderService.getWorkOrders().pipe(takeUntil(this.destroy$)).subscribe(
+      (list: WorkOrder[]) => {
+        this.kpiWorkOrdersInProgress = list.filter(w => this.norm(w.status) === 'INPROGRESS').length;
+      },
+      () => { this.kpiWorkOrdersInProgress = 0; }
+    );
+  }
+}
