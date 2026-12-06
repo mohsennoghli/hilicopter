@@ -20,6 +20,8 @@ import { DirectiveListComponent } from './program/components/directive-list/dire
 import { TestRecordListComponent } from './work-order/components/test-record-list/test-record-list.component';
 import { LifeExtensionListComponent } from './component/components/life-extension-list/life-extension-list.component';
 import { ReferenceListComponent } from './program/components/reference-list/reference-list.component';
+import { StandardFailureListComponent } from './program/components/standard-failure-list/standard-failure-list.component';
+import { ExplodedViewFigureListComponent } from './program/components/exploded-view-figure-list/exploded-view-figure-list.component';
 import { InspectionItemListComponent } from './program/components/inspection-item-list/inspection-item-list.component';
 import { InspectionTemplateListComponent } from './program/components/inspection-template-list/inspection-template-list.component';
 import { InspectionRecordSearchComponent } from './program/components/inspection-record-search/inspection-record-search.component';
@@ -44,6 +46,8 @@ const routes: Routes = [
   { path: 'test-records', component: TestRecordListComponent },
   { path: 'life-extensions', component: LifeExtensionListComponent },
   { path: 'references', component: ReferenceListComponent },
+  { path: 'standard-failures', component: StandardFailureListComponent },
+  { path: 'exploded-view-figures', component: ExplodedViewFigureListComponent },
   { path: 'inspection-items', component: InspectionItemListComponent },
   { path: 'inspection-templates', component: InspectionTemplateListComponent },
   { path: 'form-helps', component: FormHelpListComponent },
@@ -70,6 +74,8 @@ const routes: Routes = [
     TestRecordListComponent,
     LifeExtensionListComponent,
     ReferenceListComponent,
+    StandardFailureListComponent,
+    ExplodedViewFigureListComponent,
     InspectionItemListComponent,
     InspectionTemplateListComponent,
     InspectionRecordSearchComponent,

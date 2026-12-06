@@ -1,6 +1,7 @@
 <h1>References</h1>
 <app-help-button [formCode]="'REFERENCES'"></app-help-button>
 <p>Reference documents for inspections and repairs — manual sections, service bulletins, airworthiness directives. The file (PDF/JPG) is stored with the reference and opens from the inspections grid.</p>
+<p><strong>Reference only:</strong> the seeded TM documents are links to public sources (old revisions, not airworthiness data); some are paywalled, proprietary, or not available — those rows record the gap. Each row's summary shows the document URL.</p>
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>

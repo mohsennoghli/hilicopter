@@ -1,0 +1,37 @@
+<h1>Exploded-View Figures</h1>
+<app-help-button [formCode]="'EXPLODED_VIEW_FIGURES'"></app-help-button>
+<p>Figure index of TM 55-1520-236-23P-1 (AH-1P/E/F Repair Parts and Special Tools List, Vol.1), figures 1-185 across functional groups 02-19, as the lineage stand-in for the AH-1J. This page is the index — the diagrams themselves are in the manual.</p>
+<p><strong>Reference only:</strong> the manual is an old revision, for reference and data-model use only, not airworthiness data. Airframe and rotor figures transfer to the AH-1J; powerplant figures do not, because the AH-1J is twin-engine while the AH-1P/E/F is single-engine.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<div class="search-form">
+  <label>Search
+    <input [(ngModel)]="query" (ngModelChange)="applyFilter()" placeholder="Figure, title, group or page">
+  </label>
+  <button class="clear-btn" (click)="clearFilter()">Clear</button>
+</div>
+
+<p *ngIf="!loading && !error" class="empty">{{ figures.length }} figures — {{ figures.length > 0 ? figures[0].sourceDoc : '' }}.</p>
+
+<table *ngIf="!loading && !error && filteredFigures.length > 0">
+  <thead>
+    <tr><th>Figure</th><th>Title</th><th>Functional Group</th><th>Manual Page</th><th>Document</th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let f of pagedFigures">
+      <td class="nowrap">{{ f.figureNo }}</td>
+      <td>{{ f.title }}</td>
+      <td>{{ f.functionalGroup }}</td>
+      <td class="nowrap">{{ f.manualPage }}</td>
+      <td class="nowrap">{{ f.sourceDoc }} ({{ f.documentCode }})</td>
+    </tr>
+  </tbody>
+</table>
+
+<app-pagination *ngIf="!loading && !error && filteredFigures.length > 0"
+  [totalItems]="filteredFigures.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+
+<p *ngIf="!loading && !error && filteredFigures.length === 0" class="empty">No exploded-view figures found.</p>

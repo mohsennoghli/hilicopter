@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ActivityCard, AdSbRecord, Inspection, InspectionCompleteRequest, InspectionItem, InspectionRequest, InspectionTemplate, InspectionUpdateRequest, MaintenanceProgram, Modification, ProgramRequest, Reference, TemplateApplyResult } from '../model/program.model';
+import { ActivityCard, AdSbRecord, ExplodedViewFigure, Inspection, InspectionCompleteRequest, InspectionItem, InspectionRequest, InspectionTemplate, InspectionUpdateRequest, MaintenanceProgram, Modification, ProgramRequest, Reference, StandardFailure, TemplateApplyResult } from '../model/program.model';
 
 /**
  * Program service: backend calls for programs, inspections and directives.
@@ -142,5 +142,25 @@ export class ProgramService {
 
   updateDirective(id: number, d: Partial<AdSbRecord>): Observable<AdSbRecord> {
     return this.http.put<AdSbRecord>(`${this.base}/directives/${id}`, d);
+  }
+
+  getStandardFailures(type?: string): Observable<StandardFailure[]> {
+    let params = new HttpParams();
+    if (type) { params = params.set('type', type); }
+    return this.http.get<StandardFailure[]>(`${this.base}/standard-failures`, { params });
+  }
+
+  getStandardFailure(id: number): Observable<StandardFailure> {
+    return this.http.get<StandardFailure>(`${this.base}/standard-failures/${id}`);
+  }
+
+  getExplodedViewFigures(type?: string): Observable<ExplodedViewFigure[]> {
+    let params = new HttpParams();
+    if (type) { params = params.set('type', type); }
+    return this.http.get<ExplodedViewFigure[]>(`${this.base}/exploded-view-figures`, { params });
+  }
+
+  getExplodedViewFigure(id: number): Observable<ExplodedViewFigure> {
+    return this.http.get<ExplodedViewFigure>(`${this.base}/exploded-view-figures/${id}`);
   }
 }

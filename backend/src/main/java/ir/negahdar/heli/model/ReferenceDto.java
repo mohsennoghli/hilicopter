@@ -6,5 +6,8 @@ public record ReferenceDto(
         String referenceCode,
         String fileName,
         String fileSummary,
-        boolean hasFile) {
+        boolean hasFile,
+        String sourceUrl,
+        String kind,
+        String coveredTypes) {
 }

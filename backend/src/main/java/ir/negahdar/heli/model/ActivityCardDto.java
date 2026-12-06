@@ -12,5 +12,7 @@ public record ActivityCardDto(
         String reference,
         BigDecimal estManHours,
         ActivityCardSource source,
-        LocalDate createdDate) {
+        LocalDate createdDate,
+        String applicableTypes,
+        String sourceRef) {
 }

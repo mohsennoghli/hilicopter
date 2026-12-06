@@ -437,6 +437,7 @@ public class ProgramServiceImpl implements ProgramService {
     private ActivityCardDto toActivityCardDto(ActivityCard c) {
         return new ActivityCardDto(c.getId(), c.getTaskNumber(), c.getAtaChapter(),
                 c.getTitle(), c.getDescription(), c.getReference(),
-                c.getEstManHours(), c.getSource(), c.getCreatedDate());
+                c.getEstManHours(), c.getSource(), c.getCreatedDate(),
+                c.getApplicableTypes(), c.getSourceRef());
     }
 }

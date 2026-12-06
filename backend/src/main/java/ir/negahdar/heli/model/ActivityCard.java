@@ -26,7 +26,7 @@ public class ActivityCard {
     @Column(nullable = false, unique = true, length = 50, name = "task_number")
     private String taskNumber;
 
-    @Column(nullable = false, length = 10, name = "ata_chapter")
+    @Column(nullable = true, length = 10, name = "ata_chapter")
     private String ataChapter;
 
     @Column(nullable = false, length = 200)
@@ -48,6 +48,20 @@ public class ActivityCard {
 
     @Column(nullable = false, name = "created_date")
     private LocalDate createdDate;
+
+    /**
+     * Helicopter types the card applies to, comma-separated (e.g.
+     * "AH-1J"). TM cards carry their lineage stand-in mapping here.
+     */
+    @Column(columnDefinition = "TEXT", name = "applicable_types")
+    private String applicableTypes;
+
+    /**
+     * Source traceability: document, section, page, item, phase, system,
+     * interval, source type, fidelity and lineage note, as one text.
+     */
+    @Column(columnDefinition = "TEXT", name = "source_ref")
+    private String sourceRef;
 
     public ActivityCard() {
     }
@@ -122,6 +136,22 @@ public class ActivityCard {
 
     public void setCreatedDate(LocalDate createdDate) {
         this.createdDate = createdDate;
+    }
+
+    public String getApplicableTypes() {
+        return applicableTypes;
+    }
+
+    public void setApplicableTypes(String applicableTypes) {
+        this.applicableTypes = applicableTypes;
+    }
+
+    public String getSourceRef() {
+        return sourceRef;
+    }
+
+    public void setSourceRef(String sourceRef) {
+        this.sourceRef = sourceRef;
     }
 
 }

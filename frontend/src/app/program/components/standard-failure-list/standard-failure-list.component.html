@@ -1,0 +1,42 @@
+<h1>Standard Failures</h1>
+<app-help-button [formCode]="'STANDARD_FAILURES'"></app-help-button>
+<p>Known recurring failure modes per helicopter type, transcribed from investigation reports (TSB, NTSB, AAIB and similar sources). Every record states its source and the types it applies to.</p>
+<p><strong>Not statistical rates:</strong> these are investigation-reported modes, not failure rates or frequencies — no rate was found in any public source, and none is shown here. Records labelled NO_DATA or EXCLUDED_NOTE mark an explicit gap, not a finding.</p>
+<p><strong>Reference only:</strong> the underlying manuals are old revisions, for reference and data-model use only, not airworthiness data.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<div class="search-form">
+  <label>Search
+    <input [(ngModel)]="query" (ngModelChange)="applyFilter()" placeholder="Code, title, system, type or source">
+  </label>
+  <button class="clear-btn" (click)="clearFilter()">Clear</button>
+</div>
+
+<p *ngIf="!loading && !error" class="empty">{{ failures.length }} standard failures.</p>
+
+<table *ngIf="!loading && !error && filteredFailures.length > 0">
+  <thead>
+    <tr><th>Code</th><th>Title</th><th>System</th><th>Applies To</th><th>Source Kind</th><th>Source</th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let f of pagedFailures">
+      <td class="nowrap">{{ f.code }}</td>
+      <td>{{ f.title }}<br><span class="hint">{{ f.description }}</span></td>
+      <td>{{ f.systemArea }}</td>
+      <td>{{ f.applicableTypes }}</td>
+      <td><span class="badge" [ngClass]="sourceKindClass(f.sourceKind)">{{ f.sourceKind }}</span></td>
+      <td>
+        <a *ngIf="f.sourceUrl" [href]="f.sourceUrl" target="_blank" rel="noopener">{{ f.sourceName }}</a>
+        <span *ngIf="!f.sourceUrl">{{ f.sourceName }}</span>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<app-pagination *ngIf="!loading && !error && filteredFailures.length > 0"
+  [totalItems]="filteredFailures.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+
+<p *ngIf="!loading && !error && filteredFailures.length === 0" class="empty">No standard failures found.</p>

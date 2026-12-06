@@ -48,6 +48,21 @@ public class Reference {
     @Column(nullable = false, name = "created_at")
     private LocalDateTime createdAt;
 
+    /**
+     * Download URL of the document (TM manuals are links, not uploaded
+     * files: fileContentBase64 stays null for those rows).
+     */
+    @Column(columnDefinition = "TEXT", name = "source_url")
+    private String sourceUrl;
+
+    /** Document kind: EXPLODED_VIEW, TASK_CARD, NATOPS, GUIDE, HUB. */
+    @Column(length = 30, name = "kind")
+    private String kind;
+
+    /** Helicopter types the document covers, comma-separated. */
+    @Column(columnDefinition = "TEXT", name = "covered_types")
+    private String coveredTypes;
+
     public Reference() {
     }
 
@@ -105,6 +120,30 @@ public class Reference {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getSourceUrl() {
+        return sourceUrl;
+    }
+
+    public void setSourceUrl(String sourceUrl) {
+        this.sourceUrl = sourceUrl;
+    }
+
+    public String getKind() {
+        return kind;
+    }
+
+    public void setKind(String kind) {
+        this.kind = kind;
+    }
+
+    public String getCoveredTypes() {
+        return coveredTypes;
+    }
+
+    public void setCoveredTypes(String coveredTypes) {
+        this.coveredTypes = coveredTypes;
     }
 
 }

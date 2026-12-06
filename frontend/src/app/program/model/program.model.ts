@@ -139,6 +139,41 @@ export interface Reference {
   fileName: string;
   fileSummary: string;
   hasFile: boolean;
+  sourceUrl?: string;
+  kind?: string;
+  coveredTypes?: string;
+}
+
+/**
+ * Standard failure mode (TM research seed): investigation-reported
+ * recurring mode, NOT a statistical rate (statisticalRate is false).
+ */
+export interface StandardFailure {
+  id: number;
+  code: string;
+  title: string;
+  systemArea: string;
+  ataChapter: string;
+  applicableTypes: string;
+  basis: string;
+  description: string;
+  sourceKind: string;
+  sourceName: string;
+  sourceUrl: string;
+  statisticalRate: boolean;
+}
+
+/** Exploded-view figure index entry (TM 55-1520-236-23P-1 figure list). */
+export interface ExplodedViewFigure {
+  id: number;
+  figureNo: string;
+  title: string;
+  functionalGroup: string;
+  manualPage: string;
+  documentCode: string;
+  sourceDoc: string;
+  sourceType: string;
+  applicableTypes: string;
 }
 
 export interface InspectionItem {

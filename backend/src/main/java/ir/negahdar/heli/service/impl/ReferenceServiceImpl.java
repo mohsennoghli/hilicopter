@@ -172,6 +172,7 @@ public class ReferenceServiceImpl implements ReferenceService {
 
     private ReferenceDto toDto(Reference r) {
         return new ReferenceDto(r.getId(), r.getReferenceCode(), r.getFileName(),
-                r.getFileSummary(), r.getFileContentBase64() != null);
+                r.getFileSummary(), r.getFileContentBase64() != null,
+                r.getSourceUrl(), r.getKind(), r.getCoveredTypes());
     }
 }
