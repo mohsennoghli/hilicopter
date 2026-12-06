@@ -197,9 +197,26 @@ export interface MaintenanceProgram {
   activityCardId: number;
   title: string;
   intervalHours: number;
+  intervalCycles: number;
+  intervalDays: number;
+  lastDoneHours: number;
+  lastDoneDate: string;
   nextDueHours: number;
   nextDueDate: string;
   status: string;
+}
+
+export interface ProgramRequest {
+  assetId: number;
+  activityCardId: number;
+  title?: string;
+  intervalHours?: number;
+  intervalCycles?: number;
+  intervalDays?: number;
+  lastDoneHours?: number;
+  lastDoneDate?: string;
+  nextDueHours?: number;
+  nextDueDate?: string;
 }
 
 export interface ActivityCard {
@@ -511,6 +528,14 @@ export class ApiService {
   getPrograms(assetId: number): Observable<MaintenanceProgram[]> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<MaintenanceProgram[]>(`${this.base}/programs`, { params });
+  }
+
+  createProgram(p: Partial<ProgramRequest>): Observable<MaintenanceProgram> {
+    return this.http.post<MaintenanceProgram>(`${this.base}/programs`, p);
+  }
+
+  updateProgramStatus(id: number, status: string): Observable<MaintenanceProgram> {
+    return this.http.patch<MaintenanceProgram>(`${this.base}/programs/${id}/status`, { status });
   }
 
   getInspections(assetId: number): Observable<Inspection[]> {

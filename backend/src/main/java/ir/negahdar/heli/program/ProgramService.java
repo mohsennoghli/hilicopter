@@ -9,6 +9,16 @@ public interface ProgramService {
 
     List<ProgramDto> listByAsset(Long assetId);
 
+    /**
+     * Create a -16 program from one activity card for one aircraft.
+     * Selective by design: no bulk or automatic conversion. Refuses
+     * when the aircraft already has a program from the same card.
+     */
+    ProgramDto createProgram(ProgramRequest request);
+
+    /** Change a program's status (the UI toggles ACTIVE <-> SUSPENDED). */
+    ProgramDto updateProgramStatus(Long id, ProgramStatusRequest request);
+
     List<ActivityCardDto> listActivityCards(String ataChapter);
 
     ActivityCardDto createActivityCard(ActivityCardRequest request);

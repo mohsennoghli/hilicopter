@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CarryForward, Defect, HistoryRecord, Inspection, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, RecurringDefect, TestRecord, UnitItemDetail, WorkOrder } from '../api.service';
+import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CarryForward, Defect, HistoryRecord, Inspection, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, ProgramRequest, RecurringDefect, TestRecord, UnitItemDetail, WorkOrder } from '../api.service';
 
 @Component({
   selector: 'app-unit-item-detail',
@@ -31,6 +31,11 @@ export class UnitItemDetailComponent implements OnInit {
   loading = false;
   error = '';
   partStatuses = ['INSTALLED', 'SERVICEABLE', 'UNSERVICEABLE', 'IN_REPAIR', 'SCRAPPED', 'QUARANTINED'];
+  /** True while the new-program form is open as a modal dialog. */
+  programModalOpen = false;
+  /** Save error of the new-program form; shown inside the modal only. */
+  programError = '';
+  programForm: Partial<ProgramRequest> = this.emptyProgramForm();
   /** True while the register-part form is open as a modal dialog. */
   partModalOpen = false;
   /** Save error of the register-part form; shown inside the modal only. */
@@ -226,6 +231,73 @@ export class UnitItemDetailComponent implements OnInit {
     this.partModalOpen = false;
   }
 
+  /** Activity cards that do not yet have a program for this aircraft. */
+  get availableCards(): ActivityCard[] {
+    const used = new Set(this.programs.map(p => p.activityCardId));
+    return this.activityCards.filter(c => !used.has(c.id));
+  }
+
+  emptyProgramForm(): Partial<ProgramRequest> {
+    return {
+      assetId: null, activityCardId: null, title: '',
+      intervalHours: null, intervalCycles: null, intervalDays: null,
+      lastDoneHours: null, lastDoneDate: '',
+      nextDueHours: null, nextDueDate: ''
+    };
+  }
+
+  startCreateProgram(): void {
+    this.programForm = this.emptyProgramForm();
+    if (this.item != null) { this.programForm.assetId = this.item.id; }
+    this.programError = '';
+    this.programModalOpen = true;
+  }
+
+  cancelProgram(): void {
+    this.programForm = this.emptyProgramForm();
+    this.programModalOpen = false;
+  }
+
+  /** Reload the programs list after a program is created or (de)activated. */
+  private reloadPrograms(): void {
+    if (this.item == null) { return; }
+    this.api.getPrograms(this.item.id).subscribe(list => this.programs = list);
+  }
+
+  saveProgram(): void {
+    this.programError = '';
+    const payload = {
+      ...this.programForm,
+      title: (this.programForm.title || '').trim() || null,
+      lastDoneDate: this.programForm.lastDoneDate || null,
+      nextDueDate: this.programForm.nextDueDate || null
+    };
+    this.api.createProgram(payload).subscribe(
+      () => { this.cancelProgram(); this.reloadPrograms(); },
+      err => { this.programError = (err && err.error && err.error.message) || 'Failed to create program.'; }
+    );
+  }
+
+  /** A program is suspended when its status is SUSPENDED. */
+  isProgramSuspended(p: MaintenanceProgram): boolean {
+    return (p.status || '').toUpperCase() === 'SUSPENDED';
+  }
+
+  /** A program is finished when its status is COMPLETED. */
+  isProgramCompleted(p: MaintenanceProgram): boolean {
+    return (p.status || '').toUpperCase() === 'COMPLETED';
+  }
+
+  /** Suspend an active program, or reactivate a suspended one. */
+  toggleProgramStatus(p: MaintenanceProgram): void {
+    const target = this.isProgramSuspended(p) ? 'ACTIVE' : 'SUSPENDED';
+    this.error = '';
+    this.api.updateProgramStatus(p.id, target).subscribe(
+      () => this.reloadPrograms(),
+      err => { this.error = (err && err.error && err.error.message) || 'Failed to update program status.'; }
+    );
+  }
+
   /** Reload the parts list (and their life extensions) after a part is registered. */
   private reloadParts(): void {
     if (this.item == null) { return; }
@@ -281,6 +353,7 @@ export class UnitItemDetailComponent implements OnInit {
       case 'OVERDUE': return 'pill-overdue';
       case 'DUE': case 'DUESOON': return 'pill-update';
       case 'COMPLETED': case 'ACTIVE': return 'pill-ok';
+      case 'SUSPENDED': return 'pill-neutral';
       default: return 'pill-neutral';
     }
   }

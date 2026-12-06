@@ -2,6 +2,7 @@ package ir.negahdar.heli.program;
 
 import ir.negahdar.heli.common.exception.InvalidStateException;
 import ir.negahdar.heli.common.exception.ResourceNotFoundException;
+import ir.negahdar.heli.unititem.Asset;
 import ir.negahdar.heli.unititem.AssetService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,51 @@ public class ProgramServiceImpl implements ProgramService {
             return programRepository.findByAssetId(assetId).stream().map(this::toDto).toList();
         }
         return programRepository.findAll().stream().map(this::toDto).toList();
+    }
+
+    @Override
+    @Transactional
+    public ProgramDto createProgram(ProgramRequest request) {
+        Asset asset = assetService.findById(request.assetId());
+        ActivityCard card = activityCardRepository.findById(request.activityCardId())
+                .orElseThrow(() -> new ResourceNotFoundException("Activity card not found: " + request.activityCardId()));
+        if (programRepository.findByAssetIdAndActivityCardId(asset.getId(), card.getId()).isPresent()) {
+            throw new InvalidStateException("A program from this activity card already exists for this aircraft.");
+        }
+        Program program = new Program();
+        program.setAsset(asset);
+        program.setActivityCard(card);
+        program.setTitle(request.title() == null || request.title().isBlank() ? card.getTitle() : request.title());
+        program.setIntervalHours(request.intervalHours());
+        program.setIntervalCycles(request.intervalCycles());
+        program.setIntervalDays(request.intervalDays());
+        program.setLastDoneHours(request.lastDoneHours());
+        program.setLastDoneDate(request.lastDoneDate());
+        program.setNextDueHours(request.nextDueHours());
+        program.setNextDueDate(request.nextDueDate());
+        program.setStatus(ProgramStatus.ACTIVE);
+        program.setCreatedAt(LocalDateTime.now());
+        return toDto(programRepository.save(program));
+    }
+
+    @Override
+    @Transactional
+    public ProgramDto updateProgramStatus(Long id, ProgramStatusRequest request) {
+        Program program = programRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Program not found: " + id));
+        program.setStatus(parseStatus(request == null ? null : request.status()));
+        return toDto(programRepository.save(program));
+    }
+
+    private ProgramStatus parseStatus(String value) {
+        if (value == null || value.isBlank()) {
+            throw new InvalidStateException("Program status is required.");
+        }
+        try {
+            return ProgramStatus.valueOf(value.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidStateException("Invalid program status: " + value);
+        }
     }
 
     @Override

@@ -208,18 +208,24 @@
         <span>Maintenance Programs (Form -16)</span><span class="count-badge">{{ programs.length }}</span><span class="chev">{{ openSection === 'programs' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'programs'">
+        <button type="button" class="btn-new" (click)="startCreateProgram()">+ New Program</button>
         <table *ngIf="programs.length">
           <thead>
-            <tr><th>Title</th><th>Activity Card</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th></tr>
+            <tr><th>Title</th><th>Activity Card</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th><th>Operations</th></tr>
           </thead>
           <tbody>
-            <tr *ngFor="let p of programs">
+            <tr *ngFor="let p of programs" [class.muted]="isProgramSuspended(p)">
               <td>{{ p.title }}</td>
               <td>{{ cardTitle(p.activityCardId) }}</td>
               <td>{{ p.intervalHours }}</td>
               <td>{{ p.nextDueHours }}</td>
               <td>{{ p.nextDueDate }}</td>
               <td><span class="badge" [ngClass]="programStatusClass(p.status)">{{ p.status }}</span></td>
+              <td>
+                <button *ngIf="!isProgramCompleted(p)" type="button" (click)="toggleProgramStatus(p)">
+                  {{ isProgramSuspended(p) ? 'Activate' : 'Suspend' }}
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -528,6 +534,39 @@
         <div class="form-actions">
           <button type="submit">Save</button>
           <button type="button" (click)="cancelPart()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="programModalOpen" (click)="cancelProgram()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>New Program</h2>
+      <button type="button" class="modal-close" (click)="cancelProgram()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="programError" class="error">{{ programError }}</div>
+      <p *ngIf="availableCards.length === 0">All activity cards already have a program for this aircraft.</p>
+      <form (ngSubmit)="saveProgram()">
+        <label>Activity Card *
+          <select [(ngModel)]="programForm.activityCardId" name="programCard" required>
+            <option [ngValue]="null">— Select —</option>
+            <option *ngFor="let c of availableCards" [ngValue]="c.id">{{ c.taskNumber }} — {{ c.title }}</option>
+          </select>
+        </label>
+        <label>Title <input type="text" [(ngModel)]="programForm.title" name="programTitle" placeholder="Defaults to the activity card title"></label>
+        <label>Interval (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="programForm.intervalHours" name="programIntervalHours"></label>
+        <label>Interval (Cycles) <input type="number" min="0" [(ngModel)]="programForm.intervalCycles" name="programIntervalCycles"></label>
+        <label>Interval (Days) <input type="number" min="0" [(ngModel)]="programForm.intervalDays" name="programIntervalDays"></label>
+        <label>Last Done (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="programForm.lastDoneHours" name="programLastDoneHours"></label>
+        <label>Last Done Date <input type="date" [(ngModel)]="programForm.lastDoneDate" name="programLastDoneDate"></label>
+        <label>Next Due (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="programForm.nextDueHours" name="programNextDueHours"></label>
+        <label>Next Due Date <input type="date" [(ngModel)]="programForm.nextDueDate" name="programNextDueDate"></label>
+        <div class="form-actions">
+          <button type="submit" [disabled]="availableCards.length === 0">Save</button>
+          <button type="button" (click)="cancelProgram()">Cancel</button>
         </div>
       </form>
     </div>
