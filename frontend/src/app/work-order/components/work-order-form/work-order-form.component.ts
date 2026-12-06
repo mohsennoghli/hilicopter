@@ -67,6 +67,17 @@ export class WorkOrderFormComponent implements OnInit {
     };
   }
 
+  /** Where Back (and a successful save) returns to: the aircraft's detail
+   *  page when this form was opened from it, otherwise the work orders list. */
+  private returnTarget(): any[] {
+    return this.returnAssetId != null ? ['/unit-items', this.returnAssetId] : ['/work-orders'];
+  }
+
+  /** Leave without saving. */
+  goBack(): void {
+    this.router.navigate(this.returnTarget());
+  }
+
   save(): void {
     this.error = '';
     const payload: WorkOrderRequest = {
@@ -77,11 +88,7 @@ export class WorkOrderFormComponent implements OnInit {
     };
     this.workOrderService.createWorkOrder(payload).subscribe(
       () => {
-        if (this.returnAssetId != null) {
-          this.router.navigate(['/unit-items', this.returnAssetId]);
-        } else {
-          this.router.navigate(['/work-orders']);
-        }
+        this.router.navigate(this.returnTarget());
       },
       err => { this.error = (err && err.error && err.error.message) || 'Failed to create work order.'; }
     );

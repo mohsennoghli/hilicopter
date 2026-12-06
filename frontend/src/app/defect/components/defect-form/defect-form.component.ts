@@ -128,16 +128,23 @@ export class DefectFormComponent implements OnInit {
     };
   }
 
+  /** Where Back (and a successful save) returns to: the aircraft's detail
+   *  page when this form was opened from it, otherwise the defects list. */
+  private returnTarget(): any[] {
+    return this.returnAssetId != null ? ['/unit-items', this.returnAssetId] : ['/defects'];
+  }
+
+  /** Leave without saving. */
+  goBack(): void {
+    this.router.navigate(this.returnTarget());
+  }
+
   save(): void {
     this.error = '';
     const payload: DefectRequest = { ...this.form, workOrderId: this.form.workOrderId || null, reportedDate: this.form.reportedDate || null };
     this.defectService.createDefect(payload).subscribe(
       () => {
-        if (this.returnAssetId != null) {
-          this.router.navigate(['/unit-items', this.returnAssetId]);
-        } else {
-          this.router.navigate(['/defects']);
-        }
+        this.router.navigate(this.returnTarget());
       },
       err => { this.error = (err && err.error && err.error.message) || 'Failed to register defect.'; }
     );

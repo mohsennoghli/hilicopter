@@ -35,6 +35,7 @@
     <label>Planned Finish <input type="datetime-local" [(ngModel)]="form.plannedFinish" name="plannedFinish"></label>
     <label>Est. Hours <input type="number" step="0.5" min="0" [(ngModel)]="form.estHours" name="estHours"></label>
     <div class="form-actions">
+      <button type="button" class="btn-outline" (click)="goBack()">Back</button>
       <button type="submit">Create Work Order</button>
     </div>
   </form>

@@ -63,6 +63,7 @@
     <label class="checkbox"><input type="checkbox" [(ngModel)]="form.corrosionFlag" name="corrosionFlag"> Corrosion</label>
     <label class="checkbox"><input type="checkbox" [(ngModel)]="form.grounding" name="grounding"> Grounding fault — aircraft must not fly with this fault open; a grounding fault can never move to Form -14</label>
     <div class="form-actions">
+      <button type="button" class="btn-outline" (click)="goBack()">Back</button>
       <button type="submit">Report Defect</button>
     </div>
   </form>
