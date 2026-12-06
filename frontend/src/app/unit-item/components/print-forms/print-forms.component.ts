@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { HistoryRecord, LogbookEntry, UnitItemDetail } from '../../model/unit-item.model';
-import { Defect, DeferredFault, MostSerious, RecurringDefect } from '../../../defect/model/defect.model';
+import { Defect, DeferredFault, Form13Record, MostSerious, RecurringDefect } from '../../../defect/model/defect.model';
 import { TestRecord, WorkOrder } from '../../../work-order/model/work-order.model';
 import { AdSbRecord, Inspection, MaintenanceProgram, Modification } from '../../../program/model/program.model';
 import { FlightRecord } from '../../../flight/model/flight.model';
@@ -31,6 +31,9 @@ export class PrintFormsComponent implements OnInit {
   logbook: LogbookEntry[] = [];
   history: HistoryRecord[] = [];
   defects: Defect[] = [];
+  /** OPEN Form -13 records of this asset, newest first — the 2408-13
+   *  sheet prints each open record with all its defects. */
+  form13s: Form13Record[] = [];
   recurringDefects: RecurringDefect[] = [];
   /** -14-1 uncorrected faults of this asset (CH-40 print sheet). */
   deferredFaults: DeferredFault[] = [];
@@ -54,6 +57,10 @@ export class PrintFormsComponent implements OnInit {
   ngOnInit(): void {
     this.assetId = Number(this.route.snapshot.paramMap.get('id'));
     this.loading = true;
+    this.defectService.getForm13ByAsset(this.assetId).subscribe(
+      list => { this.form13s = list || []; },
+      () => { this.form13s = []; }
+    );
     forkJoin({
       item: this.unitItemService.getUnitItem(this.assetId),
       logbook: this.unitItemService.getLogbook(this.assetId),
@@ -106,6 +113,20 @@ export class PrintFormsComponent implements OnInit {
   /** Defects transferred to form -13 from a due -18/-16 item (CH-41): they carry a source. */
   get transferredDefects(): Defect[] {
     return this.defects.filter(d => d.sourceType);
+  }
+
+  /** One defect's disposition on its Form -13. */
+  disposition(d: Defect): string {
+    const s = (d.status || '').toUpperCase();
+    if (s === 'IN_14') { return 'Transferred to -14'; }
+    if (s === 'CARRIED_FORWARD') {
+      return d.carriedForwardToForm13Id
+        ? 'Carried forward to Form 13 #' + d.carriedForwardToForm13Id : 'Carried Forward';
+    }
+    if (s === 'CLOSED') {
+      return d.workOrderNumber ? 'Corrected via ' + d.workOrderNumber : 'Closed';
+    }
+    return 'Open — not yet dispositioned';
   }
 
   /** Crew of a flight record as "ROLE: Name; ROLE: Name" (CH-39 print sheet). */

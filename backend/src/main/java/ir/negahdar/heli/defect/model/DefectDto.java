@@ -42,7 +42,10 @@ public record DefectDto(
         Long sourceId,
         Boolean grounding,
         String symbolAssignedBy,
-        LocalDate symbolAssignedDate) {
+        LocalDate symbolAssignedDate,
+        Long form13Id,
+        String workOrderNumber,
+        Long carriedForwardToForm13Id) {
 
     /** Shared mapping used by the defect module and by work-order detail. */
     public static DefectDto from(Defect d) {
@@ -59,6 +62,10 @@ public record DefectDto(
                 d.getCorrectingCategory(), d.getCorrectingManHours(),
                 d.getCorrectedDate(), d.getTiPid(), d.getTiManHours(), d.getInspOk(),
                 d.getSourceType(), d.getSourceId(), d.getGrounding(),
-                d.getSymbolAssignedBy(), d.getSymbolAssignedDate());
+                d.getSymbolAssignedBy(), d.getSymbolAssignedDate(),
+                d.getForm13() == null ? null : d.getForm13().getId(),
+                d.getWorkOrder() == null ? null : d.getWorkOrder().getWoNumber(),
+                d.getCarriedForwardTo() == null || d.getCarriedForwardTo().getForm13() == null
+                        ? null : d.getCarriedForwardTo().getForm13().getId());
     }
 }

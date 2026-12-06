@@ -185,28 +185,41 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('defects-open')">
-        <span>Open Defects (Form -13)</span><span class="count-badge">{{ defectsOpen.length }}</span><span class="chev">{{ openSection === 'defects-open' ? '▾' : '▸' }}</span>
+        <span>Form 13-2408 — Aircraft Status Record</span><span class="count-badge">{{ form13DefectCount }}</span><span class="chev">{{ openSection === 'defects-open' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'defects-open'">
         <a class="btn-new" [routerLink]="['/defects/new']" [queryParams]="{ assetId: item.id }">+ Report New Defect</a>
         <button type="button" class="btn-new" (click)="runDueCheck()">Run Due Check</button>
         <p *ngIf="dueCheckMessage" class="empty">{{ dueCheckMessage }}</p>
-        <table *ngIf="defectsOpen.length">
-          <thead>
-            <tr><th>Title</th><th>ATA</th><th>Symbol</th><th>Status</th><th>Reported</th><th></th></tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let d of defectsOpen" class="clickable" (click)="openDefect(d.id)">
-              <td>{{ d.title }}</td>
-              <td>{{ d.ataChapter }}</td>
-              <td>{{ d.statusSymbol }}</td>
-              <td>{{ d.status }}</td>
-              <td>{{ d.reportedDate }}</td>
-              <td><button type="button" *ngIf="canTransferToFourteen(d)" (click)="startTransferToFourteen(d, $event)">Transfer to -14</button></td>
-            </tr>
-          </tbody>
-        </table>
-        <p *ngIf="defectsOpen.length === 0" class="empty">No open defects.</p>
+        <div *ngFor="let r of form13s; let i = index" class="form13-block">
+          <p class="empty">Form 13 #{{ r.id }} — {{ r.status }} — opened {{ r.openedDate }}<span *ngIf="r.remarks"> — {{ r.remarks }}</span><span *ngIf="i === 0"> (newest — active)</span></p>
+          <p class="empty">Open: {{ r.openCount }} · Corrected via work order: {{ r.correctedViaWorkOrderCount }} · Transferred to -14: {{ r.transferredTo14Count }} · Closed: {{ r.closedCount }}</p>
+          <button type="button" class="btn-new" *ngIf="i === 0" (click)="startAddDefects(r)">+ Add Defects</button>
+          <button type="button" class="btn-new" (click)="closeForm13(r)" [disabled]="hasUndispositioned(r)">Close Form 13</button>
+          <p *ngIf="hasUndispositioned(r)" class="empty">Close is available when every defect has a disposition (corrected via work order, transferred to -14, or carried forward to the next Form 13). Still open: {{ undispositionedTitles(r) }}.</p>
+          <p *ngIf="i > 0" class="empty">This Form 13 is winding down — new defects go to the newest open Form 13.</p>
+          <table *ngIf="r.defects.length">
+            <thead>
+              <tr><th>Title</th><th>ATA</th><th>Symbol</th><th>Status</th><th>Disposition</th><th>Reported</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let d of r.defects" class="clickable" (click)="openDefect(d.id)">
+                <td>{{ d.title }}</td>
+                <td>{{ d.ataChapter }}</td>
+                <td>{{ d.statusSymbol }}</td>
+                <td>{{ d.status }}</td>
+                <td>{{ disposition(d) }}</td>
+                <td>{{ d.reportedDate }}</td>
+                <td><button type="button" *ngIf="canTransferToFourteen(d)" (click)="startTransferToFourteen(d, $event)">Transfer to -14</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <p *ngIf="r.defects.length === 0" class="empty">No defects on this Form 13.</p>
+        </div>
+        <div *ngIf="form13s.length === 0">
+          <p class="empty">No open Form 13 for this aircraft yet.</p>
+          <button type="button" class="btn-new" (click)="openForm13()">Open Form 13</button>
+        </div>
       </div>
     </div>
 
@@ -860,6 +873,48 @@
         <div class="form-actions">
           <button type="submit">Transfer to -14</button>
           <button type="button" (click)="cancelTransfer()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="defectsModalOpen" (click)="cancelAddDefects()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>Add Defects to Form 13 <span *ngIf="addDefectsForm13">#{{ addDefectsForm13.id }}</span></h2>
+      <button type="button" class="modal-close" (click)="cancelAddDefects()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <p>Each row is one defect on this Form 13. Add as many as needed, then save once — all are reported together.</p>
+      <div *ngIf="defectsError" class="error">{{ defectsError }}</div>
+      <form (ngSubmit)="saveDefects()">
+        <div *ngFor="let row of defectRows; let i = index" class="defect-row-block">
+          <h3>Defect {{ i + 1 }}</h3>
+          <label>Title *
+            <input type="text" [(ngModel)]="row.title" [name]="'dTitle' + i" required>
+          </label>
+          <label>ATA Chapter *
+            <input type="text" [(ngModel)]="row.ataChapter" [name]="'dAta' + i" required>
+          </label>
+          <label>Status Symbol *
+            <select [(ngModel)]="row.statusSymbol" [name]="'dSymbol' + i" required>
+              <option *ngFor="let s of defectSymbols" [value]="s.value">{{ s.label }}</option>
+            </select>
+          </label>
+          <label>Description
+            <input type="text" [(ngModel)]="row.description" [name]="'dDesc' + i">
+          </label>
+          <label>Reported By
+            <input type="text" [(ngModel)]="row.reportedBy" [name]="'dReportedBy' + i">
+          </label>
+          <label class="checkbox"><input type="checkbox" [(ngModel)]="row.grounding" [name]="'dGrounding' + i"> Grounding fault — aircraft must not fly with this fault open; a grounding fault can never move to Form -14</label>
+          <button type="button" *ngIf="defectRows.length > 1" (click)="removeDefectRow(i)">Remove</button>
+        </div>
+        <div class="form-actions">
+          <button type="button" (click)="addDefectRow()">Add another defect</button>
+          <button type="submit">Save Defects</button>
+          <button type="button" (click)="cancelAddDefects()">Cancel</button>
         </div>
       </form>
     </div>

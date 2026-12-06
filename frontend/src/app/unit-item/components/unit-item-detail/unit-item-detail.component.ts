@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Assembly, Engine, HistoryRecord, LogbookEntry, UnitItem, UnitItemDetail } from '../../model/unit-item.model';
-import { Defect, MostSerious, RecurringDefect } from '../../../defect/model/defect.model';
+import { Defect, DefectRequest, Form13Record, MostSerious, RecurringDefect } from '../../../defect/model/defect.model';
 import { TestRecord, WorkOrder } from '../../../work-order/model/work-order.model';
 import { ActivityCard, AdSbRecord, Inspection, InspectionCompleteRequest, InspectionItem, InspectionUpdateRequest, MaintenanceProgram, Modification, ProgramRequest, Reference } from '../../../program/model/program.model';
 import { DueTransferResult, EndDayResult, FlightRecord, FlightRecordRequest, FlightRecordUpdateRequest } from '../../../flight/model/flight.model';
@@ -34,8 +34,25 @@ export class UnitItemDetailComponent implements OnInit {
   mostSerious: MostSerious | null = null;
   parts: PartItem[] = [];
   lifeExtensions: LifeExtension[] = [];
-  defectsOpen: Defect[] = [];
   defectsClosed: Defect[] = [];
+  /** OPEN Form -13 records of this aircraft, newest first. An old one
+   *  winds down while the newest is active, so there can be two. */
+  form13s: Form13Record[] = [];
+  /** The Form -13 the multi-defect modal is adding defects to. */
+  addDefectsForm13: Form13Record | null = null;
+  /** True while the multi-defect entry form is open as a modal dialog. */
+  defectsModalOpen = false;
+  /** Save error of the multi-defect form; shown inside the modal only. */
+  defectsError = '';
+  /** One row per defect being added to the Form -13. */
+  defectRows: Partial<DefectRequest>[] = [];
+  /** Status symbols (DA Pam 95-4), same options as the single-defect form. */
+  defectSymbols = [
+    { value: 'X', label: 'X — Grounded / No Flight' },
+    { value: 'CIRCLED_X', label: 'Circled X — Flight with Restrictions' },
+    { value: 'DASH', label: 'Dash — Unknown Status / Inspection Required' },
+    { value: 'DIAGONAL', label: 'Diagonal — Known Non-Urgent Defect' }
+  ];
   workOrdersOpen: WorkOrder[] = [];
   workOrdersClosed: WorkOrder[] = [];
   recurringDefects: RecurringDefect[] = [];
@@ -234,17 +251,145 @@ export class UnitItemDetailComponent implements OnInit {
     return s !== 'TRANSFERRED' && s !== 'CANCELLED' && s !== 'COMPLETED';
   }
 
-  /** Defects of this asset, split open/closed. Phase D (CH-25): faults
-   *  transferred to form -14 (IN_14) are hidden from form -13 here; they
-   *  live on the -14 register (Recurring Defects section / defect detail). */
+  /** Closed defects of this asset (the "Closed Defects" section) plus the
+   *  OPEN Form -13 records (the -13 section). Faults transferred to form
+   *  -14 (IN_14) live on the -14 register, not in the closed list. */
   private loadDefects(id: number): void {
     this.defectService.getDefects(id).subscribe(list => {
-      this.defectsOpen = list.filter(d => {
-        const s = (d.status || '').toUpperCase();
-        return s !== 'CLOSED' && s !== 'IN_14';
-      });
       this.defectsClosed = list.filter(d => (d.status || '').toUpperCase() === 'CLOSED');
     });
+    this.loadForm13s(id);
+  }
+
+  /** OPEN Form -13 records of the asset, newest first (empty when none is open). */
+  private loadForm13s(id: number): void {
+    this.defectService.getForm13ByAsset(id).subscribe(
+      list => { this.form13s = list || []; },
+      () => { this.form13s = []; }
+    );
+  }
+
+  /** Defects on all open Form -13 records (section badge). */
+  get form13DefectCount(): number {
+    return this.form13s.reduce((n, r) => n + (r.defects || []).length, 0);
+  }
+
+  /** One defect's disposition on its Form -13. */
+  disposition(d: Defect): string {
+    const s = (d.status || '').toUpperCase();
+    if (s === 'IN_14') { return 'Transferred to -14'; }
+    if (s === 'CARRIED_FORWARD') {
+      return d.carriedForwardToForm13Id
+        ? 'Carried forward to Form 13 #' + d.carriedForwardToForm13Id : 'Carried Forward';
+    }
+    if (s === 'CLOSED') {
+      return d.workOrderNumber ? 'Corrected via ' + d.workOrderNumber : 'Closed';
+    }
+    return 'Open — not yet dispositioned';
+  }
+
+  /** Whether a Form -13 still has defects with no disposition — it cannot close yet. */
+  hasUndispositioned(r: Form13Record): boolean {
+    return (r.defects || []).some(d => {
+      const s = (d.status || '').toUpperCase();
+      return s === 'OPEN' || s === 'IN_PROGRESS' || s === 'DEFERRED';
+    });
+  }
+
+  /** Titles of the still-undispositioned defects of a Form -13 (close hint). */
+  undispositionedTitles(r: Form13Record): string {
+    return (r.defects || []).filter(d => {
+      const s = (d.status || '').toUpperCase();
+      return s === 'OPEN' || s === 'IN_PROGRESS' || s === 'DEFERRED';
+    }).map(d => d.title).join(', ');
+  }
+
+  /** Open a Form -13 for this aircraft (only when none is open). */
+  openForm13(): void {
+    if (this.item == null) { return; }
+    this.error = '';
+    this.defectService.createForm13(this.item.id).subscribe(
+      () => { if (this.item != null) { this.loadDefects(this.item.id); } },
+      err => { this.error = (err && err.error && err.error.message) || 'Failed to open Form 13.'; }
+    );
+  }
+
+  /** Close a Form -13 — allowed only when every defect on it is dispositioned. */
+  closeForm13(r: Form13Record): void {
+    if (this.item == null) { return; }
+    if (this.hasUndispositioned(r)) { return; }
+    if (!confirm('Close Form 13 #' + r.id + '? All its defects are dispositioned.')) { return; }
+    this.error = '';
+    this.dueCheckMessage = '';
+    this.defectService.closeForm13(r.id).subscribe(
+      () => {
+        this.dueCheckMessage = 'Form 13 #' + r.id + ' closed.';
+        if (this.item != null) { this.loadDefects(this.item.id); }
+      },
+      err => { this.error = (err && err.error && err.error.message) || 'Failed to close Form 13.'; }
+    );
+  }
+
+  // ---- Multi-defect entry on Form -13 ----
+  emptyDefectRow(): Partial<DefectRequest> {
+    return { title: '', description: '', ataChapter: '', statusSymbol: 'DIAGONAL', reportedBy: '', grounding: false };
+  }
+
+  startAddDefects(r: Form13Record): void {
+    this.addDefectsForm13 = r;
+    this.defectRows = [this.emptyDefectRow()];
+    this.defectsError = '';
+    this.defectsModalOpen = true;
+  }
+
+  addDefectRow(): void {
+    this.defectRows.push(this.emptyDefectRow());
+  }
+
+  removeDefectRow(index: number): void {
+    this.defectRows.splice(index, 1);
+  }
+
+  cancelAddDefects(): void {
+    this.addDefectsForm13 = null;
+    this.defectRows = [];
+    this.defectsModalOpen = false;
+  }
+
+  /** Save all rows in one call; each row becomes one defect on the Form -13. */
+  saveDefects(): void {
+    if (this.item == null || this.addDefectsForm13 == null) { return; }
+    this.defectsError = '';
+    const today = new Date().toISOString().substring(0, 10);
+    const requests: DefectRequest[] = [];
+    for (const row of this.defectRows) {
+      if (!(row.title || '').trim() || !(row.ataChapter || '').trim()) {
+        this.defectsError = 'Every defect needs a title and an ATA chapter.';
+        return;
+      }
+      requests.push({
+        assetId: this.item.id,
+        title: (row.title || '').trim(),
+        description: (row.description || '').trim() || '',
+        ataChapter: (row.ataChapter || '').trim(),
+        statusSymbol: row.statusSymbol || 'DIAGONAL',
+        status: 'OPEN',
+        reportedBy: (row.reportedBy || '').trim() || '',
+        flightHoursAtReport: null,
+        flightCyclesAtReport: null,
+        reportedDate: today,
+        grounding: !!row.grounding
+      });
+    }
+    if (requests.length === 0) {
+      this.defectsError = 'Add at least one defect.';
+      return;
+    }
+    const form13Id = this.addDefectsForm13.id;
+    this.defectService.addDefects(form13Id, requests).subscribe(
+      () => { this.cancelAddDefects(); if (this.item != null) { this.loadDefects(this.item.id); } },
+      err => { this.defectsError = (err && err.error && err.error.message) || 'Failed to add defects.'; }
+    );
   }
 
   /** Manual trigger of the due-transfer engine from the Open Defects section. */

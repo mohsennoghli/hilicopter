@@ -72,16 +72,33 @@
     <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
     <p class="form-note" *ngIf="mostSerious && mostSerious.symbol">System Status (block 10) — most serious open fault: <strong>{{ mostSerious.symbol }}</strong> — {{ mostSerious.defectTitle }}</p>
     <p class="form-note" *ngIf="mostSerious && !mostSerious.symbol">System Status (block 10) — no open faults.</p>
-    <table *ngIf="defects.length">
-      <thead><tr><th>Title</th><th>ATA Chapter</th><th>Status Symbol</th><th>Status</th><th>Reported Date</th></tr></thead>
-      <tbody>
-        <tr *ngFor="let d of defects">
-          <td>{{ d.title }}</td><td>{{ d.ataChapter }}</td><td>{{ d.statusSymbol }}</td>
-          <td>{{ d.status }}</td><td>{{ d.reportedDate }}</td>
-        </tr>
-      </tbody>
-    </table>
-    <p *ngIf="defects.length === 0" class="no-records">No records.</p>
+    <!-- Each OPEN Form -13 record with ALL its defects and their disposition. -->
+    <div *ngFor="let r of form13s">
+      <p class="form-note">Form 13 #{{ r.id }} — {{ r.status }} — opened {{ r.openedDate }}<span *ngIf="r.remarks"> — {{ r.remarks }}</span>. Open: {{ r.openCount }} · Corrected via work order: {{ r.correctedViaWorkOrderCount }} · Transferred to -14: {{ r.transferredTo14Count }} · Closed: {{ r.closedCount }}.</p>
+      <table *ngIf="r.defects.length">
+        <thead><tr><th>Title</th><th>ATA Chapter</th><th>Status Symbol</th><th>Status</th><th>Disposition</th><th>Reported Date</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let d of r.defects">
+            <td>{{ d.title }}</td><td>{{ d.ataChapter }}</td><td>{{ d.statusSymbol }}</td>
+            <td>{{ d.status }}</td><td>{{ disposition(d) }}</td><td>{{ d.reportedDate }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p *ngIf="r.defects.length === 0" class="no-records">No defects on this Form 13.</p>
+    </div>
+    <!-- No open Form -13: fall back to the flat list of the asset's defects. -->
+    <div *ngIf="form13s.length === 0">
+      <table *ngIf="defects.length">
+        <thead><tr><th>Title</th><th>ATA Chapter</th><th>Status Symbol</th><th>Status</th><th>Disposition</th><th>Reported Date</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let d of defects">
+            <td>{{ d.title }}</td><td>{{ d.ataChapter }}</td><td>{{ d.statusSymbol }}</td>
+            <td>{{ d.status }}</td><td>{{ disposition(d) }}</td><td>{{ d.reportedDate }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p *ngIf="defects.length === 0" class="no-records">No records.</p>
+    </div>
     <!-- Transferred Red X items (CH-41): due -18/-16 items moved to -13. -->
     <div *ngIf="transferredDefects.length">
       <h3>Transferred Red X Items</h3>

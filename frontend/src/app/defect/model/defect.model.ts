@@ -39,6 +39,36 @@ export interface Defect {
   grounding?: boolean;
   symbolAssignedBy?: string;
   symbolAssignedDate?: string;
+  /** The Form -13 record this defect was reported on. */
+  form13Id?: number;
+  /** Work order number (WO-XXXX) when the defect was corrected via a work order. */
+  workOrderNumber?: string;
+  /** The Form -13 the replacement defect went to, when this defect was carried forward. */
+  carriedForwardToForm13Id?: number;
+}
+
+/** Status of a Form -13 record: OPEN until every defect on it is dispositioned. */
+export type Form13Status = 'OPEN' | 'CLOSED';
+
+/**
+ * DA Form 2408-13 record: the container holding the defects of one
+ * aircraft, with disposition counts. A defect is dispositioned when it
+ * is CLOSED (corrected), IN_14 (transferred to -14) or CARRIED_FORWARD
+ * (carried forward to the next -13).
+ */
+export interface Form13Record {
+  id: number;
+  assetId: number;
+  assetCode: string;
+  status: Form13Status;
+  openedDate: string;
+  closedDate?: string;
+  remarks?: string;
+  defects: Defect[];
+  openCount: number;
+  correctedViaWorkOrderCount: number;
+  transferredTo14Count: number;
+  closedCount: number;
 }
 
 export interface RelatedAction {

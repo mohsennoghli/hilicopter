@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Defect, DefectDetail, DefectRequest, DeferredFault, MostSerious, RecurringDefect, RelatedAction, TiFinding } from '../model/defect.model';
+import { Defect, DefectDetail, DefectRequest, DeferredFault, Form13Record, MostSerious, RecurringDefect, RelatedAction, TiFinding } from '../model/defect.model';
 import { WorkOrder } from '../../work-order/model/work-order.model';
 
 /**
@@ -89,5 +89,28 @@ export class DefectService {
 
   createDefect(d: DefectRequest): Observable<Defect> {
     return this.http.post<Defect>(`${this.base}/defects`, d);
+  }
+
+  /** Form -13 records: all OPEN -13 records of an asset, newest first (empty when none is open). */
+  getForm13ByAsset(assetId: number): Observable<Form13Record[]> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.get<Form13Record[]>(`${this.base}/form-13`, { params });
+  }
+
+  getForm13(id: number): Observable<Form13Record> {
+    return this.http.get<Form13Record>(`${this.base}/form-13/${id}`);
+  }
+
+  createForm13(assetId: number): Observable<Form13Record> {
+    return this.http.post<Form13Record>(`${this.base}/form-13`, { assetId });
+  }
+
+  addDefects(form13Id: number, requests: DefectRequest[]): Observable<Defect[]> {
+    return this.http.post<Defect[]>(`${this.base}/form-13/${form13Id}/defects`, requests);
+  }
+
+  /** Close a Form -13 (only when every defect on it is dispositioned); returns the closed record. */
+  closeForm13(id: number): Observable<Form13Record> {
+    return this.http.post<Form13Record>(`${this.base}/form-13/${id}/close`, {});
   }
 }

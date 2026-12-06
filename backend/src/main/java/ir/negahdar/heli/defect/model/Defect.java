@@ -75,6 +75,27 @@ public class Defect {
     private WorkOrder workOrder;
 
     /**
+     * The DA Form 2408-13 record this defect was reported on. A -13 is a
+     * container holding the defects of one aircraft; new defects always
+     * attach to the NEWEST open -13 of the asset. A defect carried
+     * forward to the next -13 keeps its link to the -13 it came from —
+     * the replacement defect is linked from carriedForwardTo.
+     */
+    @ManyToOne
+    @JoinColumn(name = "form_13_id", nullable = true)
+    private Form13Record form13;
+
+    /**
+     * The replacement defect created when this defect is carried forward
+     * to the next -13. The replacement keeps the exact same title/name
+     * (one name — no rename); only its -13 changes. Null unless this
+     * defect was carried forward.
+     */
+    @ManyToOne
+    @JoinColumn(name = "carried_forward_to_id", nullable = true)
+    private Defect carriedForwardTo;
+
+    /**
      * Transfer source (Phase B, CH-06/CH-22): the -18 inspection or -16
      * program this defect was transferred from. Null for manually
      * reported defects. Together with sourceId it is what makes the
@@ -290,6 +311,22 @@ public class Defect {
 
     public void setWorkOrder(WorkOrder workOrder) {
         this.workOrder = workOrder;
+    }
+
+    public Form13Record getForm13() {
+        return form13;
+    }
+
+    public void setForm13(Form13Record form13) {
+        this.form13 = form13;
+    }
+
+    public Defect getCarriedForwardTo() {
+        return carriedForwardTo;
+    }
+
+    public void setCarriedForwardTo(Defect carriedForwardTo) {
+        this.carriedForwardTo = carriedForwardTo;
     }
 
     public DefectSourceType getSourceType() {

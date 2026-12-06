@@ -19,6 +19,8 @@ import ir.negahdar.heli.defect.model.DeferredFault;
 import ir.negahdar.heli.defect.model.DeferredFaultDto;
 import ir.negahdar.heli.defect.model.DeferredFaultStatus;
 import ir.negahdar.heli.defect.model.DeferredReasonType;
+import ir.negahdar.heli.defect.model.Form13Record;
+import ir.negahdar.heli.defect.model.Form13Status;
 import ir.negahdar.heli.defect.model.MostSeriousDto;
 import ir.negahdar.heli.defect.model.RecurringDefect;
 import ir.negahdar.heli.defect.model.RecurringDefectDto;
@@ -32,10 +34,12 @@ import ir.negahdar.heli.defect.model.TiFindingDto;
 import ir.negahdar.heli.defect.model.TiFindingRequest;
 import ir.negahdar.heli.defect.repository.DefectRepository;
 import ir.negahdar.heli.defect.repository.DeferredFaultRepository;
+import ir.negahdar.heli.defect.repository.Form13RecordRepository;
 import ir.negahdar.heli.defect.repository.RecurringDefectRepository;
 import ir.negahdar.heli.defect.repository.RelatedActionRepository;
 import ir.negahdar.heli.defect.repository.TiFindingRepository;
 import ir.negahdar.heli.defect.service.DefectService;
+import ir.negahdar.heli.unititem.model.Asset;
 import ir.negahdar.heli.unititem.service.AssetService;
 import ir.negahdar.heli.workorder.model.WorkOrderDto;
 import ir.negahdar.heli.workorder.service.WorkOrderService;
@@ -55,6 +59,7 @@ public class DefectServiceImpl implements DefectService {
     private final RelatedActionRepository relatedActionRepository;
     private final TiFindingRepository tiFindingRepository;
     private final DeferredFaultRepository deferredFaultRepository;
+    private final Form13RecordRepository form13RecordRepository;
     private final AssetService assetService;
     private final ComponentService componentService;
     private final WorkOrderService workOrderService;
@@ -64,6 +69,7 @@ public class DefectServiceImpl implements DefectService {
                              RelatedActionRepository relatedActionRepository,
                              TiFindingRepository tiFindingRepository,
                              DeferredFaultRepository deferredFaultRepository,
+                             Form13RecordRepository form13RecordRepository,
                              AssetService assetService,
                              ComponentService componentService,
                              WorkOrderService workOrderService) {
@@ -72,6 +78,7 @@ public class DefectServiceImpl implements DefectService {
         this.relatedActionRepository = relatedActionRepository;
         this.tiFindingRepository = tiFindingRepository;
         this.deferredFaultRepository = deferredFaultRepository;
+        this.form13RecordRepository = form13RecordRepository;
         this.assetService = assetService;
         this.componentService = componentService;
         this.workOrderService = workOrderService;
@@ -125,6 +132,10 @@ public class DefectServiceImpl implements DefectService {
         defect.setSourceType(request.sourceType());
         defect.setSourceId(request.sourceId());
         defect.setGrounding(request.grounding() != null && request.grounding());
+        // Form -13: the new defect attaches to the NEWEST open -13 of the
+        // asset (auto-created when none is open). Due-transfer defects
+        // come through this same path, so they land on the -13 too.
+        defect.setForm13(openForm13For(defect.getAsset()));
         defect.setCreatedAt(LocalDateTime.now());
         Defect saved = defectRepository.save(defect);
         // Phase E (CH-28): count repetitions and, on the 3rd occurrence,
@@ -457,15 +468,21 @@ public class DefectServiceImpl implements DefectService {
             throw new InvalidStateException("Only an OPEN, IN_PROGRESS or DEFERRED fault can be carried forward: " + id);
         }
         // Explicit "CF" closeout: record the carry-forward, then re-enter the
-        // whole Fault Information Block as a new -13-1 fault.
+        // whole Fault Information Block as a new -13-1 fault. The new fault
+        // keeps the exact same title/name (one name — no rename); only its
+        // -13 changes: it goes to the NEXT -13, never the one it came from,
+        // so the old -13 can wind down while the newest one is active.
         LocalDate carriedFrom = request != null && request.carriedFromDate() != null
                 ? request.carriedFromDate() : LocalDate.now();
         String reason = request != null ? request.reason() : null;
         componentService.recordCarryForward(defect, reason, carriedFrom, CarryForwardStatus.OPEN);
         Defect next = copyForReEntry(defect);
+        next.setForm13(nextForm13ForCarryForward(defect));
+        Defect savedNext = defectRepository.save(next);
         defect.setStatus(DefectStatus.CARRIED_FORWARD);
+        defect.setCarriedForwardTo(savedNext);
         defectRepository.save(defect);
-        return toDto(defectRepository.save(next));
+        return toDto(savedNext);
     }
 
     @Override
@@ -480,6 +497,9 @@ public class DefectServiceImpl implements DefectService {
         String note = "Re-entered from DA Form 2408-14-1 deferral #" + deferred.getId();
         next.setDescription(original.getDescription() == null || original.getDescription().isBlank()
                 ? note : note + ": " + original.getDescription());
+        // The re-entered fault is live work again: it goes to the NEWEST
+        // open -13 of the asset (auto-created when none is open).
+        next.setForm13(openForm13For(next.getAsset()));
         next = defectRepository.save(next);
         deferred.setStatus(DeferredFaultStatus.RE_ENTERED);
         deferred.setReEnteredFault(next);
@@ -521,6 +541,60 @@ public class DefectServiceImpl implements DefectService {
         next.setGrounding(source.getGrounding());
         next.setCreatedAt(LocalDateTime.now());
         return next;
+    }
+
+    /**
+     * The -13 a new defect attaches to: the NEWEST open -13 of the asset,
+     * auto-created when none is open. New defects (manual entry, single
+     * report, due-transfer, -14-1 re-entry) always land here.
+     * Note: this uses the Form13RecordRepository directly instead of
+     * Form13Service — Form13ServiceImpl.addDefects calls back into this
+     * DefectService, so depending on Form13Service here would be a
+     * constructor cycle.
+     */
+    private Form13Record openForm13For(Asset asset) {
+        if (asset == null) {
+            return null;
+        }
+        return form13RecordRepository
+                .findFirstByAssetIdAndStatusOrderByIdDesc(asset.getId(), Form13Status.OPEN)
+                .orElseGet(() -> {
+                    Form13Record created = new Form13Record();
+                    created.setAsset(asset);
+                    created.setStatus(Form13Status.OPEN);
+                    created.setOpenedDate(LocalDate.now());
+                    created.setCreatedAt(LocalDateTime.now());
+                    return form13RecordRepository.save(created);
+                });
+    }
+
+    /**
+     * The -13 a carried-forward defect re-enters on. It must be a
+     * DIFFERENT, newer -13 than the one the defect came from: when the
+     * newest open -13 is the defect's own -13, the next -13 is opened
+     * first (on demand); when a newer one already exists — a previous
+     * carry-forward opened it — the defect joins that one. The old -13
+     * stays OPEN until its remaining defects are dispositioned.
+     */
+    private Form13Record nextForm13ForCarryForward(Defect defect) {
+        if (defect.getAsset() == null) {
+            return null;
+        }
+        Form13Record current = defect.getForm13();
+        Form13Record newest = form13RecordRepository
+                .findFirstByAssetIdAndStatusOrderByIdDesc(defect.getAsset().getId(), Form13Status.OPEN)
+                .orElse(null);
+        if (newest != null && (current == null || !newest.getId().equals(current.getId()))) {
+            return newest;
+        }
+        Form13Record next = new Form13Record();
+        next.setAsset(defect.getAsset());
+        next.setStatus(Form13Status.OPEN);
+        next.setOpenedDate(LocalDate.now());
+        next.setRemarks("Opened by carrying forward defect #" + defect.getId()
+                + (current == null ? "" : " from Form 13 #" + current.getId()));
+        next.setCreatedAt(LocalDateTime.now());
+        return form13RecordRepository.save(next);
     }
 
     private Defect findDefect(Long id) {
