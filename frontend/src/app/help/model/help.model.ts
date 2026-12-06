@@ -37,5 +37,7 @@ export const FORM_CODES: { code: string; label: string }[] = [
   { code: 'DIRECTIVES', label: 'Directives' },
   { code: 'PRINT_FORMS', label: 'Print Forms' },
   { code: 'CANNIBALIZATION', label: 'Cannibalization' },
-  { code: 'CARRY_FORWARD', label: 'Carry Forward' }
+  { code: 'CARRY_FORWARD', label: 'Carry Forward' },
+  { code: 'TEST_RECORDS', label: 'Test Records' },
+  { code: 'LIFE_EXTENSIONS', label: 'Life Extensions' }
 ];

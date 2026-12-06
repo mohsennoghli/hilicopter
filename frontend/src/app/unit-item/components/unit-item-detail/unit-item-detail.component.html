@@ -229,6 +229,7 @@
         <span>Recurring Defects (Form -14)</span><span class="count-badge">{{ recurringDefects.length }}</span><span class="chev">{{ openSection === 'recurring' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'recurring'">
+        <app-help-button [formCode]="'FORM_14'"></app-help-button>
         <table *ngIf="recurringDefects.length">
           <thead>
             <tr><th>Failure Mode</th><th>ATA</th><th>Occurrences</th><th>Window (segments)</th><th>Status</th></tr>
@@ -276,6 +277,7 @@
         <span>Maintenance Programs (Form -16)</span><span class="count-badge">{{ programs.length }}</span><span class="chev">{{ openSection === 'programs' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'programs'">
+        <app-help-button [formCode]="'FORM_16'"></app-help-button>
         <button type="button" class="btn-new" (click)="startCreateProgram()">+ New Program</button>
         <table *ngIf="programs.length">
           <thead>
@@ -365,6 +367,7 @@
         <span>Carry Forward Items</span><span class="count-badge">{{ carryForwards.length }}</span><span class="chev">{{ openSection === 'carry-forwards' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'carry-forwards'">
+        <app-help-button [formCode]="'CARRY_FORWARD'"></app-help-button>
         <table *ngIf="carryForwards.length">
           <thead>
             <tr><th>Defect</th><th>Reason</th><th>Symbol</th><th>Status</th><th>Carried From</th></tr>
@@ -439,6 +442,7 @@
         <span>Modifications (Form -5)</span><span class="count-badge">{{ modifications.length }}</span><span class="chev">{{ openSection === 'modifications' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'modifications'">
+        <app-help-button [formCode]="'FORM_5'"></app-help-button>
         <table *ngIf="modifications.length">
           <thead>
             <tr><th>Number</th><th>Title</th><th>MWO Reference</th><th>Compliance</th><th>Applied Date</th></tr>
@@ -576,6 +580,7 @@
         <span>Cannibalization</span><span class="count-badge">{{ cannibalizations.length }}</span><span class="chev">{{ openSection === 'cannibalizations' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'cannibalizations'">
+        <app-help-button [formCode]="'CANNIBALIZATION'"></app-help-button>
         <button type="button" class="btn-new" (click)="startCreateCannibalization()">+ New Cannibalization</button>
         <table *ngIf="cannibalizations.length">
           <thead>

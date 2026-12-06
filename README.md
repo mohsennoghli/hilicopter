@@ -231,7 +231,7 @@ helicopter-maintenance-skeleton/
 - `workorder` — حکم کار (2408) با چرخه وضعیت اعتبارسنجی‌شده + رکورد تست و بازرسی TI (بدون تست قبول‌شده، VERIFIED نمی‌شود) + صفحه جزئیات حکم کار (خطوط وظیفه، قطعات، خرابی‌های مرتبط، تست‌ها، CRS)
 - `component` — قطعات سریال‌دار و عمر‌دار، کنیبالیزیشن، Carry Forward، تمدید عمر قطعات
 - `user` — کاربران سامانه
-- `help` — متن راهنمای هر فرم (مایگریشن V13): جدول `form_helps` با یک ردیف برای هر کد فرم (17 کد: UNIT_ITEM ،DEFECT ،WORK_ORDER ،FORM_12 ،FORM_13 ،FORM_14 ،FORM_16 ،FORM_18 ،FORM_5 ،REFERENCES ،INSPECTION_ITEMS ،INSPECTION_TEMPLATES ،ACTIVITY_CARDS ،DIRECTIVES ،PRINT_FORMS ،CANNIBALIZATION ،CARRY_FORWARD) + صفحه مدیریت «Form Help» در نوار بالا و دکمه «Help» در سربرگ 17 صفحه اصلی؛ متن‌های اولیه (seed) در V13 از روال‌های سند آموزشی آمده‌اند. هنوز احراز هویت/نقش ندارد (Milestone 2) — صفحه مدیریت فعلاً برای همه باز است.
+- `help` — متن راهنمای هر فرم (مایگریشن V13 و V14): جدول `form_helps` با یک ردیف برای هر کد فرم (19 کد: UNIT_ITEM ،DEFECT ،WORK_ORDER ،FORM_12 ،FORM_13 ،FORM_14 ،FORM_16 ،FORM_18 ،FORM_5 ،REFERENCES ،INSPECTION_ITEMS ،INSPECTION_TEMPLATES ،ACTIVITY_CARDS ،DIRECTIVES ،PRINT_FORMS ،CANNIBALIZATION ،CARRY_FORWARD ،TEST_RECORDS ،LIFE_EXTENSIONS) + صفحه مدیریت «Form Help» در نوار بالا و دکمه «Help» در سربرگ 19 صفحه اصلی و در 5 بخش صفحه جزئیات بالگرد (14- ،16- ،5- ، کنیبالیزیشن، Carry Forward)؛ متن‌های اولیه (seed) در V13 و V14 از روال‌های سند آموزشی آمده‌اند. هنوز احراز هویت/نقش ندارد (Milestone 2) — صفحه مدیریت فعلاً برای همه باز است.
 - `common` — پیکربندی، خطاها، و چیزهای مشترک بین ماژول‌ها
 
 ### اصول رعایت‌شده

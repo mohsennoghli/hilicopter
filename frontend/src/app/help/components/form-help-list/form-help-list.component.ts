@@ -11,7 +11,7 @@ interface FormHelpRow {
 }
 
 /**
- * Admin page for the form help texts: all 17 form codes in a table,
+ * Admin page for the form help texts: all 19 form codes in a table,
  * rows without help marked Missing, and an editor modal per row.
  * There is no delete — a help text is only ever written or rewritten.
  */

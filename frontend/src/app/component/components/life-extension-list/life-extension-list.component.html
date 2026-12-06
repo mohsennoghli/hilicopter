@@ -8,6 +8,7 @@
 
 <div class="list-actions">
   <button type="button" (click)="startCreate()">+ New Life Extension</button>
+  <app-help-button [formCode]="'LIFE_EXTENSIONS'"></app-help-button>
 </div>
 
 <table *ngIf="!loading && !error">
