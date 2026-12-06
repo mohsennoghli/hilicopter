@@ -1,6 +1,7 @@
 package ir.negahdar.heli.defect;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -10,6 +11,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -45,10 +50,12 @@ public class Defect {
     private String ataChapter;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = true, name = "status_symbol")
     private StatusSymbol statusSymbol;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = true)
     private DefectStatus status;
 
@@ -71,18 +78,21 @@ public class Defect {
     // ---- DA Form 2408-13-1, Fault Information Block, Part I ----
     // Codes come from DA Pam 95-4 Tables 1-4 to 1-9 (Sep 2026 form).
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "when_discovered")
     private WhenDiscoveredCode whenDiscovered;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "how_recognized")
     private HowRecognizedCode howRecognized;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = MalfunctionEffectCodeConverter.class)
     @Column(name = "malfunction_effect")
     private MalfunctionEffectCode malfunctionEffect;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "system_code")
     private SystemCode systemCode;
 
@@ -107,6 +117,7 @@ public class Defect {
     // Correcting Information. A fault is corrected only when the action is
     // complete and, for X / circled X, an independent TI signs "Insp OK".
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "action_code")
     private MaintenanceActionCode actionCode;
 
@@ -117,6 +128,7 @@ public class Defect {
     private String correctedBy;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "correcting_category")
     private MaintenanceCategory correctingCategory;
 

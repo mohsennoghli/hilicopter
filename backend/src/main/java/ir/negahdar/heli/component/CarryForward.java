@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDate;
 import ir.negahdar.heli.defect.Defect;
 import ir.negahdar.heli.unititem.Asset;
@@ -38,10 +40,12 @@ public class CarryForward {
     private LocalDate carriedFromDate;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = true, name = "status_symbol")
     private StatusSymbol statusSymbol;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = true)
     private CarryForwardStatus status;
 
