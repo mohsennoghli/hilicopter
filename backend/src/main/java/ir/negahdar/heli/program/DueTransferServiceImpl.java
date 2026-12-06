@@ -148,6 +148,6 @@ public class DueTransferServiceImpl implements DueTransferService {
                 StatusSymbol.X, DefectStatus.OPEN, "Due Transfer",
                 asset.getTotalHours(), asset.getTotalCycles(), today, null,
                 null, null, null, null, null, null, null, null, null,
-                sourceType, sourceId);
+                sourceType, sourceId, true); // Red X grounds the aircraft
     }
 }
