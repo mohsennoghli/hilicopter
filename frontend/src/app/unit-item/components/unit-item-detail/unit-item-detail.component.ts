@@ -1001,9 +1001,24 @@ export class UnitItemDetailComponent implements OnInit {
     return bits.length ? bits.join(' / ') : '—';
   }
 
-  /** URL of the reference file; opened in a new browser tab (CH-09). */
-  referenceFileUrl(referenceId: number): string {
-    return this.programService.referenceFileUrl(referenceId);
+  /** Reference whose stored file is open in the viewer modal. */
+  viewingReference: Reference | null = null;
+
+  /**
+   * Open a reference from the inspections grid in the in-app viewer when
+   * it has a stored file; open its source link instead when it has none.
+   */
+  openReferenceFile(referenceId: number): void {
+    this.programService.getReference(referenceId).subscribe(
+      ref => {
+        if (ref.hasFile) {
+          this.viewingReference = ref;
+        } else if (ref.sourceUrl) {
+          window.open(ref.sourceUrl, '_blank', 'noopener');
+        }
+      },
+      () => { /* backend unreachable: leave the row as-is */ }
+    );
   }
 
   /** Whether the inspection's due has passed (due-time changes need authorization). */

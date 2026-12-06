@@ -28,6 +28,7 @@ import { FlightRecordSearchComponent } from './flight/components/flight-record-s
 import { HelpButtonComponent } from './help/components/help-button/help-button.component';
 import { FormHelpListComponent } from './help/components/form-help-list/form-help-list.component';
 import { PaginationComponent } from './shared/components/pagination/pagination.component';
+import { ReferenceFileViewerComponent } from './shared/components/reference-file-viewer/reference-file-viewer.component';
 
 const routes: Routes = [
   { path: '', component: UnitItemListComponent },
@@ -79,7 +80,8 @@ const routes: Routes = [
     FlightRecordSearchComponent,
     HelpButtonComponent,
     FormHelpListComponent,
-    PaginationComponent
+    PaginationComponent,
+    ReferenceFileViewerComponent
   ],
   imports: [
     BrowserModule,

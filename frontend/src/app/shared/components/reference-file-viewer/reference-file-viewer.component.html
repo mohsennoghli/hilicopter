@@ -1,0 +1,19 @@
+<div class="modal-overlay" *ngIf="reference" (click)="close()">
+  <div class="modal-dialog viewer-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>{{ reference.fileName || reference.referenceCode }}</h2>
+      <button type="button" class="modal-close" (click)="close()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body viewer-body">
+      <div *ngIf="kind === 'loading'" class="loading">Loading file...</div>
+      <div *ngIf="kind === 'error'" class="error">{{ error }}</div>
+      <img *ngIf="kind === 'image'" [src]="safeUrl" [alt]="reference.fileName || reference.referenceCode">
+      <embed *ngIf="kind === 'pdf'" [src]="safeUrl" type="application/pdf">
+      <div *ngIf="kind === 'text'">
+        <p class="empty">Preview not available — the stored file is not a PDF or image. The stored text is shown below.</p>
+        <pre>{{ textContent }}</pre>
+        <p><a *ngIf="downloadUrl" [href]="downloadUrl" [download]="(reference.fileName || 'reference') + '.txt'">Download text</a></p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -342,7 +342,7 @@
             <tr *ngFor="let i of inspections">
               <td>{{ i.title }}</td>
               <td class="nowrap">
-                <a *ngIf="i.referenceId" [href]="referenceFileUrl(i.referenceId)" target="_blank" rel="noopener">{{ i.referenceCode }}</a>
+                <button *ngIf="i.referenceId" type="button" class="link-btn" (click)="openReferenceFile(i.referenceId)">{{ i.referenceCode }}</button>
                 <span *ngIf="!i.referenceId">{{ i.referenceCode || '—' }}</span>
               </td>
               <td>{{ i.visitType || '—' }}</td>
@@ -931,3 +931,5 @@
     </div>
   </div>
 </div>
+
+<app-reference-file-viewer *ngIf="viewingReference" [reference]="viewingReference" (closed)="viewingReference = null"></app-reference-file-viewer>

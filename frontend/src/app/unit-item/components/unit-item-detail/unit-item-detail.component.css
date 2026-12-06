@@ -124,3 +124,14 @@
 /* Multi-defect entry on Form -13: one block per defect row. */
 .modal-body .defect-row-block { border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; }
 .modal-body .defect-row-block h3 { margin: 0 0 8px 0; }
+
+/* Button that reads as a link (reference code in the inspections grid). */
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--camp-accent-dark);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font-size: inherit;
+}

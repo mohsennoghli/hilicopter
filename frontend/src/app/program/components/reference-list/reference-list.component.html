@@ -21,8 +21,9 @@
       <td>{{ r.fileName }}</td>
       <td>{{ r.fileSummary }}</td>
       <td>
-        <a *ngIf="r.hasFile" [href]="fileUrl(r)" target="_blank" rel="noopener">View file</a>
-        <span *ngIf="!r.hasFile">—</span>
+        <button *ngIf="r.hasFile" type="button" (click)="openViewer(r)">View</button>
+        <a *ngIf="!r.hasFile && r.sourceUrl" [href]="r.sourceUrl" target="_blank" rel="noopener">Open link</a>
+        <span *ngIf="!r.hasFile && !r.sourceUrl" title="No file uploaded">—</span>
       </td>
       <td>
         <span class="row-actions">
@@ -69,3 +70,5 @@
     </div>
   </div>
 </div>
+
+<app-reference-file-viewer *ngIf="viewing" [reference]="viewing" (closed)="viewing = null"></app-reference-file-viewer>

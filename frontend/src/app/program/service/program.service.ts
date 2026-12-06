@@ -52,6 +52,10 @@ export class ProgramService {
     return this.http.get<Reference[]>(`${this.base}/references`);
   }
 
+  getReference(id: number): Observable<Reference> {
+    return this.http.get<Reference>(`${this.base}/references/${id}`);
+  }
+
   createReference(r: Partial<Reference>): Observable<Reference> {
     return this.http.post<Reference>(`${this.base}/references`, r);
   }
@@ -70,8 +74,9 @@ export class ProgramService {
     return this.http.post<Reference>(`${this.base}/references/${id}/file`, form);
   }
 
-  referenceFileUrl(id: number): string {
-    return `${this.base}/references/${id}/file`;
+  /** Raw stored bytes, for the in-app file viewer (magic-byte checked there). */
+  downloadReferenceFile(id: number): Observable<Blob> {
+    return this.http.get(`${this.base}/references/${id}/file`, { responseType: 'blob' });
   }
 
   getInspectionItems(): Observable<InspectionItem[]> {

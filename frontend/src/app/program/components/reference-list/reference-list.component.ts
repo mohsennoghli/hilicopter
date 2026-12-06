@@ -23,6 +23,8 @@ export class ReferenceListComponent implements OnInit {
   form: Partial<Reference> = this.emptyForm();
   /** File chosen in the edit modal; uploaded after the metadata is saved. */
   chosenFile: File | null = null;
+  /** Reference whose stored file is open in the viewer modal. */
+  viewing: Reference | null = null;
 
   constructor(private programService: ProgramService) { }
 
@@ -102,6 +104,11 @@ export class ReferenceListComponent implements OnInit {
     );
   }
 
+  /** Open the stored file in the in-app viewer (magic-byte checked there). */
+  openViewer(r: Reference): void {
+    this.viewing = r;
+  }
+
   /** Delete only after confirmation, and only when the reference is unused (CH-36). */
   deleteReference(r: Reference): void {
     if (!confirm('Delete reference ' + r.referenceCode + '?')) { return; }
@@ -111,10 +118,5 @@ export class ReferenceListComponent implements OnInit {
       () => { this.saved = 'Reference deleted.'; this.load(); },
       err => { this.error = (err && err.error && err.error.message) || 'Failed to delete reference.'; }
     );
-  }
-
-  /** URL of the stored file; opened in a new browser tab (CH-09). */
-  fileUrl(r: Reference): string {
-    return this.programService.referenceFileUrl(r.id);
   }
 }
