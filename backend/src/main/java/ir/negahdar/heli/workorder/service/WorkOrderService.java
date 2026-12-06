@@ -28,7 +28,7 @@ public interface WorkOrderService {
      * server-generated WO-XXXX number. The caller (DefectService) links
      * the fault to the order and moves the fault to IN_PROGRESS.
      */
-    WorkOrderDto createForDefect(ir.negahdar.heli.defect.Defect defect);
+    WorkOrderDto createForDefect(Defect defect);
 
     /**
      * Phase D (CH-24): "send to shop" — record the shop (free text, phase 1

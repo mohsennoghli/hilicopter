@@ -93,7 +93,7 @@ public interface DefectService {
      * A fault that already has a work order, or is CLOSED, CARRIED_FORWARD
      * or IN_14, cannot be converted.
      */
-    ir.negahdar.heli.workorder.WorkOrderDto createWorkOrderForDefect(Long id);
+    WorkOrderDto createWorkOrderForDefect(Long id);
 
     /**
      * Carry a fault forward: the old fault is closed with an explicit "CF"

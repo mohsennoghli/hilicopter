@@ -234,7 +234,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         // The defect -> work-order link lives on defects (work_order_id);
         // show the linked fault in the list so a WO created from a defect
         // is recognisable as the work-order inbox entry for that fault.
-        ir.negahdar.heli.defect.Defect linked = defectRepository.findByWorkOrderId(o.getId())
+        Defect linked = defectRepository.findByWorkOrderId(o.getId())
                 .stream().findFirst().orElse(null);
         return new WorkOrderDto(o.getId(), o.getWoNumber(), o.getAsset().getId(),
                 o.getAsset().getCode(),
