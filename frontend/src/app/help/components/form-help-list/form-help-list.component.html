@@ -1,5 +1,5 @@
 <div class="page-head">
-  <h1>Form Help</h1>
+  <h1 class="icon-title"><app-icon name="help-circle"></app-icon>Form Help</h1>
   <p>Write the help text shown by the Help button on each page. One row per form — a row marked Missing has no help text yet.</p>
 </div>
 
@@ -44,10 +44,10 @@
       <div *ngIf="error" class="error">{{ error }}</div>
       <form (ngSubmit)="save()">
         <label>Title
-          <input type="text" [(ngModel)]="formTitle" name="formTitle">
+          <input type="text" [(ngModel)]="formTitle" name="formTitle" dir="rtl">
         </label>
         <label>Body
-          <textarea [(ngModel)]="formBody" name="formBody" rows="12"></textarea>
+          <textarea [(ngModel)]="formBody" name="formBody" rows="12" dir="rtl"></textarea>
         </label>
         <div class="form-actions">
           <button type="submit" [disabled]="saving">Save</button>

@@ -1,4 +1,4 @@
-<h1>Life Extensions</h1>
+<h1 class="icon-title"><app-icon name="clock"></app-icon>Life Extensions</h1>
 <p>Life-limited parts (TC/RC/CC) may only be extended with engineering-authority approval, and the extension is recorded on the part’s 2408-16 history. The extension record keeps the previous limit as history; on approval, the new limit is applied to the part itself.</p>
 <p><strong>Approval rule:</strong> a life extension is not a routine unit-level action — it requires an AMCOM directive and approval by the AMCOM engineering/airworthiness authority. Approval requires the AMCOM directive number (authorityReference) and the ENGINEERING_ORDER basis.</p>
 
@@ -7,7 +7,7 @@
 <div *ngIf="saved" class="saved">{{ saved }}</div>
 
 <div class="list-actions">
-  <button type="button" (click)="startCreate()">+ New Life Extension</button>
+  <button type="button" (click)="startCreate()"><app-icon name="plus"></app-icon>New Life Extension</button>
   <app-help-button [formCode]="'LIFE_EXTENSIONS'"></app-help-button>
 </div>
 

@@ -1,6 +1,6 @@
-<h1>Work Orders</h1>
+<h1 class="icon-title"><app-icon name="wrench"></app-icon>Work Orders</h1>
 <app-help-button [formCode]="'WORK_ORDER'"></app-help-button>
-<p><a routerLink="/work-orders/new">+ New Work Order</a></p>
+<p><a routerLink="/work-orders/new" class="icon-link"><app-icon name="plus"></app-icon>New Work Order</a></p>
 
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>

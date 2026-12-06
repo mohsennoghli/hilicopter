@@ -22,7 +22,7 @@
         </dd>
       </div>
     </dl>
-    <a class="print-btn" [routerLink]="['/unit-items', item.id, 'print']">🖨 Print Forms</a>
+    <a class="print-btn" [routerLink]="['/unit-items', item.id, 'print']"><app-icon name="printer"></app-icon> Print Forms</a>
   </div>
 
   <!-- CAMP AHM KPI grid for this aircraft. -->
@@ -78,7 +78,7 @@
 </div>
 
 <div *ngIf="item" class="card">
-  <h2>Assemblies</h2>
+  <h2 class="icon-title"><app-icon name="box"></app-icon>Assemblies</h2>
   <ul class="tree">
     <ng-container *ngFor="let a of item.assemblies">
       <ng-container *ngTemplateOutlet="node; context: { $implicit: a }"></ng-container>
@@ -100,7 +100,7 @@
 
 <!-- Engines (CC-02): engine 1 always, engine 2 on twin-engine types. -->
 <div *ngIf="item" class="card">
-  <h2>Engines</h2>
+  <h2 class="icon-title"><app-icon name="gauge"></app-icon>Engines</h2>
   <table *ngIf="engines.length">
     <thead>
       <tr><th>Engine</th><th>Serial Number</th><th>Total Hours</th><th>Total Cycles</th></tr>
@@ -122,8 +122,8 @@
      sub-item; clicking a sub-item opens its form. -->
 <div *ngIf="item" class="card">
   <div class="tabs">
-    <button [class.active]="activeTab === 'logbook'" (click)="setTab('logbook')">Log Book</button>
-    <button [class.active]="activeTab === 'history'" (click)="setTab('history')">Historical</button>
+    <button [class.active]="activeTab === 'logbook'" (click)="setTab('logbook')"><app-icon name="book"></app-icon>Log Book</button>
+    <button [class.active]="activeTab === 'history'" (click)="setTab('history')"><app-icon name="clock"></app-icon>Historical</button>
   </div>
 
   <!-- ============ LOG BOOK — current state and open work ============ -->
@@ -131,7 +131,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('logbook-entries')">
-        <span>Log Book Entries</span><span class="count-badge">{{ logbook.length }}</span><span class="chev">{{ openSection === 'logbook-entries' ? '▾' : '▸' }}</span>
+        <app-icon name="book"></app-icon><span>Log Book Entries</span><span class="count-badge">{{ logbook.length }}</span><span class="chev">{{ openSection === 'logbook-entries' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'logbook-entries'">
         <table *ngIf="logbook.length">
@@ -155,10 +155,10 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('flight-records')">
-        <span>Aviator and Flight Record (Form 12-2408)</span><span class="count-badge">{{ flightRecords.length }}</span><span class="chev">{{ openSection === 'flight-records' ? '▾' : '▸' }}</span>
+        <app-icon name="plane"></app-icon><span>Aviator and Flight Record (Form 12-2408)</span><span class="count-badge">{{ flightRecords.length }}</span><span class="chev">{{ openSection === 'flight-records' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'flight-records'">
-        <button type="button" class="btn-new" (click)="startCreateFlightRecord()">+ New Flight Record</button>
+        <button type="button" class="btn-new" (click)="startCreateFlightRecord()"><app-icon name="plus"></app-icon>New Flight Record</button>
         <p *ngIf="endDayMessage" class="empty">{{ endDayMessage }}</p>
         <table *ngIf="flightRecords.length">
           <thead>
@@ -188,17 +188,17 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('defects-open')">
-        <span>Form 13-2408 — Aircraft Status Record</span><span class="count-badge">{{ form13DefectCount }}</span><span class="chev">{{ openSection === 'defects-open' ? '▾' : '▸' }}</span>
+        <app-icon name="file-text"></app-icon><span>Form 13-2408 — Aircraft Status Record</span><span class="count-badge">{{ form13DefectCount }}</span><span class="chev">{{ openSection === 'defects-open' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'defects-open'">
         <app-help-button [formCode]="'FORM_13'"></app-help-button>
-        <a class="btn-new" [routerLink]="['/defects/new']" [queryParams]="{ assetId: item.id }">+ Report New Defect</a>
-        <button type="button" class="btn-new" (click)="runDueCheck()">Run Due Check</button>
+        <a class="btn-new" [routerLink]="['/defects/new']" [queryParams]="{ assetId: item.id }"><app-icon name="plus"></app-icon>Report New Defect</a>
+        <button type="button" class="btn-new" (click)="runDueCheck()"><app-icon name="refresh"></app-icon>Run Due Check</button>
         <p *ngIf="dueCheckMessage" class="empty">{{ dueCheckMessage }}</p>
         <div *ngFor="let r of form13s; let i = index" class="form13-block">
           <p class="empty">Form 13 #{{ r.id }} — {{ r.status }} — opened {{ r.openedDate }}<span *ngIf="r.remarks"> — {{ r.remarks }}</span><span *ngIf="i === 0"> (newest — active)</span></p>
           <p class="empty">Open: {{ r.openCount }} · Corrected via work order: {{ r.correctedViaWorkOrderCount }} · Transferred to -14: {{ r.transferredTo14Count }} · Closed: {{ r.closedCount }}</p>
-          <button type="button" class="btn-new" *ngIf="i === 0" (click)="startAddDefects(r)">+ Add Defects</button>
+          <button type="button" class="btn-new" *ngIf="i === 0" (click)="startAddDefects(r)"><app-icon name="plus"></app-icon>Add Defects</button>
           <button type="button" class="btn-new" (click)="closeForm13(r)" [disabled]="hasUndispositioned(r)">Close Form 13</button>
           <p *ngIf="hasUndispositioned(r)" class="empty">Close is available when every defect has a disposition (corrected via work order, transferred to -14, or carried forward to the next Form 13). Still open: {{ undispositionedTitles(r) }}.</p>
           <p *ngIf="i > 0" class="empty">This Form 13 is winding down — new defects go to the newest open Form 13.</p>
@@ -222,14 +222,14 @@
         </div>
         <div *ngIf="form13s.length === 0">
           <p class="empty">No open Form 13 for this aircraft yet.</p>
-          <button type="button" class="btn-new" (click)="openForm13()">Open Form 13</button>
+          <button type="button" class="btn-new" (click)="openForm13()"><app-icon name="plus"></app-icon>Open Form 13</button>
         </div>
       </div>
     </div>
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('recurring')">
-        <span>Recurring Defects (Form -14)</span><span class="count-badge">{{ recurringDefects.length }}</span><span class="chev">{{ openSection === 'recurring' ? '▾' : '▸' }}</span>
+        <app-icon name="refresh"></app-icon><span>Recurring Defects (Form -14)</span><span class="count-badge">{{ recurringDefects.length }}</span><span class="chev">{{ openSection === 'recurring' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'recurring'">
         <app-help-button [formCode]="'FORM_14'"></app-help-button>
@@ -253,10 +253,10 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('work-orders-open')">
-        <span>Open Work Orders (2408)</span><span class="count-badge">{{ workOrdersOpen.length }}</span><span class="chev">{{ openSection === 'work-orders-open' ? '▾' : '▸' }}</span>
+        <app-icon name="wrench"></app-icon><span>Open Work Orders (2408)</span><span class="count-badge">{{ workOrdersOpen.length }}</span><span class="chev">{{ openSection === 'work-orders-open' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'work-orders-open'">
-        <a class="btn-new" [routerLink]="['/work-orders/new']" [queryParams]="{ assetId: item.id }">+ New Work Order</a>
+        <a class="btn-new" [routerLink]="['/work-orders/new']" [queryParams]="{ assetId: item.id }"><app-icon name="plus"></app-icon>New Work Order</a>
         <table *ngIf="workOrdersOpen.length">
           <thead>
             <tr><th>WO No.</th><th>Type</th><th>Priority</th><th>Status</th><th>Station</th></tr>
@@ -277,11 +277,11 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('programs')">
-        <span>Maintenance Programs (Form -16)</span><span class="count-badge">{{ programs.length }}</span><span class="chev">{{ openSection === 'programs' ? '▾' : '▸' }}</span>
+        <app-icon name="calendar"></app-icon><span>Maintenance Programs (Form -16)</span><span class="count-badge">{{ programs.length }}</span><span class="chev">{{ openSection === 'programs' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'programs'">
         <app-help-button [formCode]="'FORM_16'"></app-help-button>
-        <button type="button" class="btn-new" (click)="startCreateProgram()">+ New Program</button>
+        <button type="button" class="btn-new" (click)="startCreateProgram()"><app-icon name="plus"></app-icon>New Program</button>
         <table *ngIf="programs.length">
           <thead>
             <tr><th>Title</th><th>Activity Card</th><th>Visit Type</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th><th>Operations</th></tr>
@@ -309,10 +309,10 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('inspections')">
-        <span>Special Inspections (Form -18)</span><span class="count-badge">{{ inspections.length }}</span><span class="chev">{{ openSection === 'inspections' ? '▾' : '▸' }}</span>
+        <app-icon name="clipboard-check"></app-icon><span>Special Inspections (Form -18)</span><span class="count-badge">{{ inspections.length }}</span><span class="chev">{{ openSection === 'inspections' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'inspections'">
-        <button type="button" class="btn-new" (click)="startCreateInspection()">+ New Inspection</button>
+        <button type="button" class="btn-new" (click)="startCreateInspection()"><app-icon name="plus"></app-icon>New Inspection</button>
         <p *ngIf="inspectionMessage" class="empty">{{ inspectionMessage }}</p>
         <!-- Due Soon — Complete Early (CH-12, OR planning): inspections due
              within 2 days are done today, together with other work. -->
@@ -369,7 +369,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('carry-forwards')">
-        <span>Carry Forward Items</span><span class="count-badge">{{ carryForwards.length }}</span><span class="chev">{{ openSection === 'carry-forwards' ? '▾' : '▸' }}</span>
+        <app-icon name="forward"></app-icon><span>Carry Forward Items</span><span class="count-badge">{{ carryForwards.length }}</span><span class="chev">{{ openSection === 'carry-forwards' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'carry-forwards'">
         <app-help-button [formCode]="'CARRY_FORWARD'"></app-help-button>
@@ -393,7 +393,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('directives')">
-        <span>Directives (AD / SB / SOF / ASAM / MWO)</span><span class="count-badge">{{ directives.length }}</span><span class="chev">{{ openSection === 'directives' ? '▾' : '▸' }}</span>
+        <app-icon name="file-alert"></app-icon><span>Directives (AD / SB / SOF / ASAM / MWO)</span><span class="count-badge">{{ directives.length }}</span><span class="chev">{{ openSection === 'directives' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'directives'">
         <table *ngIf="directives.length">
@@ -420,7 +420,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('history-records')">
-        <span>Historical Records</span><span class="count-badge">{{ history.length }}</span><span class="chev">{{ openSection === 'history-records' ? '▾' : '▸' }}</span>
+        <app-icon name="clock"></app-icon><span>Historical Records</span><span class="count-badge">{{ history.length }}</span><span class="chev">{{ openSection === 'history-records' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'history-records'">
         <table *ngIf="history.length">
@@ -444,7 +444,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('modifications')">
-        <span>Modifications (Form -5)</span><span class="count-badge">{{ modifications.length }}</span><span class="chev">{{ openSection === 'modifications' ? '▾' : '▸' }}</span>
+        <app-icon name="plus-circle"></app-icon><span>Modifications (Form -5)</span><span class="count-badge">{{ modifications.length }}</span><span class="chev">{{ openSection === 'modifications' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'modifications'">
         <app-help-button [formCode]="'FORM_5'"></app-help-button>
@@ -468,7 +468,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('parts')">
-        <span>Parts & Remaining Life (Form -16 / 2408-16)</span><span class="count-badge">{{ parts.length }}</span><span class="chev">{{ openSection === 'parts' ? '▾' : '▸' }}</span>
+        <app-icon name="box"></app-icon><span>Parts & Remaining Life (Form -16 / 2408-16)</span><span class="count-badge">{{ parts.length }}</span><span class="chev">{{ openSection === 'parts' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'parts'">
         <p>Warning when ≤10% of life (hours/cycles) remains, or the calendar life limit falls within 30 days.</p>
@@ -513,7 +513,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('defects-closed')">
-        <span>Closed Defects (Form -13)</span><span class="count-badge">{{ defectsClosed.length }}</span><span class="chev">{{ openSection === 'defects-closed' ? '▾' : '▸' }}</span>
+        <app-icon name="check-circle"></app-icon><span>Closed Defects (Form -13)</span><span class="count-badge">{{ defectsClosed.length }}</span><span class="chev">{{ openSection === 'defects-closed' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'defects-closed'">
         <table *ngIf="defectsClosed.length">
@@ -536,7 +536,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('work-orders-closed')">
-        <span>Completed Work Orders (2408)</span><span class="count-badge">{{ workOrdersClosed.length }}</span><span class="chev">{{ openSection === 'work-orders-closed' ? '▾' : '▸' }}</span>
+        <app-icon name="check-circle"></app-icon><span>Completed Work Orders (2408)</span><span class="count-badge">{{ workOrdersClosed.length }}</span><span class="chev">{{ openSection === 'work-orders-closed' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'work-orders-closed'">
         <table *ngIf="workOrdersClosed.length">
@@ -559,7 +559,7 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('test-records')">
-        <span>Tests & TI Inspection (Form -13-3)</span><span class="count-badge">{{ testRecords.length }}</span><span class="chev">{{ openSection === 'test-records' ? '▾' : '▸' }}</span>
+        <app-icon name="activity"></app-icon><span>Tests & TI Inspection (Form -13-3)</span><span class="count-badge">{{ testRecords.length }}</span><span class="chev">{{ openSection === 'test-records' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'test-records'">
         <table *ngIf="testRecords.length">
@@ -582,11 +582,11 @@
 
     <div class="section">
       <button class="section-head" (click)="toggleSection('cannibalizations')">
-        <span>Cannibalization</span><span class="count-badge">{{ cannibalizations.length }}</span><span class="chev">{{ openSection === 'cannibalizations' ? '▾' : '▸' }}</span>
+        <app-icon name="shuffle"></app-icon><span>Cannibalization</span><span class="count-badge">{{ cannibalizations.length }}</span><span class="chev">{{ openSection === 'cannibalizations' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'cannibalizations'">
         <app-help-button [formCode]="'CANNIBALIZATION'"></app-help-button>
-        <button type="button" class="btn-new" (click)="startCreateCannibalization()">+ New Cannibalization</button>
+        <button type="button" class="btn-new" (click)="startCreateCannibalization()"><app-icon name="plus"></app-icon>New Cannibalization</button>
         <table *ngIf="cannibalizations.length">
           <thead>
             <tr><th>Number</th><th>Part</th><th>Donor</th><th>Receiving</th><th>Status</th></tr>
@@ -846,7 +846,7 @@
           <input type="text" [(ngModel)]="c.name" [name]="'crewName' + ci" placeholder="Name" required>
           <button type="button" (click)="removeCrewRow(ci)">Remove</button>
         </div>
-        <button type="button" (click)="addCrewRow()">+ Add Crew</button>
+        <button type="button" (click)="addCrewRow()"><app-icon name="plus"></app-icon>Add Crew</button>
         <div class="form-actions">
           <button type="submit">Save</button>
           <button type="button" (click)="cancelFlightRecord()">Cancel</button>

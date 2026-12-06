@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { RouterModule, Routes } from '@angular/router';
 
+import { AppIconComponent } from './shared/components/app-icon/app-icon.component';
 import { AppComponent } from './app.component';
 import { UnitItemListComponent } from './unit-item/components/unit-item-list/unit-item-list.component';
 import { UnitItemDetailComponent } from './unit-item/components/unit-item-detail/unit-item-detail.component';
@@ -58,6 +59,7 @@ const routes: Routes = [
 @NgModule({
   declarations: [
     AppComponent,
+    AppIconComponent,
     UnitItemListComponent,
     UnitItemDetailComponent,
     DefectListComponent,

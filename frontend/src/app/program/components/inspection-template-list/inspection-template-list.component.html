@@ -1,4 +1,4 @@
-<h1>Inspection Templates</h1>
+<h1 class="icon-title"><app-icon name="file-text"></app-icon>Inspection Templates</h1>
 <app-help-button [formCode]="'INSPECTION_TEMPLATES'"></app-help-button>
 <p>Which inspection items apply to each helicopter model, with frequency and reference overrides. Applying a template row to a tail number creates the matching Form -18 inspection for that aircraft.</p>
 
@@ -13,7 +13,7 @@
       <option *ngFor="let m of models" [value]="m">{{ m }}</option>
     </select>
   </label>
-  <button type="button" (click)="startCreate()">+ New Inspection Template</button>
+  <button type="button" (click)="startCreate()"><app-icon name="plus"></app-icon>New Inspection Template</button>
 </div>
 
 <table *ngIf="!loading && !error">

@@ -1,4 +1,4 @@
-<h1 *ngIf="w">Work Order — {{ w.woNumber }}</h1>
+<h1 *ngIf="w" class="icon-title"><app-icon name="wrench"></app-icon>Work Order — {{ w.woNumber }}</h1>
 <app-help-button [formCode]="'WORK_ORDER'"></app-help-button>
 <p><a routerLink="/work-orders">← All Work Orders</a></p>
 
@@ -7,7 +7,7 @@
 <div *ngIf="notice" class="notice">{{ notice }}</div>
 
 <div *ngIf="detail && w" class="card">
-  <h2>Work Order Header (DA Form 2407 / 2408)</h2>
+  <h2 class="icon-title"><app-icon name="file-text"></app-icon>Work Order Header (DA Form 2407 / 2408)</h2>
   <table class="kv">
     <tr><th>WO Number</th><td>{{ w.woNumber }}</td></tr>
     <tr><th>Asset</th><td>{{ w.assetCode }}</td></tr>
@@ -33,7 +33,7 @@
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>Task Lines (from Activity Card)</h2>
+  <h2 class="icon-title"><app-icon name="clipboard-list"></app-icon>Task Lines (from Activity Card)</h2>
   <table *ngIf="detail.taskLines.length">
     <thead><tr><th>#</th><th>Task Number</th><th>ATA</th><th>Description</th><th>Reference</th><th>Est. Man-Hours</th><th>Status</th></tr></thead>
     <tbody>
@@ -47,7 +47,7 @@
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>Parts</h2>
+  <h2 class="icon-title"><app-icon name="box"></app-icon>Parts</h2>
   <table *ngIf="detail.parts.length">
     <thead><tr><th>Part Number</th><th>Quantity</th><th>Batch</th><th>Release Cert</th><th>Removed Serial</th><th>Installed Serial</th></tr></thead>
     <tbody>
@@ -61,7 +61,7 @@
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>Linked Defects (Form -13)</h2>
+  <h2 class="icon-title"><app-icon name="alert-triangle"></app-icon>Linked Defects (Form -13)</h2>
   <table *ngIf="detail.defects.length">
     <thead><tr><th>Title</th><th>ATA</th><th>Status Symbol</th><th>Status</th><th>Reported Date</th></tr></thead>
     <tbody>
@@ -75,7 +75,7 @@
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>Test / TI Records</h2>
+  <h2 class="icon-title"><app-icon name="activity"></app-icon>Test / TI Records</h2>
   <table *ngIf="detail.testRecords.length">
     <thead><tr><th>Test Type</th><th>Performed By</th><th>Tested By</th><th>Inspector</th><th>Result</th><th>Test Date</th></tr></thead>
     <tbody>

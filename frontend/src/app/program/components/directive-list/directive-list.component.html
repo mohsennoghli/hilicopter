@@ -1,4 +1,4 @@
-<h1>Directives</h1>
+<h1 class="icon-title"><app-icon name="file-alert"></app-icon>Directives</h1>
 <app-help-button [formCode]="'DIRECTIVES'"></app-help-button>
 <p>Directives — AD, SB, SOF, ASAM and MWO — issued by the airworthiness authority and the manufacturer; compliance is tracked per aircraft and component.</p>
 
@@ -7,7 +7,7 @@
 <div *ngIf="saved" class="saved">{{ saved }}</div>
 
 <div class="list-actions">
-  <button type="button" (click)="startCreate()">+ New Directive</button>
+  <button type="button" (click)="startCreate()"><app-icon name="plus"></app-icon>New Directive</button>
 </div>
 
 <table *ngIf="!loading && !error">

@@ -3,4 +3,10 @@
   white-space: pre-wrap;
   margin: 0;
   line-height: 1.6;
+  text-align: right;
+}
+
+/* Help titles are Persian: right-aligned in the modal head. */
+.modal-head h2 {
+  text-align: right;
 }

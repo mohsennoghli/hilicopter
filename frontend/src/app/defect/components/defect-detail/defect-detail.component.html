@@ -1,4 +1,4 @@
-<h1 *ngIf="d">Defect — {{ d.title }}</h1>
+<h1 *ngIf="d" class="icon-title"><app-icon name="file-text"></app-icon>Defect — {{ d.title }}</h1>
 <app-help-button [formCode]="'DEFECT'"></app-help-button>
 <p *ngIf="d"><a routerLink="/defects">← All Defects</a></p>
 
@@ -7,7 +7,7 @@
 <div *ngIf="notice" class="notice">{{ notice }}</div>
 
 <div *ngIf="detail && d" class="card">
-  <h2>Fault Information Block (DA 2408-13-1)</h2>
+  <h2 class="icon-title"><app-icon name="file-text"></app-icon>Fault Information Block (DA 2408-13-1)</h2>
   <table class="kv">
     <tr><th>Asset</th><td>{{ d.assetCode }}</td></tr>
     <tr><th>Status Symbol</th><td><strong>{{ d.statusSymbol }}</strong></td></tr>
@@ -49,7 +49,7 @@
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>TI Symbol Assignment</h2>
+  <h2 class="icon-title"><app-icon name="check-square"></app-icon>TI Symbol Assignment</h2>
   <p>The Technical Inspector assigns or changes the status symbol as a separate step from reporting the fault. The TI id and date are recorded on the fault.</p>
   <form class="inline-form" (ngSubmit)="saveSymbol()" *ngIf="isOpen">
     <label>Status Symbol *
@@ -65,14 +65,14 @@
 </div>
 
 <div *ngIf="detail && isOpen" class="card">
-  <h2>Work Order</h2>
+  <h2 class="icon-title"><app-icon name="wrench"></app-icon>Work Order</h2>
   <p *ngIf="d.workOrderId">This fault already has work order {{ d.workOrderNumber || ('#' + d.workOrderId) }}.</p>
   <p *ngIf="!d.workOrderId">Convert this fault into a work order: a DRAFT order with an auto-generated WO number is created and linked to the fault, and the fault becomes IN_PROGRESS.</p>
   <div class="form-actions" *ngIf="!d.workOrderId"><button type="button" (click)="createWorkOrder()">Create Work Order</button></div>
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>Related Actions (Form -13-2)</h2>
+  <h2 class="icon-title"><app-icon name="file-text"></app-icon>Related Actions (Form -13-2)</h2>
   <p>Each Form -13-2 has exactly one major fault; each action’s man-hours count toward that major fault. Related actions are never carried forward separately.</p>
   <table *ngIf="detail.relatedActions.length">
     <thead><tr><th>#</th><th>Action</th><th>Action Text</th><th>Performer</th><th>CAT</th><th>MMH</th><th>Symbol Initialled</th><th>Satisfactory</th></tr></thead>
@@ -99,7 +99,7 @@
 </div>
 
 <div *ngIf="detail" class="card">
-  <h2>TI Findings (Form -13-3)</h2>
+  <h2 class="icon-title"><app-icon name="clipboard-check"></app-icon>TI Findings (Form -13-3)</h2>
   <p>QC/TI form — for acceptance, phase-completion, in-process and final inspections. Scheduled inspections and test flights at field level are never recorded on -13-3.</p>
   <table *ngIf="detail.tiFindings.length">
     <thead><tr><th>Organization</th><th>Type</th><th>Context</th><th>Findings</th><th>TI PID</th><th>TI Man-Hours</th><th>Insp OK</th></tr></thead>
@@ -128,7 +128,7 @@
 </div>
 
 <div *ngIf="detail && detail.deferrals.length" class="card">
-  <h2>Deferred Faults (Form -14-1)</h2>
+  <h2 class="icon-title"><app-icon name="forward"></app-icon>Deferred Faults (Form -14-1)</h2>
   <table>
     <thead><tr><th>Reason</th><th>Authorised By</th><th>Authorisation Date</th><th>Re-enter By</th><th>Observed</th><th>Transferred</th><th>Returned</th><th>Transferred By</th><th>Reason Type</th><th>Status</th><th>Re-entered As</th><th></th></tr></thead>
     <tbody>
@@ -144,7 +144,7 @@
 </div>
 
 <div *ngIf="detail && isOpen" class="card gate">
-  <h2>Fix-or-Defer Gate</h2>
+  <h2 class="icon-title"><app-icon name="alert-triangle"></app-icon>Fix-or-Defer Gate</h2>
   <p>Every open defect must reach exactly one of these three outcomes: corrected, deferred (with commander authorization), or carried forward (with a “CF” symbol).</p>
 
   <h3>1) Correct</h3>

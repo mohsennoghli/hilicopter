@@ -17,7 +17,7 @@
 }
 .brand { color: #fff; display: flex; flex-direction: column; line-height: 1.15; }
 .brand:hover { text-decoration: none; }
-.brand-en { font-size: 16px; font-weight: 700; }
+.brand-en { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
 /* Light second-level strip: the main form plus the general base-data forms. */
 .view-strip {
   background: #fff;
@@ -30,6 +30,9 @@
 }
 .section-links { display: flex; gap: 4px; flex-wrap: wrap; }
 .section-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: #33475b;
   padding: 5px 12px;
   border-radius: 4px;

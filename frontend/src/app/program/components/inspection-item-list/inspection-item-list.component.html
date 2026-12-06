@@ -1,4 +1,4 @@
-<h1>Inspection Items</h1>
+<h1 class="icon-title"><app-icon name="check-square"></app-icon>Inspection Items</h1>
 <app-help-button [formCode]="'INSPECTION_ITEMS'"></app-help-button>
 <p>Standard inspection definitions for Form -18 — description, reference and frequency. Form -18 entries pick an item instead of free-typing a title, so the same inspection always has the same title.</p>
 
@@ -7,7 +7,7 @@
 <div *ngIf="saved" class="saved">{{ saved }}</div>
 
 <div class="list-actions">
-  <button type="button" (click)="startCreate()">+ New Inspection Item</button>
+  <button type="button" (click)="startCreate()"><app-icon name="plus"></app-icon>New Inspection Item</button>
 </div>
 
 <table *ngIf="!loading && !error">

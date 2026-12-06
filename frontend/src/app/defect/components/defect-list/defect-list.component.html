@@ -1,5 +1,5 @@
 <div class="page-head">
-  <h1>Defects — Fleet Discrepancies</h1>
+  <h1 class="icon-title"><app-icon name="alert-triangle"></app-icon>Defects — Fleet Discrepancies</h1>
   <p>All defects in one place — a dense table in the CAMP AHM Fleet Discrepancies style.</p>
 </div>
 <div class="list-actions">
@@ -71,7 +71,7 @@
 <p *ngIf="!loading && !error && defects.length === 0" class="empty">No defects found.</p>
 
 <div class="card recurring">
-  <h2>Recurring Defects</h2>
+  <h2 class="icon-title"><app-icon name="refresh"></app-icon>Recurring Defects</h2>
   <table *ngIf="recurring.length">
     <thead>
       <tr>

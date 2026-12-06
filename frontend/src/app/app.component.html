@@ -3,23 +3,23 @@
     <div class="topbar-start">
       <span class="red-bar" aria-hidden="true"></span>
       <a class="brand" routerLink="/">
-        <span class="brand-en">{{ title }}</span>
+        <span class="brand-en"><app-icon name="helicopter"></app-icon>{{ title }}</span>
       </a>
     </div>
   </div>
   <div class="view-strip">
     <nav class="section-links" aria-label="Sections">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Unit Items</a>
-      <a routerLink="/activity-cards" routerLinkActive="active">Activity Cards</a>
-      <a routerLink="/directives" routerLinkActive="active">Directives</a>
-      <a routerLink="/inspection-records" routerLinkActive="active">Inspection Records</a>
-      <a routerLink="/flight-records" routerLinkActive="active">Flight Records</a>
-      <a routerLink="/references" routerLinkActive="active">References</a>
-      <a routerLink="/standard-failures" routerLinkActive="active">Std Failures</a>
-      <a routerLink="/exploded-view-figures" routerLinkActive="active">Exploded Views</a>
-      <a routerLink="/inspection-items" routerLinkActive="active">Inspection Items</a>
-      <a routerLink="/inspection-templates" routerLinkActive="active">Inspection Templates</a>
-      <a routerLink="/form-helps" routerLinkActive="active">Form Help</a>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><app-icon name="grid"></app-icon>Unit Items</a>
+      <a routerLink="/activity-cards" routerLinkActive="active"><app-icon name="clipboard-list"></app-icon>Activity Cards</a>
+      <a routerLink="/directives" routerLinkActive="active"><app-icon name="file-alert"></app-icon>Directives</a>
+      <a routerLink="/inspection-records" routerLinkActive="active"><app-icon name="clipboard-check"></app-icon>Inspection Records</a>
+      <a routerLink="/flight-records" routerLinkActive="active"><app-icon name="plane"></app-icon>Flight Records</a>
+      <a routerLink="/references" routerLinkActive="active"><app-icon name="book"></app-icon>References</a>
+      <a routerLink="/standard-failures" routerLinkActive="active"><app-icon name="alert-triangle"></app-icon>Std Failures</a>
+      <a routerLink="/exploded-view-figures" routerLinkActive="active"><app-icon name="layers"></app-icon>Exploded Views</a>
+      <a routerLink="/inspection-items" routerLinkActive="active"><app-icon name="check-square"></app-icon>Inspection Items</a>
+      <a routerLink="/inspection-templates" routerLinkActive="active"><app-icon name="file-text"></app-icon>Inspection Templates</a>
+      <a routerLink="/form-helps" routerLinkActive="active"><app-icon name="help-circle"></app-icon>Form Help</a>
     </nav>
   </div>
 </header>

@@ -1,4 +1,4 @@
-<h1>Activity Cards</h1>
+<h1 class="icon-title"><app-icon name="clipboard-list"></app-icon>Activity Cards</h1>
 <app-help-button [formCode]="'ACTIVITY_CARDS'"></app-help-button>
 <p>Maintenance work specifications are recorded on activity cards; the aircraft programs (Form -16) come from these cards.</p>
 <p><strong>Reference only:</strong> the 648 seeded cards come from old-revision US Army TM manuals (reference / data-model use only, not airworthiness data), mostly as lineage stand-ins for the Iranian types — each card carries its source document and lineage note.</p>
@@ -8,7 +8,7 @@
 <div *ngIf="saved" class="saved">{{ saved }}</div>
 
 <div class="list-actions">
-  <button type="button" (click)="startCreate()">+ New Activity Card</button>
+  <button type="button" (click)="startCreate()"><app-icon name="plus"></app-icon>New Activity Card</button>
 </div>
 
 <table *ngIf="!loading && !error">

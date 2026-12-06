@@ -1,15 +1,15 @@
-<button type="button" class="btn-outline" (click)="open()">Help</button>
+<button type="button" class="btn-outline" (click)="open()"><app-icon name="help-circle"></app-icon>Help</button>
 
 <div class="modal-overlay" *ngIf="modalOpen" (click)="close()">
   <div class="modal-dialog" (click)="$event.stopPropagation()">
     <div class="modal-head">
-      <h2>{{ help && help.title ? help.title : 'Help' }}</h2>
+      <h2 dir="rtl">{{ help && help.title ? help.title : 'Help' }}</h2>
       <button type="button" class="modal-close" (click)="close()" aria-label="Close">×</button>
     </div>
     <div class="modal-body">
       <div *ngIf="loading" class="loading">Loading...</div>
       <div *ngIf="!loading && error" class="empty">{{ error }}</div>
-      <p *ngIf="!loading && !error && help" class="help-body">{{ help.body }}</p>
+      <p *ngIf="!loading && !error && help" class="help-body" dir="rtl">{{ help.body }}</p>
     </div>
   </div>
 </div>

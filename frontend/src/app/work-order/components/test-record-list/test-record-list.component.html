@@ -1,4 +1,4 @@
-<h1>Test Records</h1>
+<h1 class="icon-title"><app-icon name="activity"></app-icon>Test Records</h1>
 <p>Repair results are tested and recorded here: ground run, operational check, maintenance test flight, and independent TI inspection. The TI inspector cannot be the person who performed the repair; without at least one passed test, the work order cannot reach VERIFIED status.</p>
 
 <div *ngIf="loading" class="loading">Loading...</div>
@@ -6,7 +6,7 @@
 <div *ngIf="saved" class="saved">{{ saved }}</div>
 
 <div class="list-actions">
-  <button type="button" (click)="startCreate()">+ New Test Record</button>
+  <button type="button" (click)="startCreate()"><app-icon name="plus"></app-icon>New Test Record</button>
   <app-help-button [formCode]="'TEST_RECORDS'"></app-help-button>
 </div>
 

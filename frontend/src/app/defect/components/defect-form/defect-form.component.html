@@ -1,4 +1,4 @@
-<h1>Defect Report — Form -13</h1>
+<h1 class="icon-title"><app-icon name="file-text"></app-icon>Defect Report — Form -13</h1>
 <app-help-button [formCode]="'DEFECT'"></app-help-button>
 <p>Report an aircraft defect here. The defect status symbol is required and cannot be removed after reporting; it can only become more severe, never less.</p>
 
@@ -31,7 +31,7 @@
         <option *ngFor="let w of workOrders" [ngValue]="w.id">{{ w.woNumber }} — {{ w.assetCode }}</option>
       </select>
     </label>
-    <h2>Fault Information Block, Part I</h2>
+    <h2 class="icon-title"><app-icon name="file-text"></app-icon>Fault Information Block, Part I</h2>
     <p>Codes from DA Form 2408-13-1 (DA Pam 95-4) — only verified values are listed.</p>
     <label>When Discovered (Table 1-4)
       <select [(ngModel)]="form.whenDiscovered" name="whenDiscovered">
