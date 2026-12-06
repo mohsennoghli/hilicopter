@@ -38,8 +38,6 @@ export class UnitItemDetailComponent implements OnInit {
   /** OPEN Form -13 records of this aircraft, newest first. An old one
    *  winds down while the newest is active, so there can be two. */
   form13s: Form13Record[] = [];
-  /** Form 13 id from the grid's "Add Defects" deep link; opened once its records load. */
-  pendingAddDefectsForm13Id = 0;
   /** The Form -13 the multi-defect modal is adding defects to. */
   addDefectsForm13: Form13Record | null = null;
   /** True while the multi-defect entry form is open as a modal dialog. */
@@ -145,15 +143,6 @@ export class UnitItemDetailComponent implements OnInit {
       this.activeTab = 'logbook';
       this.openSection = 'flight-records';
     }
-    // Deep link from the Form 13 grid: open the -13 section, and open the
-    // "+ Add Defects" modal for the requested record when it is the newest
-    // open one (new defects always go to the newest open Form 13).
-    if (this.route.snapshot.queryParamMap.get('section') === 'defects-open') {
-      this.activeTab = 'logbook';
-      this.openSection = 'defects-open';
-    }
-    this.pendingAddDefectsForm13Id = this.route.snapshot.queryParamMap.get('addDefects') === '1'
-      ? Number(this.route.snapshot.queryParamMap.get('form13') || '0') : 0;
     this.loading = true;
     this.unitItemService.getUnitItem(id).subscribe(
       item => {
@@ -277,18 +266,8 @@ export class UnitItemDetailComponent implements OnInit {
     this.defectService.getForm13ByAsset(id).subscribe(
       list => {
         this.form13s = list || [];
-        // One-time deep link from the Form 13 grid: open the "+ Add
-        // Defects" modal for the requested record, but only when it is
-        // the newest open one (form13s is newest first).
-        if (this.pendingAddDefectsForm13Id) {
-          const target = this.form13s.length > 0 ? this.form13s[0] : null;
-          if (target != null && target.id === this.pendingAddDefectsForm13Id) {
-            this.startAddDefects(target);
-          }
-          this.pendingAddDefectsForm13Id = 0;
-        }
       },
-      () => { this.form13s = []; this.pendingAddDefectsForm13Id = 0; }
+      () => { this.form13s = []; }
     );
   }
 

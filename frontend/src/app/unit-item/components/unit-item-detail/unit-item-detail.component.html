@@ -191,6 +191,7 @@
         <span>Form 13-2408 — Aircraft Status Record</span><span class="count-badge">{{ form13DefectCount }}</span><span class="chev">{{ openSection === 'defects-open' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'defects-open'">
+        <app-help-button [formCode]="'FORM_13'"></app-help-button>
         <a class="btn-new" [routerLink]="['/defects/new']" [queryParams]="{ assetId: item.id }">+ Report New Defect</a>
         <button type="button" class="btn-new" (click)="runDueCheck()">Run Due Check</button>
         <p *ngIf="dueCheckMessage" class="empty">{{ dueCheckMessage }}</p>
