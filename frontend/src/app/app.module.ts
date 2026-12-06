@@ -24,6 +24,8 @@ import { InspectionItemListComponent } from './program/components/inspection-ite
 import { InspectionTemplateListComponent } from './program/components/inspection-template-list/inspection-template-list.component';
 import { InspectionRecordSearchComponent } from './program/components/inspection-record-search/inspection-record-search.component';
 import { FlightRecordSearchComponent } from './flight/components/flight-record-search/flight-record-search.component';
+import { HelpButtonComponent } from './help/components/help-button/help-button.component';
+import { FormHelpListComponent } from './help/components/form-help-list/form-help-list.component';
 import { PaginationComponent } from './shared/components/pagination/pagination.component';
 
 const routes: Routes = [
@@ -44,6 +46,7 @@ const routes: Routes = [
   { path: 'references', component: ReferenceListComponent },
   { path: 'inspection-items', component: InspectionItemListComponent },
   { path: 'inspection-templates', component: InspectionTemplateListComponent },
+  { path: 'form-helps', component: FormHelpListComponent },
   { path: 'inspection-records', component: InspectionRecordSearchComponent },
   { path: 'flight-records', component: FlightRecordSearchComponent },
   { path: '**', redirectTo: '' }
@@ -71,6 +74,8 @@ const routes: Routes = [
     InspectionTemplateListComponent,
     InspectionRecordSearchComponent,
     FlightRecordSearchComponent,
+    HelpButtonComponent,
+    FormHelpListComponent,
     PaginationComponent
   ],
   imports: [

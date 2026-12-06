@@ -6,6 +6,7 @@
   <div class="card identity-card">
     <img [src]="imageFor(item)" [alt]="item.type" class="hero-img">
     <h1>{{ item.code }} — {{ item.type }}</h1>
+    <app-help-button [formCode]="'UNIT_ITEM'"></app-help-button>
     <dl class="identity-fields">
       <div><dt>Reg #</dt><dd>{{ item.registration }}</dd></div>
       <div><dt>Serial #</dt><dd>{{ item.serialNumber }}</dd></div>

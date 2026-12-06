@@ -119,6 +119,9 @@ npm start
 | GET/POST | /api/test-records | رکورد تست و بازرسی TI نتایج تعمیرات |
 | GET | /api/parts?lifeLimited=true | قطعات (فقط عمر‌دارها با lifeLimited=true) |
 | GET/POST/PATCH | /api/life-extensions | تمدید عمر قطعات عمر‌دار (2408-16) |
+| GET | /api/form-helps | همه متن‌های راهنمای فرم‌ها (برای صفحه مدیریت Form Help) |
+| GET | /api/form-helps/{formCode} | متن راهنمای یک فرم؛ 404 اگر هنوز نوشته نشده باشد |
+| PUT | /api/form-helps/{formCode} | ساخت/به‌روزرسانی متن راهنمای یک فرم (title ،body ،updatedBy) — بدون احراز هویت فعلاً (نقش‌ها در Milestone 2) |
 
 ## چاپ فرم‌ها (Print)
 
@@ -228,6 +231,7 @@ helicopter-maintenance-skeleton/
 - `workorder` — حکم کار (2408) با چرخه وضعیت اعتبارسنجی‌شده + رکورد تست و بازرسی TI (بدون تست قبول‌شده، VERIFIED نمی‌شود) + صفحه جزئیات حکم کار (خطوط وظیفه، قطعات، خرابی‌های مرتبط، تست‌ها، CRS)
 - `component` — قطعات سریال‌دار و عمر‌دار، کنیبالیزیشن، Carry Forward، تمدید عمر قطعات
 - `user` — کاربران سامانه
+- `help` — متن راهنمای هر فرم (مایگریشن V13): جدول `form_helps` با یک ردیف برای هر کد فرم (17 کد: UNIT_ITEM ،DEFECT ،WORK_ORDER ،FORM_12 ،FORM_13 ،FORM_14 ،FORM_16 ،FORM_18 ،FORM_5 ،REFERENCES ،INSPECTION_ITEMS ،INSPECTION_TEMPLATES ،ACTIVITY_CARDS ،DIRECTIVES ،PRINT_FORMS ،CANNIBALIZATION ،CARRY_FORWARD) + صفحه مدیریت «Form Help» در نوار بالا و دکمه «Help» در سربرگ 17 صفحه اصلی؛ متن‌های اولیه (seed) در V13 از روال‌های سند آموزشی آمده‌اند. هنوز احراز هویت/نقش ندارد (Milestone 2) — صفحه مدیریت فعلاً برای همه باز است.
 - `common` — پیکربندی، خطاها، و چیزهای مشترک بین ماژول‌ها
 
 ### اصول رعایت‌شده

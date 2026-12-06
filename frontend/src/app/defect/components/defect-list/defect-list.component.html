@@ -2,6 +2,9 @@
   <h1>Defects — Fleet Discrepancies</h1>
   <p>All defects in one place — a dense table in the CAMP AHM Fleet Discrepancies style.</p>
 </div>
+<div class="list-actions">
+  <app-help-button [formCode]="'DEFECT'"></app-help-button>
+</div>
 <p><a routerLink="/defects/new">+ Report a New Defect (Form -13)</a></p>
 
 <div class="kpi-grid" *ngIf="!loading && !error">

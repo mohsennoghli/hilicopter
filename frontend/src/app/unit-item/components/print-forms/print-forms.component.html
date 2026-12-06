@@ -1,6 +1,7 @@
 <div class="print-toolbar no-print">
   <a [routerLink]="['/unit-items', assetId]">← Back to Unit Item</a>
   <button (click)="print()">🖨 Print / Save as PDF</button>
+  <app-help-button [formCode]="'PRINT_FORMS'"></app-help-button>
 </div>
 
 <div *ngIf="loading" class="loading no-print">Loading forms...</div>

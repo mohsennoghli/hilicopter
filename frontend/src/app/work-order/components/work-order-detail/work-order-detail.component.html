@@ -1,4 +1,5 @@
 <h1 *ngIf="w">Work Order — {{ w.woNumber }}</h1>
+<app-help-button [formCode]="'WORK_ORDER'"></app-help-button>
 <p><a routerLink="/work-orders">← All Work Orders</a></p>
 
 <div *ngIf="loading" class="loading">Loading...</div>

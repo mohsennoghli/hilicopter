@@ -2,6 +2,9 @@
   <h1>Unit Items — Fleet Dashboard</h1>
   <p>Helicopter fleet — the health of every aircraft at a glance, like the CAMP AHM dashboard.</p>
 </div>
+<div class="list-actions">
+  <app-help-button [formCode]="'UNIT_ITEM'"></app-help-button>
+</div>
 
 <div class="kpi-grid" *ngIf="!loading && !error">
   <div class="kpi-card">
