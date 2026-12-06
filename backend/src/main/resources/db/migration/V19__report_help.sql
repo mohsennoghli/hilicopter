@@ -1,0 +1,8 @@
+-- V19: Seed the help text for the Reports page (form_code REPORTS).
+-- The Reports page itself (GET /api/reports/summary + the /reports
+-- dashboard) is computed live from the existing tables; this migration
+-- only adds its one help row, in precise Persian like V18.
+-- Plain portable SQL: runs on PostgreSQL and H2 (no SERIAL, no ::
+-- casts, no ON CONFLICT, no dollar-quoting).
+
+INSERT INTO form_helps (form_code, title, body, updated_by) VALUES ('REPORTS', 'گزارش‌ها — نمودارهای آمادگی ناوگان', 'صفحه گزارش‌ها وضعیت ناوگان را با نمودار نشان می‌دهد و همه عددها در لحظه بازشدن صفحه از جدول‌های موجود حساب می‌شوند؛ هیچ رکورد گزارشی ذخیره نمی‌شود. کارت‌های بالای صفحه این‌هاست: آماده (Ready) یعنی تعداد بالگردهای AIRWORTHY، زمین‌گیر (Grounded)، در تعمیر (In Maintenance)، عیب‌های باز (Open Defects یعنی OPEN و IN_PROGRESS)، بازدیدهای سررسیدشده (Due Inspections یعنی DUE و OVERDUE) و حکم‌کارهای باز (DRAFT و OPEN و IN_PROGRESS و AWAITING_PARTS و PENDING_APPROVAL). نمودار دایره‌ای «Fleet by Status» سهم هر وضعیت بالگرد را از کل ۸۰۰ بالگرد نشان می‌دهد و نمودار میله‌ای «Fleet by Type» تعداد هر یک از ۱۴ نوع بالگرد ایرانی ناوگان را. نمودار دایره‌ای «Defects by Status» عیب‌ها را بر اساس وضعیت (OPEN و IN_PROGRESS و CLOSED و IN_14 و CARRIED_FORWARD و DEFERRED) و نمودار میله‌ای «Defects by Symbol» بر اساس علامت وضعیت (X و Circled X و Dash و Diagonal) تقسیم می‌کند. نمودار افقی «Top Fault Systems» ده فصل ATA با بیشترین عیب را نشان می‌دهد و نمودار میله‌ای «Work Orders by Status» حکم‌کارها را بر اساس وضعیت (DRAFT تا VERIFIED و CANCELLED). بخش «Due» هم این‌هاست: بازدیدهای سررسیدِ نزدیک (ACTIVE با سررسید در ۲ روز آینده)، بازدیدهای DUE و OVERDUE، و برنامه‌های DUE_SOON و OVERDUE. اگر مجموعه داده‌ای خالی باشد، به‌جای نمودار خراب جمله «No data yet» دیده می‌شود.', 'seed');

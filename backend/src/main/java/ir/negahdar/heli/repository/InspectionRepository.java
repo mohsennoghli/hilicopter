@@ -1,8 +1,12 @@
 package ir.negahdar.heli.repository;
 
 import ir.negahdar.heli.model.Inspection;
+import ir.negahdar.heli.model.InspectionStatus;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -18,4 +22,14 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
 
     /** Whether this asset already has an inspection from this item (apply skip rule). */
     boolean existsByAssetIdAndInspectionItemId(Long assetId, Long inspectionItemId);
+
+    long countByStatus(InspectionStatus status);
+
+    /**
+     * Due Soon — Complete Early: ACTIVE inspections whose next due date
+     * falls within 2 days (the same rule the detail page uses).
+     */
+    @Query("SELECT COUNT(i) FROM Inspection i WHERE i.status = 'ACTIVE'"
+            + " AND i.nextDueDate IS NOT NULL AND i.nextDueDate BETWEEN :today AND :inTwoDays")
+    long countDueSoonActive(@Param("today") LocalDate today, @Param("inTwoDays") LocalDate inTwoDays);
 }

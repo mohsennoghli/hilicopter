@@ -4,6 +4,7 @@ import ir.negahdar.heli.model.Defect;
 import ir.negahdar.heli.model.DefectStatus;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -18,4 +19,16 @@ public interface DefectRepository extends JpaRepository<Defect, Long> {
     long countByAssetIdAndStatus(Long assetId, DefectStatus status);
     /** CH-28: repetitions of the same fault — same asset, same title (failure mode), same ATA chapter. */
     long countByAssetIdAndTitleAndAtaChapter(Long assetId, String title, String ataChapter);
+
+    /** Defects by status, for the Reports chart. */
+    @Query("SELECT d.status, COUNT(d) FROM Defect d GROUP BY d.status")
+    List<Object[]> countByStatus();
+
+    /** Defects by status symbol (X / circled X / dash / diagonal). */
+    @Query("SELECT d.statusSymbol, COUNT(d) FROM Defect d GROUP BY d.statusSymbol")
+    List<Object[]> countBySymbol();
+
+    /** Defects by ATA chapter, most common first (top 10 in the service). */
+    @Query("SELECT d.ataChapter, COUNT(d) FROM Defect d GROUP BY d.ataChapter ORDER BY COUNT(d) DESC")
+    List<Object[]> countByAtaChapter();
 }

@@ -1,0 +1,167 @@
+<div class="page-head">
+  <h1 class="icon-title"><app-icon name="gauge"></app-icon>Reports — Fleet Readiness</h1>
+  <p>Charts computed live from the fleet, defects, work orders, inspections and programs.</p>
+</div>
+<div class="list-actions">
+  <app-help-button [formCode]="'REPORTS'"></app-help-button>
+</div>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<div *ngIf="summary && !loading && !error">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-head"><span class="kpi-title">Ready</span><span class="kpi-menu">⋮</span></div>
+      <div class="kpi-num kpi-num--good">{{ summary.readyAssets }}</div>
+      <div class="kpi-cap">Airworthy of {{ summary.totalAssets }} aircraft</div>
+      <span class="kpi-expand">›</span>
+    </div>
+    <div class="kpi-card" [class.attention]="summary.groundedAssets > 0">
+      <div class="kpi-head"><span class="kpi-title">Grounded</span><span class="kpi-menu">⋮</span></div>
+      <div class="kpi-num" [class.kpi-num--bad]="summary.groundedAssets > 0">{{ summary.groundedAssets }}</div>
+      <div class="kpi-cap">Aircraft grounded</div>
+      <span class="kpi-expand">›</span>
+    </div>
+    <div class="kpi-card" [class.attention]="summary.inMaintenanceAssets > 0">
+      <div class="kpi-head"><span class="kpi-title">In Maintenance</span><span class="kpi-menu">⋮</span></div>
+      <div class="kpi-num">{{ summary.inMaintenanceAssets }}</div>
+      <div class="kpi-cap">Aircraft in maintenance</div>
+      <span class="kpi-expand">›</span>
+    </div>
+    <div class="kpi-card" [class.attention]="summary.openDefects > 0">
+      <div class="kpi-head"><span class="kpi-title">Open Defects</span><span class="kpi-menu">⋮</span></div>
+      <div class="kpi-num" [class.kpi-num--bad]="summary.openDefects > 0">{{ summary.openDefects }}</div>
+      <div class="kpi-cap">OPEN + IN_PROGRESS defects</div>
+      <span class="kpi-expand">›</span>
+    </div>
+    <div class="kpi-card" [class.attention]="summary.dueInspections > 0">
+      <div class="kpi-head"><span class="kpi-title">Due Inspections</span><span class="kpi-menu">⋮</span></div>
+      <div class="kpi-num" [class.kpi-num--bad]="summary.dueInspections > 0">{{ summary.dueInspections }}</div>
+      <div class="kpi-cap">DUE + OVERDUE inspections</div>
+      <span class="kpi-expand">›</span>
+    </div>
+    <div class="kpi-card" [class.attention]="summary.openWorkOrders > 0">
+      <div class="kpi-head"><span class="kpi-title">Open Work Orders</span><span class="kpi-menu">⋮</span></div>
+      <div class="kpi-num">{{ summary.openWorkOrders }}</div>
+      <div class="kpi-cap">Work orders not yet closed</div>
+      <span class="kpi-expand">›</span>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card chart-card">
+      <h2>Fleet by Status</h2>
+      <div *ngIf="hasData(summary.fleetByStatus); else noFleetStatus" class="donut-wrap">
+        <svg viewBox="0 0 200 200" width="180" height="180" role="img" aria-label="Fleet by status">
+          <g transform="rotate(-90 100 100)">
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#eef2f5" stroke-width="28"></circle>
+            <circle *ngFor="let s of donutSlices(summary.fleetByStatus, fleetStatusColor)" cx="100" cy="100" r="70" fill="none" [attr.stroke]="s.color" stroke-width="28" [attr.stroke-dasharray]="s.dasharray" [attr.stroke-dashoffset]="s.dashoffset"></circle>
+          </g>
+          <text x="100" y="98" text-anchor="middle" class="donut-total">{{ summary.totalAssets }}</text>
+          <text x="100" y="118" text-anchor="middle" class="donut-caption">aircraft</text>
+        </svg>
+        <ul class="legend">
+          <li *ngFor="let s of donutSlices(summary.fleetByStatus, fleetStatusColor)">
+            <span class="swatch" [style.background]="s.color"></span>
+            {{ displayLabel(s.label) }} — {{ s.count }} ({{ s.pct }}%)
+          </li>
+        </ul>
+      </div>
+      <ng-template #noFleetStatus><p class="empty">No data yet.</p></ng-template>
+    </div>
+
+    <div class="card chart-card">
+      <h2>Fleet by Type</h2>
+      <div *ngIf="hasData(summary.fleetByType); else noFleetType">
+        <svg viewBox="0 0 560 240" class="vbars" role="img" aria-label="Fleet by type">
+          <line x1="30" y1="200" x2="550" y2="200" stroke="#dfe6ec"></line>
+          <g *ngFor="let b of barItems(summary.fleetByType, typeColor)">
+            <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [attr.fill]="b.color" rx="2"></rect>
+            <text [attr.x]="b.x + b.w / 2" [attr.y]="b.y - 6" text-anchor="middle" class="bar-value">{{ b.count }}</text>
+            <text [attr.x]="b.x + b.w / 2" y="216" text-anchor="end" class="bar-label" [attr.transform]="'rotate(-45 ' + (b.x + b.w / 2) + ' 216)'">{{ b.label }}</text>
+          </g>
+        </svg>
+      </div>
+      <ng-template #noFleetType><p class="empty">No data yet.</p></ng-template>
+    </div>
+
+    <div class="card chart-card">
+      <h2>Defects by Status</h2>
+      <div *ngIf="hasData(summary.defectsByStatus); else noDefectStatus" class="donut-wrap">
+        <svg viewBox="0 0 200 200" width="180" height="180" role="img" aria-label="Defects by status">
+          <g transform="rotate(-90 100 100)">
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#eef2f5" stroke-width="28"></circle>
+            <circle *ngFor="let s of donutSlices(summary.defectsByStatus, defectStatusColor)" cx="100" cy="100" r="70" fill="none" [attr.stroke]="s.color" stroke-width="28" [attr.stroke-dasharray]="s.dasharray" [attr.stroke-dashoffset]="s.dashoffset"></circle>
+          </g>
+          <text x="100" y="98" text-anchor="middle" class="donut-total">{{ totalOf(summary.defectsByStatus) }}</text>
+          <text x="100" y="118" text-anchor="middle" class="donut-caption">defects</text>
+        </svg>
+        <ul class="legend">
+          <li *ngFor="let s of donutSlices(summary.defectsByStatus, defectStatusColor)">
+            <span class="swatch" [style.background]="s.color"></span>
+            {{ displayLabel(s.label) }} — {{ s.count }} ({{ s.pct }}%)
+          </li>
+        </ul>
+      </div>
+      <ng-template #noDefectStatus><p class="empty">No data yet.</p></ng-template>
+    </div>
+
+    <div class="card chart-card">
+      <h2>Defects by Status Symbol</h2>
+      <div *ngIf="hasData(summary.defectsBySymbol); else noDefectSymbol">
+        <svg viewBox="0 0 560 240" class="vbars" role="img" aria-label="Defects by status symbol">
+          <line x1="30" y1="200" x2="550" y2="200" stroke="#dfe6ec"></line>
+          <g *ngFor="let b of barItems(summary.defectsBySymbol, symbolColor)">
+            <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [attr.fill]="b.color" rx="2"></rect>
+            <text [attr.x]="b.x + b.w / 2" [attr.y]="b.y - 6" text-anchor="middle" class="bar-value">{{ b.count }}</text>
+            <text [attr.x]="b.x + b.w / 2" y="216" text-anchor="end" class="bar-label" [attr.transform]="'rotate(-45 ' + (b.x + b.w / 2) + ' 216)'">{{ displayLabel(b.label) }}</text>
+          </g>
+        </svg>
+        <p class="hint">X grounds the aircraft; Circled X flies with limits; Dash needs inspection; Diagonal is a known non-urgent fault.</p>
+      </div>
+      <ng-template #noDefectSymbol><p class="empty">No data yet.</p></ng-template>
+    </div>
+
+    <div class="card chart-card">
+      <h2>Top Fault Systems (ATA)</h2>
+      <div *ngIf="hasData(summary.topFaultSystems); else noFaultSystems">
+        <div class="hbar-row" *ngFor="let c of summary.topFaultSystems">
+          <span class="hbar-label">{{ c.label }}</span>
+          <span class="hbar-track"><span class="hbar-fill" [style.width.%]="c.count / maxOf(summary.topFaultSystems) * 100" style="background:#0e7490"></span></span>
+          <span class="hbar-count">{{ c.count }}</span>
+        </div>
+      </div>
+      <ng-template #noFaultSystems><p class="empty">No data yet.</p></ng-template>
+    </div>
+
+    <div class="card chart-card">
+      <h2>Work Orders by Status</h2>
+      <div *ngIf="hasData(summary.workOrdersByStatus); else noWorkOrders">
+        <svg viewBox="0 0 560 240" class="vbars" role="img" aria-label="Work orders by status">
+          <line x1="30" y1="200" x2="550" y2="200" stroke="#dfe6ec"></line>
+          <g *ngFor="let b of barItems(summary.workOrdersByStatus, workOrderColor)">
+            <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [attr.fill]="b.color" rx="2"></rect>
+            <text [attr.x]="b.x + b.w / 2" [attr.y]="b.y - 6" text-anchor="middle" class="bar-value">{{ b.count }}</text>
+            <text [attr.x]="b.x + b.w / 2" y="216" text-anchor="end" class="bar-label" [attr.transform]="'rotate(-45 ' + (b.x + b.w / 2) + ' 216)'">{{ displayLabel(b.label) }}</text>
+          </g>
+        </svg>
+      </div>
+      <ng-template #noWorkOrders><p class="empty">No data yet.</p></ng-template>
+    </div>
+
+    <div class="card chart-card">
+      <h2>Due — Inspections &amp; Programs</h2>
+      <table>
+        <tbody>
+          <tr><td>Inspections due soon (within 2 days)</td><td [class.due-bad]="summary.inspectionsDueSoon > 0">{{ summary.inspectionsDueSoon }}</td></tr>
+          <tr><td>Inspections due</td><td [class.due-bad]="summary.inspectionsDue > 0">{{ summary.inspectionsDue }}</td></tr>
+          <tr><td>Inspections overdue</td><td [class.due-bad]="summary.inspectionsOverdue > 0">{{ summary.inspectionsOverdue }}</td></tr>
+          <tr><td>Programs due soon</td><td [class.due-bad]="summary.programsDueSoon > 0">{{ summary.programsDueSoon }}</td></tr>
+          <tr><td>Programs overdue</td><td [class.due-bad]="summary.programsOverdue > 0">{{ summary.programsOverdue }}</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">Due inspections and programs transfer to Form 13 as Red X defects when the aircraft is opened.</p>
+    </div>
+  </div>
+</div>

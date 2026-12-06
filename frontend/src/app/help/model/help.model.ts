@@ -41,5 +41,6 @@ export const FORM_CODES: { code: string; label: string }[] = [
   { code: 'TEST_RECORDS', label: 'Test Records' },
   { code: 'LIFE_EXTENSIONS', label: 'Life Extensions' },
   { code: 'STANDARD_FAILURES', label: 'Standard Failures' },
-  { code: 'EXPLODED_VIEW_FIGURES', label: 'Exploded-View Figures' }
+  { code: 'EXPLODED_VIEW_FIGURES', label: 'Exploded-View Figures' },
+  { code: 'REPORTS', label: 'Reports' }
 ];

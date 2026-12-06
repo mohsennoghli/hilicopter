@@ -13,4 +13,6 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
     List<Program> findByAssetId(Long assetId);
     List<Program> findByAssetIdAndStatus(Long assetId, ProgramStatus status);
     Optional<Program> findByAssetIdAndActivityCardId(Long assetId, Long activityCardId);
+
+    long countByStatus(ProgramStatus status);
 }

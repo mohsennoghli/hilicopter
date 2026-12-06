@@ -1,0 +1,32 @@
+.kpi-num--good { color: var(--camp-ok-text); }
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 16px;
+}
+
+.chart-card h2 { font-size: 15px; margin-bottom: 14px; }
+
+/* Donut charts: svg + legend side by side, wrapping on narrow screens. */
+.donut-wrap { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.donut-total { font-size: 30px; font-weight: 700; fill: var(--camp-text); }
+.donut-caption { font-size: 12px; fill: var(--camp-muted); }
+.legend { list-style: none; margin: 0; padding: 0; }
+.legend li { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+
+/* Vertical bar charts (SVG scales to the card width). */
+.vbars { width: 100%; height: auto; display: block; }
+.bar-value { font-size: 12px; font-weight: 700; fill: var(--camp-text); }
+.bar-label { font-size: 11px; fill: var(--camp-muted); }
+
+/* Horizontal bars (top fault systems). */
+.hbar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.hbar-label { width: 110px; text-align: right; font-size: 12px; color: var(--camp-muted); flex: none; }
+.hbar-track { flex: 1; background: #eef2f5; border-radius: 4px; height: 18px; overflow: hidden; }
+.hbar-fill { display: block; height: 100%; border-radius: 4px; }
+.hbar-count { width: 44px; font-size: 13px; font-weight: 600; flex: none; }
+
+.due-bad { color: var(--camp-overdue-text); font-weight: 700; }
+.hint { font-size: 12px; color: var(--camp-muted); margin: 12px 0 0; }
