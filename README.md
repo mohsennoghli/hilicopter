@@ -144,22 +144,39 @@ npm start
 
 ## صفحه‌بندی و فرم‌های مودال (2026-12-06)
 
-- **ناوگان 800 بالگردی:** مایگریشن V6 تعداد 798 بالگرد دیگر (HELI-003 تا HELI-800) اضافه می‌کند — UH-60 اکثریت، CH-47F ،AH-64 و Bell 212؛ وضعیت‌ها عمدتاً AIRWORTHY با تعدادی GROUNDED / IN_MAINTENANCE / RETIRED. دیتابیس H2 در حافظه با هر راه‌اندازی دوباره از اول ساخته می‌شود، پس بعد از `git pull` کافی است بک‌اند دوباره اجرا شود.
+- **ناوگان 800 بالگردی:** مایگریشن V6 تعداد 798 بالگرد دیگر (HELI-003 تا HELI-800) اضافه کرد و مایگریشن V7 ناوگان را به ۱۴ نوع بالگرد ایرانی تبدیل کرد — Bell 214A ‏298، AH-1J ‏150، CH-47C ‏80، AB-206 ‏70، Bell 212 ‏60، AB-205 ‏50، Mi-17 ‏25، Mi-171 ‏15، Shahed 285 ‏25، Shahed 278 ‏10، SH-3D ‏5، RH-53D ‏5، Mi-24 ‏3، Mi-28NE ‏2؛ وضعیت‌ها عمدتاً AIRWORTHY با تعدادی GROUNDED / IN_MAINTENANCE / RETIRED. دیتابیس H2 در حافظه با هر راه‌اندازی دوباره از اول ساخته می‌شود، پس بعد از `git pull` کافی است بک‌اند دوباره اجرا شود.
 - **صفحه‌بندی:** همه فهرست‌ها (Unit Items ،Defects ،Work Orders ،Activity Cards ،Directives ،Test Records ،Life Extensions) صفحه‌بندی سمت فرانت‌اند دارند — اندازه صفحه 20 (قابل تغییر به 10 / 20 / 50)، دکمه‌های Prev/Next، شماره صفحات با «…» و برچسب «Showing X–Y of Z». در Unit Items صفحه‌بندی روی فهرست فیلترشده اعمال می‌شود و با تغییر جستجو به صفحه ۱ برمی‌گردد.
 - **فرم‌های مودال:** فرم‌های زیر جدول در Activity Cards ،Directives ،Life Extensions و Test Records به‌جای فرم همیشگی زیر جدول، در پنجره مودال باز می‌شوند — دکمه «+ New …» بالای جدول، دکمه Edit همان رکورد را در مودال باز می‌کند، بستن با دکمه × یا کلیک روی پس‌زمینه تیره یا Cancel. رفتار ذخیره/لغو مثل قبل است.
 - **نکته KPI ناوگان:** محاسبه دو کارت «Overdue inspections» و «Parts near life limit» برای هر بالگرد ۳ درخواست API می‌خواهد؛ برای ناوگان بالای ۵۰ بالگرد این درخواست‌ها انجام نمی‌شود و کارت‌ها «—» نشان می‌دهند تا عدد اشتباه نمایش داده نشود (کارت‌های تعداد بالگرد، عیب‌های باز و احکام کار در جریان همچنان از داده واقعی حساب می‌شوند).
 
 ## داده نمونه
 
-- بالگرد HELI-001 از نوع UH-60 (سریال 90-00234، وضعیت AIRWORTHY، 1240.5 ساعت) + بالگرد HELI-002 به‌عنوان اهداکننده قطعه (GROUNDED)
-- 798 بالگرد دیگر (HELI-003 تا HELI-800، مایگریشن V6) برای تست صفحه‌بندی — UH-60 اکثریت، CH-47F ،AH-64 و Bell 212
+- بالگرد HELI-001 از نوع Bell 214A اصفهان (سریال 6-4757، وضعیت AIRWORTHY، 1240.5 ساعت) + بالگرد HELI-002 از نوع AH-1J کبرا به‌عنوان اهداکننده قطعه (GROUNDED)
+- 798 بالگرد دیگر (HELI-003 تا HELI-800، مایگریشن V6 و تبدیل V7) برای تست صفحه‌بندی — ۱۴ نوع ایرانی (Bell 214A ‏298، AH-1J ‏150، CH-47C ‏80، AB-206 ‏70، Bell 212 ‏60، AB-205 ‏50، Mi-17 ‏25، Mi-171 ‏15، Shahed 285 ‏25، Shahed 278 ‏10، SH-3D ‏5، RH-53D ‏5، Mi-24 ‏3، Mi-28NE ‏2)؛ سریال‌ها نمونه و در قالب نظامی ایران هستند (خانواده Bell ‏6-XXXX، ‏CH-47C ‏5-XXXX، ‏AH-1J ‏3-XXXX، خانواده Mi-17 ‏15-XXXX) و ستون registration همان سریال را دارد
 - مجموعه‌ها: بدنه، موتور T700، سر روتور اصلی، روتور دم
 - قطعات: تیغه روتور اصلی (عمر تمدیدشده 3500 ساعت با مصوبه EO-2026-047، TSN فعلی 1240.5)، بیرینگ تغییر گام (1500 ساعت)، کنترل سوخت موتور
 - یک عیب باز (نشت پمپ هیدرولیک، ATA 29)، یک عیب تکرارشونده (3 بار)، یک حکم کار WO-0001 در حال انجام، یک کنیبالیزیشن CANN-0001
 - یک بازرسی ویژه 25 ساعته (فرم -18) و یک مدیفیکیشن (فرم -5: نوار ضد فرسایش تیغه روتور) برای HELI-001
 - کارت‌های فعالیت نمونه (روتور ترک و بالانس 62-011 و بازرسی 50 ساعته 05-011)، یک برنامه -16 متصل به کارت 62-011، دو مصوبه (SOF-2026-011 و AD 2026-08-03)، یک تست گراند ران قبول‌شده برای WO-0001 و یک تمدید عمر تاییدشده برای تیغه روتور
-- برنامه‌های تعمیرات فازی UH-60 برای HELI-001: PMI-1 (480 ساعت، آخرین انجام 1200 ساعت، سررسید بعدی 1680 ساعت) و PMI-2 (960 ساعت، سررسید بعدی 1920 ساعت)
-- تصویر بالگرد (UH-60L) در لیست و صفحه جزئیات: عکس ارتش آمریکا از Wikimedia Commons (مالکیت عمومی، Public Domain)
+- برنامه‌های تعمیرات فازی UH-60 برای HELI-001: PMI-1 (480 ساعت، آخرین انجام 1200 ساعت، سررسید بعدی 1680 ساعت) و PMI-2 (960 ساعت، سررسید بعدی 1920 ساعت) — توجه: این کارت‌ها هنوز بر مبنای UH-60 (ATP 3-04.7) هستند و برای ناوگان Bell 214A باید بازبینی شوند
+- تصویر هر نوع بالگرد در لیست و صفحه جزئیات: عکس بالگردهای ایرانی از Wikimedia Commons (هر نوع عکس خودش را دارد؛ فهرست کامل زیر) — فایل‌های عکس در `frontend/src/assets/images/` هستند
+
+### عکس‌های ناوگان (Wikimedia Commons)
+
+- `bell-214a.jpg` — ‏«A Bell 214 of IRIAA» ‏(Shahram Sharifi) — CC BY-SA 4.0
+- `ah-1j.jpg` — ‏«Cobra iranian 2018» ‏(Tasnim News Agency / Ali Khodaei) — CC BY 4.0
+- `ch-47c.jpg` — ‏«Islamic Republic of Iran Army Day 2015 (181)» ‏(Mehr News Agency / Mohammadreza Abbasi) — CC BY 4.0 — در این عکس یک CH-47C و یک Bell 214 با هم دیده می‌شوند
+- `ab-206.jpg` — ‏«2016 Isfahan airbase expo (19)» ‏(Tasnim News Agency / Ali Khodaei) — CC BY 4.0 — نور پشت بالگرد است و بدنه تیره دیده می‌شود
+- `bell-212.jpg` — ‏«Pro Government demonstration on Enqelab Square (Tehran) (3rd batch) 28 Tasnim» ‏(Tasnim News Agency / Mostafa Tehrani) — CC BY 4.0 — بالگرد پلیس AB-212 از نزدیک
+- `ab-205.jpg` — ‏«Havanirooz helicopters preparing for the army day parade 2022 (03)» ‏(Fars News Agency / Hamid Vakili) — CC BY 4.0
+- `mi-17.jpg` — ‏«Delivery of overhauled military aircraft to Iranian Air Force and Army Ground (15)» ‏(MojNews / Mohammad Agah) — CC BY 4.0 — یک Mi-17 در حال پرواز بالای دو AH-1J و یک Bell 214
+- `mi-171.jpg` — همان عکس Mi-17 (برای Mi-171 ایرانی در Commons عکسی پیدا نشد)
+- `shahed-285.jpg` — ‏«August 2024 National Aerospace Park tour for journalists (41)» ‏(Tasnim News Agency / Masoud Shahrestani) — CC BY 4.0
+- `shahed-278.jpg` — ‏«Shahed 278 in flight» ‏(Tasnim News Agency / Morteza Salehi) — CC BY 4.0 — ‏511×247 پیکسل، کوچک است
+- `sh-3d.jpg` — ‏«Ghadir naval exercise (52)» ‏(khamenei.ir) — CC BY 4.0 — بالگردهای Sea King از دور دیده می‌شوند؛ این فایل در Commons برچسب «License review needed» دارد
+- `rh-53d.jpg` — همان عکس SH-3D (برای RH-53D ایرانی فقط عکس لاشه در یادمان طَبس در Commons هست)
+- `mi-24.jpg` — ‏«Mi24 tehran» ‏(Anatoly Terentiev) — CC BY-SA 3.0 — Mi-24 عراقیِ به‌غنیمت‌گرفته‌شده در موزه نظامی تهران
+- `mi-28ne.jpg` — همان عکس Mi-24 (برای Mi-28NE ایرانی در Commons عکسی پیدا نشد)
 
 ## ساختار پروژه
 

@@ -4,6 +4,7 @@ import { Subject, forkJoin, of } from 'rxjs';
 import { catchError, takeUntil } from 'rxjs/operators';
 
 import { ApiService, AssetRequest, Inspection, MaintenanceProgram, PartItem, UnitItem, WorkOrder } from '../api.service';
+import { IRANIAN_HELICOPTER_TYPES, photoForType } from '../type-photos';
 
 @Component({
   selector: 'app-unit-item-list',
@@ -27,7 +28,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   filterRegistration = '';
   filterStatus = '';
   /** New-asset form values (type/status dropdowns). */
-  assetTypes = ['UH-60', 'CH-47F', 'AH-64', 'Bell 212'];
+  assetTypes = IRANIAN_HELICOPTER_TYPES;
   assetStatuses = ['AIRWORTHY', 'GROUNDED', 'IN_MAINTENANCE', 'RETIRED'];
   /** True while the new-asset form is open as a modal dialog. */
   assetModalOpen = false;
@@ -100,7 +101,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
 
   emptyAssetForm(): Partial<AssetRequest> {
     return {
-      code: '', name: '', type: 'UH-60', serialNumber: '', registration: '',
+      code: '', name: '', type: 'Bell 214A', serialNumber: '', registration: '',
       status: 'AIRWORTHY', totalHours: 0, totalCycles: 0, nextMaintenanceDue: ''
     };
   }
@@ -133,9 +134,9 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     this.router.navigate(['/unit-items', item.id]);
   }
 
-  /** Photo for the asset type; all seed assets are UH-60s for now. */
+  /** Photo for the asset type (Iranian fleet, per-type photo). */
   imageFor(item: UnitItem): string {
-    return 'assets/images/uh-60l.jpg';
+    return photoForType(item.type);
   }
 
   statusClass(status: string): string {

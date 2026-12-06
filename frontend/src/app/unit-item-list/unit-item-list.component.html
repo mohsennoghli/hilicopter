@@ -44,7 +44,7 @@
     <input [(ngModel)]="filterCode" (ngModelChange)="applyFilter()" placeholder="HELI-001">
   </label>
   <label>Type
-    <input [(ngModel)]="filterType" (ngModelChange)="applyFilter()" placeholder="UH-60">
+    <input [(ngModel)]="filterType" (ngModelChange)="applyFilter()" placeholder="Bell 214A">
   </label>
   <label>Serial
     <input [(ngModel)]="filterSerial" (ngModelChange)="applyFilter()" placeholder="90-00234">
@@ -121,7 +121,7 @@
           <input type="text" [(ngModel)]="assetForm.code" name="assetCode" required placeholder="HELI-801">
         </label>
         <label>Name *
-          <input type="text" [(ngModel)]="assetForm.name" name="assetName" required placeholder="UH-60L Black Hawk">
+          <input type="text" [(ngModel)]="assetForm.name" name="assetName" required placeholder="Bell 214A Isfahan">
         </label>
         <label>Type *
           <select [(ngModel)]="assetForm.type" name="assetType" required>

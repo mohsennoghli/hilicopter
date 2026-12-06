@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CarryForward, Defect, HistoryRecord, Inspection, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, ProgramRequest, RecurringDefect, TestRecord, UnitItemDetail, WorkOrder } from '../api.service';
+import { photoForType } from '../type-photos';
 
 @Component({
   selector: 'app-unit-item-detail',
@@ -99,9 +100,9 @@ export class UnitItemDetailComponent implements OnInit {
     return card ? card.taskNumber + ' — ' + card.title : '';
   }
 
-  /** Photo for the asset type; all seed assets are UH-60s for now. */
+  /** Photo for the asset type (Iranian fleet, per-type photo). */
   imageFor(item: { type: string }): string {
-    return 'assets/images/uh-60l.jpg';
+    return photoForType(item.type);
   }
 
   /** Remaining life as a fraction of the limit (hours), or null when unknown. */
