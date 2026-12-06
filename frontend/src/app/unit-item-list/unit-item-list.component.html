@@ -19,7 +19,7 @@
   </div>
   <div class="kpi-card" [class.attention]="kpiOverdueInspections > 0">
     <div class="kpi-head"><span class="kpi-title">Due List</span><span class="kpi-menu">⋮</span></div>
-    <div class="kpi-num" [class.kpi-num--bad]="kpiOverdueInspections > 0">{{ kpiLoaded ? kpiOverdueInspections : '…' }}</div>
+    <div class="kpi-num" [class.kpi-num--bad]="kpiOverdueInspections > 0">{{ kpiLoaded ? (kpiDetailAvailable ? kpiOverdueInspections : '—') : '…' }}</div>
     <div class="kpi-cap">Overdue inspections</div>
     <span class="pill-overdue" *ngIf="kpiOverdueInspections > 0">Overdue</span>
     <span class="kpi-expand">›</span>
@@ -32,7 +32,7 @@
   </div>
   <div class="kpi-card" [class.attention]="kpiPartsNearLimit > 0">
     <div class="kpi-head"><span class="kpi-title">Parts</span><span class="kpi-menu">⋮</span></div>
-    <div class="kpi-num" [class.kpi-num--bad]="kpiPartsNearLimit > 0">{{ kpiLoaded ? kpiPartsNearLimit : '…' }}</div>
+    <div class="kpi-num" [class.kpi-num--bad]="kpiPartsNearLimit > 0">{{ kpiLoaded ? (kpiDetailAvailable ? kpiPartsNearLimit : '—') : '…' }}</div>
     <div class="kpi-cap">Near life limit (≤10% / 30 days)</div>
     <span class="pill-update" *ngIf="kpiPartsNearLimit > 0">Update</span>
     <span class="kpi-expand">›</span>
@@ -83,7 +83,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let item of items" class="clickable" [class.attention]="attentionRow(item)" (click)="openDetail(item)">
+    <tr *ngFor="let item of pagedItems" class="clickable" [class.attention]="attentionRow(item)" (click)="openDetail(item)">
       <td><img [src]="imageFor(item)" [alt]="item.type" class="thumb"></td>
       <td>{{ item.code }}</td>
       <td>{{ item.type }}</td>
@@ -97,5 +97,9 @@
     </tr>
   </tbody>
 </table>
+
+<app-pagination *ngIf="!loading && !error && items.length > 0"
+  [totalItems]="items.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
 
 <p *ngIf="!loading && !error && items.length === 0" class="empty">No assets found.</p>

@@ -9,12 +9,17 @@ import { ApiService, LifeExtension, PartItem } from '../api.service';
 })
 export class LifeExtensionListComponent implements OnInit {
   extensions: LifeExtension[] = [];
+  /** Pagination over the life extensions grid (page size 20 by default). */
+  page = 1;
+  pageSize = 20;
   parts: PartItem[] = [];
   loading = false;
   error = '';
   saved = '';
 
   selectedPart: PartItem | null = null;
+  /** True while the new-request form is open as a modal dialog. */
+  modalOpen = false;
   form: Partial<LifeExtension> = this.emptyForm();
 
   bases = [
@@ -34,10 +39,19 @@ export class LifeExtensionListComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.api.getLifeExtensions().subscribe(
-      list => { this.extensions = list; this.loading = false; },
+      list => { this.extensions = list; this.page = 1; this.loading = false; },
       () => { this.error = 'Failed to load life extensions.'; this.loading = false; }
     );
   }
+
+  /** Current page of the life extensions grid. */
+  get pagedExtensions(): LifeExtension[] {
+    return this.extensions.slice((this.page - 1) * this.pageSize, this.page * this.pageSize);
+  }
+
+  onPageChange(p: number): void { this.page = p; }
+
+  onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; }
 
   emptyForm(): Partial<LifeExtension> {
     return {
@@ -45,6 +59,19 @@ export class LifeExtensionListComponent implements OnInit {
       reason: '', basis: 'ENGINEERING_ORDER', authority: '', authorityReference: '',
       approvedBy: '', approvedDate: '', effectiveDate: '', status: 'REQUESTED'
     };
+  }
+
+  startCreate(): void {
+    this.form = this.emptyForm();
+    this.selectedPart = null;
+    this.saved = '';
+    this.modalOpen = true;
+  }
+
+  cancel(): void {
+    this.form = this.emptyForm();
+    this.selectedPart = null;
+    this.modalOpen = false;
   }
 
   onPartChange(): void {
@@ -56,7 +83,7 @@ export class LifeExtensionListComponent implements OnInit {
     this.saved = '';
     const payload = { ...this.form, newLimitDate: this.form.newLimitDate || null, approvedDate: this.form.approvedDate || null, effectiveDate: this.form.effectiveDate || null };
     this.api.createLifeExtension(payload).subscribe(
-      () => { this.saved = 'Life extension saved.'; this.form = this.emptyForm(); this.selectedPart = null; this.load(); },
+      () => { this.saved = 'Life extension saved.'; this.form = this.emptyForm(); this.selectedPart = null; this.modalOpen = false; this.load(); },
       err => { this.error = (err && err.error && err.error.message) || 'Failed to save life extension.'; }
     );
   }

@@ -9,6 +9,9 @@ import { ApiService, Defect, TestRecord, WorkOrder } from '../api.service';
 })
 export class TestRecordListComponent implements OnInit {
   records: TestRecord[] = [];
+  /** Pagination over the test records grid (page size 20 by default). */
+  page = 1;
+  pageSize = 20;
   workOrders: WorkOrder[] = [];
   defects: Defect[] = [];
   loading = false;
@@ -16,6 +19,8 @@ export class TestRecordListComponent implements OnInit {
   saved = '';
 
   form: Partial<TestRecord> = this.emptyForm();
+  /** True while the new-record form is open as a modal dialog. */
+  modalOpen = false;
 
   testTypes = [
     { value: 'GROUND_RUN', label: 'Ground Run' },
@@ -35,9 +40,29 @@ export class TestRecordListComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.api.getTestRecords().subscribe(
-      list => { this.records = list; this.loading = false; },
+      list => { this.records = list; this.page = 1; this.loading = false; },
       () => { this.error = 'Failed to load test records.'; this.loading = false; }
     );
+  }
+
+  /** Current page of the test records grid. */
+  get pagedRecords(): TestRecord[] {
+    return this.records.slice((this.page - 1) * this.pageSize, this.page * this.pageSize);
+  }
+
+  onPageChange(p: number): void { this.page = p; }
+
+  onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; }
+
+  startCreate(): void {
+    this.form = this.emptyForm();
+    this.saved = '';
+    this.modalOpen = true;
+  }
+
+  cancel(): void {
+    this.form = this.emptyForm();
+    this.modalOpen = false;
   }
 
   emptyForm(): Partial<TestRecord> {
@@ -49,7 +74,7 @@ export class TestRecordListComponent implements OnInit {
     this.saved = '';
     const payload = { ...this.form, defectId: this.form.defectId || null, testDate: this.form.testDate || null };
     this.api.createTestRecord(payload).subscribe(
-      () => { this.saved = 'Test record saved.'; this.form = this.emptyForm(); this.load(); },
+      () => { this.saved = 'Test record saved.'; this.form = this.emptyForm(); this.modalOpen = false; this.load(); },
       err => { this.error = (err && err.error && err.error.message) || 'Failed to save test record.'; }
     );
   }

@@ -1,0 +1,26 @@
+/* Pagination controls below a list grid (CAMP look: white buttons, blue active page). */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 4px;
+  font-size: 13px;
+  color: #5b6b7a;
+}
+.page-controls { display: flex; gap: 4px; flex-wrap: wrap; }
+.page-btn {
+  background: #fff;
+  color: #33475b;
+  border: 1px solid #c4ced6;
+  padding: 5px 10px;
+  font-size: 13px;
+  min-width: 32px;
+}
+.page-btn:hover:not(:disabled) { background: #f0f7fc; color: #0277bd; }
+.page-btn.active { background: #0096e6; border-color: #0096e6; color: #fff; }
+.page-btn:disabled { opacity: 0.45; cursor: default; }
+.page-btn.ellipsis { border: none; background: none; cursor: default; padding: 5px 2px; }
+.page-size { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.page-size select { padding: 5px 8px; font-size: 13px; }

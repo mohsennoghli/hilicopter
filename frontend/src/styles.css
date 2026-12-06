@@ -187,6 +187,50 @@ button.btn-outline:hover { background: #eef7fa; }
 .loading { color: var(--camp-muted); padding: 12px; }
 .empty { color: var(--camp-muted); padding: 12px; font-style: italic; }
 
+/* List page action row above the table (e.g. the "+ New …" button). */
+.list-actions { margin-bottom: 12px; }
+
+/* Modal dialog: dark overlay, white card, scrollable. The list pages open
+   their new/edit forms in a modal instead of the inline form below the table. */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 20, 23, 0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px;
+  z-index: 1000;
+  overflow-y: auto;
+}
+.modal-dialog {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(17, 20, 23, 0.25);
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 0;
+}
+.modal-head h2 { margin: 0; }
+.modal-close {
+  background: none;
+  color: #5b6b7a;
+  font-size: 22px;
+  line-height: 1;
+  padding: 4px 8px;
+}
+.modal-close:hover { background: #f0f7fc; color: #1f2d3d; }
+.modal-body { padding: 16px 20px 20px; overflow-y: auto; }
+
 /* Print: only the form sheets print — app header, nav and buttons are hidden. */
 @media print {
   body { background: #fff; }

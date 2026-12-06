@@ -15,6 +15,9 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   allItems: UnitItem[] = [];
   /** Filtered view shown in the table. */
   items: UnitItem[] = [];
+  /** Pagination over the filtered list (page size 20 by default). */
+  page = 1;
+  pageSize = 20;
   loading = false;
   error = '';
   /** Search criteria of the main form: one field per value. */
@@ -30,6 +33,8 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   kpiWorkOrdersInProgress = 0;
   kpiPartsNearLimit = 0;
   kpiLoaded = false;
+  /** False when the fleet is too large for per-asset detail calls. */
+  kpiDetailAvailable = true;
   private destroy$ = new Subject<void>();
 
   constructor(private api: ApiService, private router: Router) { }
@@ -56,6 +61,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
       (!serial || (i.serialNumber || '').toLowerCase().indexOf(serial) !== -1) &&
       (!reg || (i.registration || '').toLowerCase().indexOf(reg) !== -1) &&
       (!status || (i.status || '') === status));
+    this.page = 1;
   }
 
   clearFilter(): void {
@@ -74,6 +80,15 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
       () => { this.error = 'Failed to load unit items.'; this.loading = false; }
     );
   }
+
+  /** Current page of the filtered list. */
+  get pagedItems(): UnitItem[] {
+    return this.items.slice((this.page - 1) * this.pageSize, this.page * this.pageSize);
+  }
+
+  onPageChange(p: number): void { this.page = p; }
+
+  onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; }
 
   openDetail(item: UnitItem): void {
     this.router.navigate(['/unit-items', item.id]);
@@ -127,21 +142,30 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     this.kpiPartsNearLimit = 0;
     if (!this.allItems.length) { this.kpiLoaded = true; return; }
 
-    const perAsset = this.allItems.map(item => forkJoin({
-      inspections: this.api.getInspections(item.id).pipe(catchError(() => of([] as Inspection[]))),
-      programs: this.api.getPrograms(item.id).pipe(catchError(() => of([] as MaintenanceProgram[]))),
-      parts: this.api.getParts(item.id).pipe(catchError(() => of([] as PartItem[])))
-    }));
-    forkJoin(perAsset).pipe(takeUntil(this.destroy$)).subscribe(
-      results => {
-        this.kpiOverdueInspections = results.reduce((n, r) =>
-          n + r.inspections.filter(i => this.norm(i.status) === 'OVERDUE').length, 0);
-        this.kpiPartsNearLimit = results.reduce((n, r) =>
-          n + r.parts.filter(p => this.partNearLimit(p)).length, 0);
-        this.kpiLoaded = true;
-      },
-      () => { this.kpiLoaded = true; }
-    );
+    // Per-asset detail calls (3 per asset) were written for a small fleet.
+    // With hundreds of assets they would fire thousands of requests at once,
+    // so above the threshold only the fleet-wide KPIs are computed and the
+    // two per-asset cards show '—' instead of a misleading number.
+    this.kpiDetailAvailable = this.allItems.length <= 50;
+    if (!this.kpiDetailAvailable) { this.kpiLoaded = true; }
+
+    if (this.kpiDetailAvailable) {
+      const perAsset = this.allItems.map(item => forkJoin({
+        inspections: this.api.getInspections(item.id).pipe(catchError(() => of([] as Inspection[]))),
+        programs: this.api.getPrograms(item.id).pipe(catchError(() => of([] as MaintenanceProgram[]))),
+        parts: this.api.getParts(item.id).pipe(catchError(() => of([] as PartItem[])))
+      }));
+      forkJoin(perAsset).pipe(takeUntil(this.destroy$)).subscribe(
+        results => {
+          this.kpiOverdueInspections = results.reduce((n, r) =>
+            n + r.inspections.filter(i => this.norm(i.status) === 'OVERDUE').length, 0);
+          this.kpiPartsNearLimit = results.reduce((n, r) =>
+            n + r.parts.filter(p => this.partNearLimit(p)).length, 0);
+          this.kpiLoaded = true;
+        },
+        () => { this.kpiLoaded = true; }
+      );
+    }
     this.api.getWorkOrders().pipe(takeUntil(this.destroy$)).subscribe(
       (list: WorkOrder[]) => {
         this.kpiWorkOrdersInProgress = list.filter(w => this.norm(w.status) === 'INPROGRESS').length;

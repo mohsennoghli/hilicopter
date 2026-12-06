@@ -6,12 +6,16 @@
 <div *ngIf="error" class="error">{{ error }}</div>
 <div *ngIf="saved" class="saved">{{ saved }}</div>
 
+<div class="list-actions">
+  <button type="button" (click)="startCreate()">+ New Life Extension</button>
+</div>
+
 <table *ngIf="!loading && !error">
   <thead>
     <tr><th>Part</th><th>Previous Limit (h)</th><th>New Limit (h)</th><th>Basis</th><th>Authority</th><th>Status</th><th></th></tr>
   </thead>
   <tbody>
-    <tr *ngFor="let e of extensions">
+    <tr *ngFor="let e of pagedExtensions">
       <td>{{ e.partSerialNumber }} — {{ e.partNomenclature }}</td>
       <td>{{ e.previousLimitHours }}</td>
       <td>{{ e.newLimitHours }}</td>
@@ -26,11 +30,21 @@
   </tbody>
 </table>
 
+<app-pagination *ngIf="!loading && !error && extensions.length > 0"
+  [totalItems]="extensions.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+
 <p *ngIf="!loading && !error && extensions.length === 0" class="empty">No life extensions found.</p>
 
-<div class="card">
-  <h2>New Life Extension Request</h2>
-  <form (ngSubmit)="save()">
+<div class="modal-overlay" *ngIf="modalOpen" (click)="cancel()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>New Life Extension Request</h2>
+      <button type="button" class="modal-close" (click)="cancel()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="error" class="error">{{ error }}</div>
+      <form (ngSubmit)="save()">
     <label>Life-Limited Part *
       <select [(ngModel)]="form.partId" name="partId" (change)="onPartChange()" required>
         <option [ngValue]="null">— Select —</option>
@@ -59,8 +73,12 @@
         <option value="REJECTED">REJECTED</option>
       </select>
     </label>
-    <div class="form-actions">
-      <button type="submit">Save</button>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
     </div>
-  </form>
+  </div>
 </div>
+

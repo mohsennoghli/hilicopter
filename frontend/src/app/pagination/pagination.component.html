@@ -1,0 +1,15 @@
+<div class="pagination" *ngIf="totalItems > 0">
+  <span class="page-info">Showing {{ firstItem }}–{{ lastItem }} of {{ totalItems }}</span>
+  <div class="page-controls">
+    <button type="button" class="page-btn" [disabled]="currentPage === 1" (click)="goTo(currentPage - 1)">Prev</button>
+    <button type="button" class="page-btn" *ngFor="let p of pages"
+      [class.active]="p === currentPage" [class.ellipsis]="p === '…'" [disabled]="p === '…'"
+      (click)="goTo(p)">{{ p }}</button>
+    <button type="button" class="page-btn" [disabled]="currentPage === totalPages" (click)="goTo(currentPage + 1)">Next</button>
+  </div>
+  <label class="page-size">Page size
+    <select [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+      <option *ngFor="let s of pageSizes" [value]="s">{{ s }}</option>
+    </select>
+  </label>
+</div>

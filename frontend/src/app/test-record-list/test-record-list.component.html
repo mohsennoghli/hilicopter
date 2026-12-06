@@ -5,12 +5,16 @@
 <div *ngIf="error" class="error">{{ error }}</div>
 <div *ngIf="saved" class="saved">{{ saved }}</div>
 
+<div class="list-actions">
+  <button type="button" (click)="startCreate()">+ New Test Record</button>
+</div>
+
 <table *ngIf="!loading && !error">
   <thead>
     <tr><th>Work Order</th><th>Defect</th><th>Test Type</th><th>Tested By</th><th>Inspector (TI)</th><th>Result</th><th>Test Date</th></tr>
   </thead>
   <tbody>
-    <tr *ngFor="let r of records">
+    <tr *ngFor="let r of pagedRecords">
       <td>{{ r.woNumber }}</td>
       <td>{{ r.defectTitle }}</td>
       <td>{{ r.testType }}</td>
@@ -22,11 +26,21 @@
   </tbody>
 </table>
 
+<app-pagination *ngIf="!loading && !error && records.length > 0"
+  [totalItems]="records.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+
 <p *ngIf="!loading && !error && records.length === 0" class="empty">No test records found.</p>
 
-<div class="card">
-  <h2>New Test Record</h2>
-  <form (ngSubmit)="save()">
+<div class="modal-overlay" *ngIf="modalOpen" (click)="cancel()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>New Test Record</h2>
+      <button type="button" class="modal-close" (click)="cancel()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="error" class="error">{{ error }}</div>
+      <form (ngSubmit)="save()">
     <label>Work Order *
       <select [(ngModel)]="form.workOrderId" name="workOrderId" required>
         <option [ngValue]="null">— Select —</option>
@@ -55,8 +69,12 @@
     </label>
     <label>Remarks <input type="text" [(ngModel)]="form.remarks" name="remarks"></label>
     <label>Test Date <input type="date" [(ngModel)]="form.testDate" name="testDate"></label>
-    <div class="form-actions">
-      <button type="submit">Save</button>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
     </div>
-  </form>
+  </div>
 </div>
+

@@ -9,12 +9,17 @@ import { AdSbRecord, ApiService, UnitItem } from '../api.service';
 })
 export class DirectiveListComponent implements OnInit {
   directives: AdSbRecord[] = [];
+  /** Pagination over the directives grid (page size 20 by default). */
+  page = 1;
+  pageSize = 20;
   assets: UnitItem[] = [];
   loading = false;
   error = '';
   saved = '';
 
   editingId: number | null = null;
+  /** True while the new/edit form is open as a modal dialog. */
+  modalOpen = false;
   form: Partial<AdSbRecord> = this.emptyForm();
 
   types = [
@@ -36,10 +41,19 @@ export class DirectiveListComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.api.getDirectives().subscribe(
-      list => { this.directives = list; this.loading = false; },
+      list => { this.directives = list; this.page = 1; this.loading = false; },
       () => { this.error = 'Failed to load directives.'; this.loading = false; }
     );
   }
+
+  /** Current page of the directives grid. */
+  get pagedDirectives(): AdSbRecord[] {
+    return this.directives.slice((this.page - 1) * this.pageSize, this.page * this.pageSize);
+  }
+
+  onPageChange(p: number): void { this.page = p; }
+
+  onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; }
 
   emptyForm(): Partial<AdSbRecord> {
     return { assetId: null, referenceNumber: '', title: '', type: 'AD', applicability: '', dueDate: '', status: 'PENDING' };
@@ -49,17 +63,20 @@ export class DirectiveListComponent implements OnInit {
     this.editingId = null;
     this.form = this.emptyForm();
     this.saved = '';
+    this.modalOpen = true;
   }
 
   startEdit(d: AdSbRecord): void {
     this.editingId = d.id;
     this.form = { ...d };
     this.saved = '';
+    this.modalOpen = true;
   }
 
   cancel(): void {
     this.editingId = null;
     this.form = this.emptyForm();
+    this.modalOpen = false;
   }
 
   save(): void {

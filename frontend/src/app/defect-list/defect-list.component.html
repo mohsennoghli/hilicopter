@@ -49,7 +49,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let d of defects" [routerLink]="['/defects', d.id]" class="clickable" [class.attention]="attentionRow(d)">
+    <tr *ngFor="let d of pagedDefects" [routerLink]="['/defects', d.id]" class="clickable" [class.attention]="attentionRow(d)">
       <td>{{ d.assetCode }}</td>
       <td>{{ d.reportedDate }}</td>
       <td>{{ d.title }}</td>
@@ -60,6 +60,10 @@
     </tr>
   </tbody>
 </table>
+
+<app-pagination *ngIf="!loading && !error && defects.length > 0"
+  [totalItems]="defects.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
 
 <p *ngIf="!loading && !error && defects.length === 0" class="empty">No defects found.</p>
 

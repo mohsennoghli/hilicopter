@@ -10,6 +10,9 @@ import { ApiService, Defect, RecurringDefect } from '../api.service';
 export class DefectListComponent implements OnInit {
   defects: Defect[] = [];
   recurring: RecurringDefect[] = [];
+  /** Pagination over the defects grid (page size 20 by default). */
+  page = 1;
+  pageSize = 20;
   loading = false;
   error = '';
 
@@ -18,11 +21,20 @@ export class DefectListComponent implements OnInit {
   ngOnInit(): void {
     this.loading = true;
     this.api.getDefects().subscribe(
-      list => { this.defects = list; this.loading = false; },
+      list => { this.defects = list; this.page = 1; this.loading = false; },
       () => { this.error = 'Failed to load defects.'; this.loading = false; }
     );
     this.api.getRecurringDefects().subscribe(list => this.recurring = list);
   }
+
+  /** Current page of the defects grid. */
+  get pagedDefects(): Defect[] {
+    return this.defects.slice((this.page - 1) * this.pageSize, this.page * this.pageSize);
+  }
+
+  onPageChange(p: number): void { this.page = p; }
+
+  onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; }
 
   statusClass(status: string): string {
     switch ((status || '').toUpperCase()) {

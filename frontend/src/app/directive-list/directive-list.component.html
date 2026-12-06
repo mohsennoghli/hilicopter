@@ -5,12 +5,16 @@
 <div *ngIf="error" class="error">{{ error }}</div>
 <div *ngIf="saved" class="saved">{{ saved }}</div>
 
+<div class="list-actions">
+  <button type="button" (click)="startCreate()">+ New Directive</button>
+</div>
+
 <table *ngIf="!loading && !error">
   <thead>
     <tr><th>Reference</th><th>Title</th><th>Type</th><th>Asset</th><th>Due Date</th><th>Status</th><th></th></tr>
   </thead>
   <tbody>
-    <tr *ngFor="let d of directives">
+    <tr *ngFor="let d of pagedDirectives">
       <td>{{ d.referenceNumber }}</td>
       <td>{{ d.title }}</td>
       <td>{{ d.type }}</td>
@@ -22,11 +26,21 @@
   </tbody>
 </table>
 
+<app-pagination *ngIf="!loading && !error && directives.length > 0"
+  [totalItems]="directives.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+
 <p *ngIf="!loading && !error && directives.length === 0" class="empty">No directives found.</p>
 
-<div class="card">
-  <h2>{{ editingId ? 'Edit Directive' : 'New Directive' }}</h2>
-  <form (ngSubmit)="save()">
+<div class="modal-overlay" *ngIf="modalOpen" (click)="cancel()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>{{ editingId ? 'Edit Directive' : 'New Directive' }}</h2>
+      <button type="button" class="modal-close" (click)="cancel()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="error" class="error">{{ error }}</div>
+      <form (ngSubmit)="save()">
     <label>Asset
       <select [(ngModel)]="form.assetId" name="assetId">
         <option [ngValue]="null">— All / none —</option>
@@ -47,9 +61,12 @@
         <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
       </select>
     </label>
-    <div class="form-actions">
-      <button type="submit">Save</button>
-      <button type="button" (click)="cancel()">Cancel</button>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
     </div>
-  </form>
+  </div>
 </div>
+

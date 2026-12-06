@@ -17,6 +17,7 @@ import { ActivityCardListComponent } from './activity-card-list/activity-card-li
 import { DirectiveListComponent } from './directive-list/directive-list.component';
 import { TestRecordListComponent } from './test-record-list/test-record-list.component';
 import { LifeExtensionListComponent } from './life-extension-list/life-extension-list.component';
+import { PaginationComponent } from './pagination/pagination.component';
 
 const routes: Routes = [
   { path: '', component: UnitItemListComponent },
@@ -48,7 +49,8 @@ const routes: Routes = [
     ActivityCardListComponent,
     DirectiveListComponent,
     TestRecordListComponent,
-    LifeExtensionListComponent
+    LifeExtensionListComponent,
+    PaginationComponent
   ],
   imports: [
     BrowserModule,

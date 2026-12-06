@@ -9,6 +9,9 @@ import { ApiService, WorkOrder } from '../api.service';
 })
 export class WorkOrderListComponent implements OnInit {
   workOrders: WorkOrder[] = [];
+  /** Pagination over the work orders grid (page size 20 by default). */
+  page = 1;
+  pageSize = 20;
   loading = false;
   error = '';
 
@@ -17,10 +20,19 @@ export class WorkOrderListComponent implements OnInit {
   ngOnInit(): void {
     this.loading = true;
     this.api.getWorkOrders().subscribe(
-      list => { this.workOrders = list; this.loading = false; },
+      list => { this.workOrders = list; this.page = 1; this.loading = false; },
       () => { this.error = 'Failed to load work orders.'; this.loading = false; }
     );
   }
+
+  /** Current page of the work orders grid. */
+  get pagedWorkOrders(): WorkOrder[] {
+    return this.workOrders.slice((this.page - 1) * this.pageSize, this.page * this.pageSize);
+  }
+
+  onPageChange(p: number): void { this.page = p; }
+
+  onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; }
 
   statusClass(status: string): string {
     switch ((status || '').toUpperCase()) {
