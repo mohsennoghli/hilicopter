@@ -18,6 +18,10 @@ import { ActivityCardListComponent } from './activity-card-list/activity-card-li
 import { DirectiveListComponent } from './directive-list/directive-list.component';
 import { TestRecordListComponent } from './test-record-list/test-record-list.component';
 import { LifeExtensionListComponent } from './life-extension-list/life-extension-list.component';
+import { ReferenceListComponent } from './reference-list/reference-list.component';
+import { InspectionItemListComponent } from './inspection-item-list/inspection-item-list.component';
+import { InspectionTemplateListComponent } from './inspection-template-list/inspection-template-list.component';
+import { InspectionRecordSearchComponent } from './inspection-record-search/inspection-record-search.component';
 import { PaginationComponent } from './pagination/pagination.component';
 
 const routes: Routes = [
@@ -34,6 +38,10 @@ const routes: Routes = [
   { path: 'directives', component: DirectiveListComponent },
   { path: 'test-records', component: TestRecordListComponent },
   { path: 'life-extensions', component: LifeExtensionListComponent },
+  { path: 'references', component: ReferenceListComponent },
+  { path: 'inspection-items', component: InspectionItemListComponent },
+  { path: 'inspection-templates', component: InspectionTemplateListComponent },
+  { path: 'inspection-records', component: InspectionRecordSearchComponent },
   { path: '**', redirectTo: '' }
 ];
 
@@ -53,6 +61,10 @@ const routes: Routes = [
     DirectiveListComponent,
     TestRecordListComponent,
     LifeExtensionListComponent,
+    ReferenceListComponent,
+    InspectionItemListComponent,
+    InspectionTemplateListComponent,
+    InspectionRecordSearchComponent,
     PaginationComponent
   ],
   imports: [

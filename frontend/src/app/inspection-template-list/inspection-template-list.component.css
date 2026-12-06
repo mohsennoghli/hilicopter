@@ -1,0 +1,7 @@
+form label { display: block; margin-bottom: 10px; }
+form input, form select { display: block; width: 100%; max-width: 480px; margin-top: 4px; }
+.form-actions { margin-top: 12px; display: flex; gap: 8px; }
+.saved { color: #0277bd; padding: 12px; background: #e3f2fd; border-radius: 4px; }
+.list-actions { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 12px; flex-wrap: wrap; }
+.list-actions label { margin-bottom: 0; }
+.list-actions select { display: block; margin-top: 4px; }

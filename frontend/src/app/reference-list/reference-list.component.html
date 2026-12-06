@@ -1,0 +1,67 @@
+<h1>References</h1>
+<p>Reference documents for inspections and repairs — manual sections, service bulletins, airworthiness directives. The file (PDF/JPG) is stored with the reference and opens from the inspections grid.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="saved" class="saved">{{ saved }}</div>
+
+<div class="list-actions">
+  <button type="button" (click)="startCreate()">+ New Reference</button>
+</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr><th>Reference Code</th><th>File Name</th><th>Summary</th><th>File</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let r of pagedReferences">
+      <td>{{ r.referenceCode }}</td>
+      <td>{{ r.fileName }}</td>
+      <td>{{ r.fileSummary }}</td>
+      <td>
+        <a *ngIf="r.hasFile" [href]="fileUrl(r)" target="_blank" rel="noopener">View file</a>
+        <span *ngIf="!r.hasFile">—</span>
+      </td>
+      <td>
+        <button (click)="startEdit(r)">Edit</button>
+        <button (click)="deleteReference(r)">Delete</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<app-pagination *ngIf="!loading && !error && references.length > 0"
+  [totalItems]="references.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+
+<p *ngIf="!loading && !error && references.length === 0" class="empty">No references found.</p>
+
+<div class="modal-overlay" *ngIf="modalOpen" (click)="cancel()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>{{ editingId ? 'Edit Reference' : 'New Reference' }}</h2>
+      <button type="button" class="modal-close" (click)="cancel()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="error" class="error">{{ error }}</div>
+      <form (ngSubmit)="save()">
+        <label>Reference Code *
+          <input type="text" [(ngModel)]="form.referenceCode" name="referenceCode" required>
+        </label>
+        <label>File Name <input type="text" [(ngModel)]="form.fileName" name="fileName"></label>
+        <label>Summary <input type="text" [(ngModel)]="form.fileSummary" name="fileSummary"></label>
+        <div *ngIf="editingId">
+          <label>Upload File (PDF/JPG)
+            <input type="file" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" (change)="onFileChange($event)">
+          </label>
+          <p *ngIf="chosenFile" class="empty">Selected: {{ chosenFile.name }}</p>
+        </div>
+        <p *ngIf="!editingId" class="empty">Save the reference first, then upload its file from Edit.</p>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

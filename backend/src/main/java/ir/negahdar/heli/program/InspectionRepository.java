@@ -8,4 +8,13 @@ import java.util.List;
 public interface InspectionRepository extends JpaRepository<Inspection, Long> {
 
     List<Inspection> findByAssetId(Long assetId);
+
+    /** How many inspections use the reference with this code. */
+    long countByReferenceReferenceCode(String referenceCode);
+
+    /** Whether any inspection was created from this inspection item. */
+    boolean existsByInspectionItemId(Long inspectionItemId);
+
+    /** Whether this asset already has an inspection from this item (apply skip rule). */
+    boolean existsByAssetIdAndInspectionItemId(Long assetId, Long inspectionItemId);
 }

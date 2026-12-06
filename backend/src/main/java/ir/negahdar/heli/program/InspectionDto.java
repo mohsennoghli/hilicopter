@@ -13,5 +13,17 @@ public record InspectionDto(
         Integer intervalDays,
         LocalDate lastDoneDate,
         LocalDate nextDueDate,
-        InspectionStatus status) {
+        InspectionStatus status,
+        String referenceCode,
+        Long referenceId,
+        Integer frequencyWeek,
+        Integer frequencyMonth,
+        Integer frequencyYear,
+        BigDecimal nextDueHours,
+        Integer nextDueLanding,
+        String engineSerial,
+        Long itemInspectionId,
+        String dueChangeAuthorization,
+        LocalDate dueChangeDate,
+        String dueChangedBy) {
 }

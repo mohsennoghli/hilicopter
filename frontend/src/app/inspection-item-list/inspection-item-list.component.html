@@ -1,0 +1,65 @@
+<h1>Inspection Items</h1>
+<p>Standard inspection definitions for Form -18 — description, reference and frequency. Form -18 entries pick an item instead of free-typing a title, so the same inspection always has the same title.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="saved" class="saved">{{ saved }}</div>
+
+<div class="list-actions">
+  <button type="button" (click)="startCreate()">+ New Inspection Item</button>
+</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr><th>Description</th><th>Reference</th><th>Frequency</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let item of pagedItems">
+      <td>{{ item.description }}</td>
+      <td>{{ item.referenceCode }}</td>
+      <td>{{ frequencyText(item) }}</td>
+      <td>
+        <button (click)="startEdit(item)">Edit</button>
+        <button (click)="deleteItem(item)">Delete</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<app-pagination *ngIf="!loading && !error && items.length > 0"
+  [totalItems]="items.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+
+<p *ngIf="!loading && !error && items.length === 0" class="empty">No inspection items found.</p>
+
+<div class="modal-overlay" *ngIf="modalOpen" (click)="cancel()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>{{ editingId ? 'Edit Inspection Item' : 'New Inspection Item' }}</h2>
+      <button type="button" class="modal-close" (click)="cancel()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="error" class="error">{{ error }}</div>
+      <form (ngSubmit)="save()">
+        <label>Description *
+          <input type="text" [(ngModel)]="form.description" name="description" required>
+        </label>
+        <label>Reference
+          <select [(ngModel)]="form.referenceCode" name="referenceCode">
+            <option [ngValue]="null">— None —</option>
+            <option *ngFor="let r of references" [value]="r.referenceCode">{{ r.referenceCode }}</option>
+          </select>
+        </label>
+        <label>Frequency (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="form.frequencyHours" name="frequencyHours"></label>
+        <label>Frequency (Days) <input type="number" min="0" [(ngModel)]="form.frequencyDays" name="frequencyDays"></label>
+        <label>Frequency (Weeks) <input type="number" min="0" [(ngModel)]="form.frequencyWeek" name="frequencyWeek"></label>
+        <label>Frequency (Months) <input type="number" min="0" [(ngModel)]="form.frequencyMonth" name="frequencyMonth"></label>
+        <label>Frequency (Years) <input type="number" min="0" [(ngModel)]="form.frequencyYear" name="frequencyYear"></label>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

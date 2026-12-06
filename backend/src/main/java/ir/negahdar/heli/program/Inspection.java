@@ -55,6 +55,56 @@ public class Inspection {
     @Column(nullable = false, name = "created_at")
     private LocalDateTime createdAt;
 
+    /** Reference document this inspection comes from (CH-01), if any. */
+    @ManyToOne
+    @JoinColumn(name = "reference_code", referencedColumnName = "reference_code")
+    private Reference reference;
+
+    /** Frequency in weeks — hours OR days/weeks/months/years, whichever comes first. */
+    @Column(name = "frequency_week")
+    private Integer frequencyWeek;
+
+    /** Frequency in months. */
+    @Column(name = "frequency_month")
+    private Integer frequencyMonth;
+
+    /** Frequency in years. */
+    @Column(name = "frequency_year")
+    private Integer frequencyYear;
+
+    /** Next due in flight hours. */
+    @Column(name = "next_due_hours")
+    private BigDecimal nextDueHours;
+
+    /** Next due in landings. */
+    @Column(name = "next_due_landing")
+    private Integer nextDueLanding;
+
+    /** Engine serial this inspection belongs to, for engine inspections. */
+    @Column(name = "engine_serial", length = 100)
+    private String engineSerial;
+
+    /** Inspection item this entry was created from (CH-01), if any. */
+    @ManyToOne
+    @JoinColumn(name = "item_inspection_code")
+    private InspectionItem inspectionItem;
+
+    /**
+     * Authorization (order) reference for a due-time change of an
+     * inspection whose due has passed (CH-05/CC-04). Set only when such
+     * a change happens; free text until milestone 2 authentication.
+     */
+    @Column(name = "due_change_authorization", length = 100)
+    private String dueChangeAuthorization;
+
+    /** Date the due time was changed under authorization. */
+    @Column(name = "due_change_date")
+    private LocalDate dueChangeDate;
+
+    /** Who changed the due time under authorization (free text for now). */
+    @Column(name = "due_changed_by", length = 100)
+    private String dueChangedBy;
+
     public Inspection() {
     }
 
@@ -136,6 +186,94 @@ public class Inspection {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Reference getReference() {
+        return reference;
+    }
+
+    public void setReference(Reference reference) {
+        this.reference = reference;
+    }
+
+    public Integer getFrequencyWeek() {
+        return frequencyWeek;
+    }
+
+    public void setFrequencyWeek(Integer frequencyWeek) {
+        this.frequencyWeek = frequencyWeek;
+    }
+
+    public Integer getFrequencyMonth() {
+        return frequencyMonth;
+    }
+
+    public void setFrequencyMonth(Integer frequencyMonth) {
+        this.frequencyMonth = frequencyMonth;
+    }
+
+    public Integer getFrequencyYear() {
+        return frequencyYear;
+    }
+
+    public void setFrequencyYear(Integer frequencyYear) {
+        this.frequencyYear = frequencyYear;
+    }
+
+    public BigDecimal getNextDueHours() {
+        return nextDueHours;
+    }
+
+    public void setNextDueHours(BigDecimal nextDueHours) {
+        this.nextDueHours = nextDueHours;
+    }
+
+    public Integer getNextDueLanding() {
+        return nextDueLanding;
+    }
+
+    public void setNextDueLanding(Integer nextDueLanding) {
+        this.nextDueLanding = nextDueLanding;
+    }
+
+    public String getEngineSerial() {
+        return engineSerial;
+    }
+
+    public void setEngineSerial(String engineSerial) {
+        this.engineSerial = engineSerial;
+    }
+
+    public InspectionItem getInspectionItem() {
+        return inspectionItem;
+    }
+
+    public void setInspectionItem(InspectionItem inspectionItem) {
+        this.inspectionItem = inspectionItem;
+    }
+
+    public String getDueChangeAuthorization() {
+        return dueChangeAuthorization;
+    }
+
+    public void setDueChangeAuthorization(String dueChangeAuthorization) {
+        this.dueChangeAuthorization = dueChangeAuthorization;
+    }
+
+    public LocalDate getDueChangeDate() {
+        return dueChangeDate;
+    }
+
+    public void setDueChangeDate(LocalDate dueChangeDate) {
+        this.dueChangeDate = dueChangeDate;
+    }
+
+    public String getDueChangedBy() {
+        return dueChangedBy;
+    }
+
+    public void setDueChangedBy(String dueChangedBy) {
+        this.dueChangedBy = dueChangedBy;
     }
 
 }

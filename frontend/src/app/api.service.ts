@@ -373,6 +373,92 @@ export interface Inspection {
   lastDoneDate: string;
   nextDueDate: string;
   status: string;
+  referenceCode: string;
+  referenceId: number;
+  frequencyWeek: number;
+  frequencyMonth: number;
+  frequencyYear: number;
+  nextDueHours: number;
+  nextDueLanding: number;
+  engineSerial: string;
+  itemInspectionId: number;
+  dueChangeAuthorization: string;
+  dueChangeDate: string;
+  dueChangedBy: string;
+}
+
+export interface InspectionRequest {
+  assetId: number;
+  title?: string;
+  description?: string;
+  intervalHours?: number;
+  intervalDays?: number;
+  frequencyWeek?: number;
+  frequencyMonth?: number;
+  frequencyYear?: number;
+  lastDoneDate?: string;
+  nextDueDate?: string;
+  nextDueHours?: number;
+  nextDueLanding?: number;
+  engineSerial?: string;
+  referenceCode?: string;
+  itemInspectionId?: number;
+  status?: string;
+}
+
+export interface InspectionUpdateRequest {
+  referenceCode?: string;
+  intervalHours?: number;
+  intervalDays?: number;
+  frequencyWeek?: number;
+  frequencyMonth?: number;
+  frequencyYear?: number;
+  lastDoneDate?: string;
+  nextDueDate?: string;
+  nextDueHours?: number;
+  nextDueLanding?: number;
+  engineSerial?: string;
+  dueChangeAuthorization?: string;
+  dueChangedBy?: string;
+}
+
+export interface Reference {
+  id: number;
+  referenceCode: string;
+  fileName: string;
+  fileSummary: string;
+  hasFile: boolean;
+}
+
+export interface InspectionItem {
+  id: number;
+  description: string;
+  referenceCode: string;
+  referenceId: number;
+  frequencyHours: number;
+  frequencyDays: number;
+  frequencyWeek: number;
+  frequencyMonth: number;
+  frequencyYear: number;
+}
+
+export interface InspectionTemplate {
+  id: number;
+  helicopterModel: string;
+  inspectionItemId: number;
+  itemDescription: string;
+  referenceCode: string;
+  referenceId: number;
+  frequencyHours: number;
+  frequencyDays: number;
+  frequencyWeek: number;
+  frequencyMonth: number;
+  frequencyYear: number;
+}
+
+export interface TemplateApplyResult {
+  created: number;
+  skipped: number;
 }
 
 export interface Modification {
@@ -554,6 +640,83 @@ export class ApiService {
   getInspections(assetId: number): Observable<Inspection[]> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<Inspection[]>(`${this.base}/inspections`, { params });
+  }
+
+  createInspection(i: Partial<InspectionRequest>): Observable<Inspection> {
+    return this.http.post<Inspection>(`${this.base}/inspections`, i);
+  }
+
+  updateInspection(id: number, i: Partial<InspectionUpdateRequest>): Observable<Inspection> {
+    return this.http.put<Inspection>(`${this.base}/inspections/${id}`, i);
+  }
+
+  deleteInspection(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/inspections/${id}`);
+  }
+
+  getReferences(): Observable<Reference[]> {
+    return this.http.get<Reference[]>(`${this.base}/references`);
+  }
+
+  createReference(r: Partial<Reference>): Observable<Reference> {
+    return this.http.post<Reference>(`${this.base}/references`, r);
+  }
+
+  updateReference(id: number, r: Partial<Reference>): Observable<Reference> {
+    return this.http.put<Reference>(`${this.base}/references/${id}`, r);
+  }
+
+  deleteReference(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/references/${id}`);
+  }
+
+  uploadReferenceFile(id: number, file: File): Observable<Reference> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<Reference>(`${this.base}/references/${id}/file`, form);
+  }
+
+  referenceFileUrl(id: number): string {
+    return `${this.base}/references/${id}/file`;
+  }
+
+  getInspectionItems(): Observable<InspectionItem[]> {
+    return this.http.get<InspectionItem[]>(`${this.base}/inspection-items`);
+  }
+
+  createInspectionItem(item: Partial<InspectionItem>): Observable<InspectionItem> {
+    return this.http.post<InspectionItem>(`${this.base}/inspection-items`, item);
+  }
+
+  updateInspectionItem(id: number, item: Partial<InspectionItem>): Observable<InspectionItem> {
+    return this.http.put<InspectionItem>(`${this.base}/inspection-items/${id}`, item);
+  }
+
+  deleteInspectionItem(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/inspection-items/${id}`);
+  }
+
+  getInspectionTemplates(model?: string): Observable<InspectionTemplate[]> {
+    let params = new HttpParams();
+    if (model) { params = params.set('model', model); }
+    return this.http.get<InspectionTemplate[]>(`${this.base}/inspection-templates`, { params });
+  }
+
+  createInspectionTemplate(t: Partial<InspectionTemplate>): Observable<InspectionTemplate> {
+    return this.http.post<InspectionTemplate>(`${this.base}/inspection-templates`, t);
+  }
+
+  updateInspectionTemplate(id: number, t: Partial<InspectionTemplate>): Observable<InspectionTemplate> {
+    return this.http.put<InspectionTemplate>(`${this.base}/inspection-templates/${id}`, t);
+  }
+
+  deleteInspectionTemplate(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/inspection-templates/${id}`);
+  }
+
+  applyInspectionTemplate(id: number, assetId: number): Observable<TemplateApplyResult> {
+    const params = new HttpParams().set('assetId', String(assetId));
+    return this.http.post<TemplateApplyResult>(`${this.base}/inspection-templates/${id}/apply`, {}, { params });
   }
 
   getModifications(assetId: number): Observable<Modification[]> {

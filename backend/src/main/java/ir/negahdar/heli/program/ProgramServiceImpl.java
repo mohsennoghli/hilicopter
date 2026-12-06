@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @Transactional(readOnly = true)
@@ -18,17 +19,23 @@ public class ProgramServiceImpl implements ProgramService {
     private final ProgramRepository programRepository;
     private final ActivityCardRepository activityCardRepository;
     private final InspectionRepository inspectionRepository;
+    private final InspectionItemRepository inspectionItemRepository;
+    private final ReferenceRepository referenceRepository;
     private final ModificationRepository modificationRepository;
     private final AssetService assetService;
 
     public ProgramServiceImpl(ProgramRepository programRepository,
                               ActivityCardRepository activityCardRepository,
                               InspectionRepository inspectionRepository,
+                              InspectionItemRepository inspectionItemRepository,
+                              ReferenceRepository referenceRepository,
                               ModificationRepository modificationRepository,
                               AssetService assetService) {
         this.programRepository = programRepository;
         this.activityCardRepository = activityCardRepository;
         this.inspectionRepository = inspectionRepository;
+        this.inspectionItemRepository = inspectionItemRepository;
+        this.referenceRepository = referenceRepository;
         this.modificationRepository = modificationRepository;
         this.assetService = assetService;
     }
@@ -140,6 +147,128 @@ public class ProgramServiceImpl implements ProgramService {
     }
 
     @Override
+    @Transactional
+    public InspectionDto createInspection(InspectionRequest request) {
+        Asset asset = assetService.findById(request.assetId());
+        InspectionItem item = request.itemInspectionId() == null ? null
+                : inspectionItemRepository.findById(request.itemInspectionId())
+                .orElseThrow(() -> new ResourceNotFoundException("Inspection item not found: " + request.itemInspectionId()));
+        Reference reference = resolveReference(request.referenceCode());
+        if (reference == null && item != null) {
+            reference = item.getReference();
+        }
+        String title = blankToNull(request.title());
+        if (title == null && item != null) {
+            title = item.getDescription();
+        }
+        if (title == null) {
+            throw new InvalidStateException("Inspection title is required when no inspection item is given.");
+        }
+        String description = blankToNull(request.description());
+        if (description == null && item != null) {
+            description = item.getDescription();
+        }
+        Inspection inspection = new Inspection();
+        inspection.setAsset(asset);
+        inspection.setInspectionItem(item);
+        inspection.setTitle(title);
+        inspection.setDescription(description);
+        inspection.setReference(reference);
+        inspection.setIntervalHours(request.intervalHours() == null && item != null
+                ? item.getFrequencyHours() : request.intervalHours());
+        inspection.setIntervalDays(request.intervalDays() == null && item != null
+                ? item.getFrequencyDays() : request.intervalDays());
+        inspection.setFrequencyWeek(request.frequencyWeek() == null && item != null
+                ? item.getFrequencyWeek() : request.frequencyWeek());
+        inspection.setFrequencyMonth(request.frequencyMonth() == null && item != null
+                ? item.getFrequencyMonth() : request.frequencyMonth());
+        inspection.setFrequencyYear(request.frequencyYear() == null && item != null
+                ? item.getFrequencyYear() : request.frequencyYear());
+        inspection.setLastDoneDate(request.lastDoneDate());
+        inspection.setNextDueDate(request.nextDueDate());
+        inspection.setNextDueHours(request.nextDueHours());
+        inspection.setNextDueLanding(request.nextDueLanding());
+        inspection.setEngineSerial(blankToNull(request.engineSerial()));
+        inspection.setStatus(parseInspectionStatus(request.status()));
+        inspection.setCreatedAt(LocalDateTime.now());
+        return toInspectionDto(inspectionRepository.save(inspection));
+    }
+
+    @Override
+    @Transactional
+    public InspectionDto updateInspection(Long id, InspectionUpdateRequest request) {
+        Inspection inspection = inspectionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Inspection not found: " + id));
+        // Only reference, frequency and last-time / next-due fields are
+        // editable; asset, item, title, description and status are not
+        // part of the request and therefore never change here.
+        boolean dueChanged = !Objects.equals(inspection.getNextDueDate(), request.nextDueDate())
+                || !Objects.equals(inspection.getNextDueHours(), request.nextDueHours())
+                || !Objects.equals(inspection.getNextDueLanding(), request.nextDueLanding());
+        if (dueChanged && dueHasPassed(inspection)) {
+            if (request.dueChangeAuthorization() == null || request.dueChangeAuthorization().isBlank()) {
+                throw new InvalidStateException("Changing the due time of an inspection whose due has passed requires an authorization reference.");
+            }
+            inspection.setDueChangeAuthorization(request.dueChangeAuthorization().trim());
+            inspection.setDueChangeDate(LocalDate.now());
+            inspection.setDueChangedBy(blankToNull(request.dueChangedBy()));
+        }
+        inspection.setReference(resolveReference(request.referenceCode()));
+        inspection.setIntervalHours(request.intervalHours());
+        inspection.setIntervalDays(request.intervalDays());
+        inspection.setFrequencyWeek(request.frequencyWeek());
+        inspection.setFrequencyMonth(request.frequencyMonth());
+        inspection.setFrequencyYear(request.frequencyYear());
+        inspection.setLastDoneDate(request.lastDoneDate());
+        inspection.setNextDueDate(request.nextDueDate());
+        inspection.setNextDueHours(request.nextDueHours());
+        inspection.setNextDueLanding(request.nextDueLanding());
+        inspection.setEngineSerial(blankToNull(request.engineSerial()));
+        return toInspectionDto(inspectionRepository.save(inspection));
+    }
+
+    @Override
+    @Transactional
+    public void deleteInspection(Long id) {
+        Inspection inspection = inspectionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Inspection not found: " + id));
+        inspectionRepository.delete(inspection);
+    }
+
+    /** Due has passed when the status is DUE/OVERDUE or the due date is past. */
+    private boolean dueHasPassed(Inspection inspection) {
+        if (inspection.getStatus() == InspectionStatus.DUE
+                || inspection.getStatus() == InspectionStatus.OVERDUE) {
+            return true;
+        }
+        return inspection.getNextDueDate() != null
+                && inspection.getNextDueDate().isBefore(LocalDate.now());
+    }
+
+    private InspectionStatus parseInspectionStatus(String value) {
+        if (value == null || value.isBlank()) {
+            return InspectionStatus.ACTIVE;
+        }
+        try {
+            return InspectionStatus.valueOf(value.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidStateException("Invalid inspection status: " + value);
+        }
+    }
+
+    private Reference resolveReference(String referenceCode) {
+        if (referenceCode == null || referenceCode.isBlank()) {
+            return null;
+        }
+        return referenceRepository.findByReferenceCode(referenceCode.trim())
+                .orElseThrow(() -> new ResourceNotFoundException("Reference not found: " + referenceCode.trim()));
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    @Override
     public List<ModificationDto> listModifications(Long assetId) {
         if (assetId != null) {
             assetService.findById(assetId);
@@ -192,7 +321,13 @@ public class ProgramServiceImpl implements ProgramService {
     private InspectionDto toInspectionDto(Inspection i) {
         return new InspectionDto(i.getId(), i.getAsset().getId(), i.getTitle(),
                 i.getDescription(), i.getIntervalHours(), i.getIntervalDays(),
-                i.getLastDoneDate(), i.getNextDueDate(), i.getStatus());
+                i.getLastDoneDate(), i.getNextDueDate(), i.getStatus(),
+                i.getReference() == null ? null : i.getReference().getReferenceCode(),
+                i.getReference() == null ? null : i.getReference().getId(),
+                i.getFrequencyWeek(), i.getFrequencyMonth(), i.getFrequencyYear(),
+                i.getNextDueHours(), i.getNextDueLanding(), i.getEngineSerial(),
+                i.getInspectionItem() == null ? null : i.getInspectionItem().getId(),
+                i.getDueChangeAuthorization(), i.getDueChangeDate(), i.getDueChangedBy());
     }
 
     private ModificationDto toModificationDto(Modification m) {

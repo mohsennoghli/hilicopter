@@ -1,0 +1,30 @@
+<h1>Inspection Records</h1>
+<p>Find an aircraft by tail number or serial number to open its Special Inspections (Form -18).</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<form (ngSubmit)="search()" class="search-form">
+  <label>Tail No. / Serial No.
+    <input type="search" [(ngModel)]="query" name="query" placeholder="e.g. HELI-001 or 6-4757">
+  </label>
+  <button type="submit" [disabled]="!query.trim()">Search</button>
+</form>
+
+<table *ngIf="searched && !loading && !error && results.length">
+  <thead>
+    <tr><th>Tail No.</th><th>Type</th><th>Serial No.</th><th>Registration</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let a of results">
+      <td>{{ a.code }}</td>
+      <td>{{ a.type }}</td>
+      <td>{{ a.serialNumber }}</td>
+      <td>{{ a.registration }}</td>
+      <td>{{ a.status }}</td>
+      <td><button (click)="openInspections(a)">Open Form -18</button></td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="searched && !loading && !error && results.length === 0" class="empty">No aircraft found for "{{ query }}".</p>

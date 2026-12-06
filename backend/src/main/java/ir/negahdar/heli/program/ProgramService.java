@@ -27,6 +27,21 @@ public interface ProgramService {
 
     List<InspectionDto> listInspections(Long assetId);
 
+    /** Create a form -18 inspection manually (CH-04). */
+    InspectionDto createInspection(InspectionRequest request);
+
+    /**
+     * Edit a form -18 inspection (CH-04/CH-05). Only the reference, the
+     * frequency and the last-time / next-due fields can change; the asset,
+     * the inspection item, the title, the description and the status never
+     * change here. Changing the due time of an inspection whose due has
+     * passed needs a non-blank dueChangeAuthorization in the request.
+     */
+    InspectionDto updateInspection(Long id, InspectionUpdateRequest request);
+
+    /** Delete a form -18 inspection (CH-04). */
+    void deleteInspection(Long id);
+
     List<ModificationDto> listModifications(Long assetId);
 
     /**

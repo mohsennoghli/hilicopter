@@ -5,5 +5,7 @@ public enum InspectionStatus {
     DUE,
     OVERDUE,
     COMPLETED,
-    CANCELLED
+    CANCELLED,
+    /** Due date reached and the item moved to form -13 (Phase B transfer engine). */
+    TRANSFERRED
 }

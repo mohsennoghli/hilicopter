@@ -238,18 +238,29 @@
         <span>Special Inspections (Form -18)</span><span class="count-badge">{{ inspections.length }}</span><span class="chev">{{ openSection === 'inspections' ? '▾' : '▸' }}</span>
       </button>
       <div class="section-body" *ngIf="openSection === 'inspections'">
+        <button type="button" class="btn-new" (click)="startCreateInspection()">+ New Inspection</button>
         <table *ngIf="inspections.length">
           <thead>
-            <tr><th>Title</th><th>Interval (Hours)</th><th>Interval (Days)</th><th>Last Done</th><th>Next Due</th><th>Status</th></tr>
+            <tr><th>Title</th><th>Reference</th><th>Frequency</th><th>Last Done</th><th>Next Due</th><th>Next Due (Hours)</th><th>Next Due (Landings)</th><th>Engine Serial</th><th>Status</th><th>Operations</th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let i of inspections">
               <td>{{ i.title }}</td>
-              <td>{{ i.intervalHours }}</td>
-              <td>{{ i.intervalDays }}</td>
+              <td>
+                <a *ngIf="i.referenceId" [href]="referenceFileUrl(i.referenceId)" target="_blank" rel="noopener">{{ i.referenceCode }}</a>
+                <span *ngIf="!i.referenceId">{{ i.referenceCode || '—' }}</span>
+              </td>
+              <td>{{ inspectionFrequencyText(i) }}</td>
               <td>{{ i.lastDoneDate }}</td>
               <td>{{ i.nextDueDate }}</td>
+              <td>{{ i.nextDueHours }}</td>
+              <td>{{ i.nextDueLanding }}</td>
+              <td>{{ i.engineSerial }}</td>
               <td><span [ngClass]="inspectionStatusClass(i.status)">{{ i.status }}</span></td>
+              <td>
+                <button type="button" (click)="startEditInspection(i)">Edit</button>
+                <button type="button" (click)="deleteInspection(i)">Delete</button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -616,6 +627,63 @@
         <div class="form-actions">
           <button type="submit">Save</button>
           <button type="button" (click)="cancelCannibalization()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="inspectionModalOpen" (click)="cancelInspection()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>{{ editingInspection ? 'Edit Inspection' : 'New Inspection' }}</h2>
+      <button type="button" class="modal-close" (click)="cancelInspection()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="inspectionError" class="error">{{ inspectionError }}</div>
+      <form (ngSubmit)="saveInspection()">
+        <div *ngIf="!editingInspection">
+          <label>Inspection Item
+            <select [(ngModel)]="inspectionForm.itemInspectionId" name="inspectionItem" (ngModelChange)="onInspectionItemChange()">
+              <option [ngValue]="null">— None (free title) —</option>
+              <option *ngFor="let item of inspectionItems" [ngValue]="item.id">{{ item.description }}</option>
+            </select>
+          </label>
+          <label>Title *
+            <input type="text" [(ngModel)]="inspectionForm.title" name="inspectionTitle" required>
+          </label>
+          <label>Description <input type="text" [(ngModel)]="inspectionForm.description" name="inspectionDescription"></label>
+        </div>
+        <div *ngIf="editingInspection">
+          <p><strong>Title:</strong> {{ editingInspection.title }}</p>
+          <p class="empty">Only the reference, frequency and last-time / next-due fields can be changed; the title, item and status stay as they are.</p>
+        </div>
+        <label>Reference
+          <select [(ngModel)]="inspectionForm.referenceCode" name="inspectionReference">
+            <option [ngValue]="null">— None —</option>
+            <option *ngFor="let r of references" [value]="r.referenceCode">{{ r.referenceCode }}</option>
+          </select>
+        </label>
+        <label>Frequency (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="inspectionForm.intervalHours" name="inspectionIntervalHours"></label>
+        <label>Frequency (Days) <input type="number" min="0" [(ngModel)]="inspectionForm.intervalDays" name="inspectionIntervalDays"></label>
+        <label>Frequency (Weeks) <input type="number" min="0" [(ngModel)]="inspectionForm.frequencyWeek" name="inspectionFrequencyWeek"></label>
+        <label>Frequency (Months) <input type="number" min="0" [(ngModel)]="inspectionForm.frequencyMonth" name="inspectionFrequencyMonth"></label>
+        <label>Frequency (Years) <input type="number" min="0" [(ngModel)]="inspectionForm.frequencyYear" name="inspectionFrequencyYear"></label>
+        <label>Last Done Date <input type="date" [(ngModel)]="inspectionForm.lastDoneDate" name="inspectionLastDoneDate"></label>
+        <label>Next Due Date <input type="date" [(ngModel)]="inspectionForm.nextDueDate" name="inspectionNextDueDate"></label>
+        <label>Next Due (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="inspectionForm.nextDueHours" name="inspectionNextDueHours"></label>
+        <label>Next Due (Landings) <input type="number" min="0" [(ngModel)]="inspectionForm.nextDueLanding" name="inspectionNextDueLandings"></label>
+        <label>Engine Serial <input type="text" [(ngModel)]="inspectionForm.engineSerial" name="inspectionEngineSerial"></label>
+        <div *ngIf="editingInspection">
+          <p *ngIf="inspectionDuePassed(editingInspection)" class="empty">This inspection's due has passed: changing its due time needs an authorization reference.</p>
+          <label>Due Change Authorization
+            <input type="text" [(ngModel)]="inspectionForm.dueChangeAuthorization" name="inspectionDueAuth" placeholder="Authorization / order reference">
+          </label>
+          <label>Changed By <input type="text" [(ngModel)]="inspectionForm.dueChangedBy" name="inspectionDueChangedBy"></label>
+        </div>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancelInspection()">Cancel</button>
         </div>
       </form>
     </div>

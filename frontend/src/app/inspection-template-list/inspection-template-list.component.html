@@ -1,0 +1,109 @@
+<h1>Inspection Templates</h1>
+<p>Which inspection items apply to each helicopter model, with frequency and reference overrides. Applying a template row to a tail number creates the matching Form -18 inspection for that aircraft.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="saved" class="saved">{{ saved }}</div>
+
+<div class="list-actions">
+  <label>Model
+    <select [(ngModel)]="modelFilter" name="modelFilter" (ngModelChange)="onModelFilterChange()">
+      <option value="">— All models —</option>
+      <option *ngFor="let m of models" [value]="m">{{ m }}</option>
+    </select>
+  </label>
+  <button type="button" (click)="startCreate()">+ New Inspection Template</button>
+</div>
+
+<table *ngIf="!loading && !error">
+  <thead>
+    <tr><th>Model</th><th>Inspection Item</th><th>Reference</th><th>Frequency</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let t of pagedTemplates">
+      <td>{{ t.helicopterModel }}</td>
+      <td>{{ t.itemDescription }}</td>
+      <td>{{ t.referenceCode }}</td>
+      <td>{{ frequencyText(t) }}</td>
+      <td>
+        <button (click)="startEdit(t)">Edit</button>
+        <button (click)="startApply(t)">Apply</button>
+        <button (click)="deleteTemplate(t)">Delete</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<app-pagination *ngIf="!loading && !error && templates.length > 0"
+  [totalItems]="templates.length" [pageSize]="pageSize" [currentPage]="page"
+  (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+
+<p *ngIf="!loading && !error && templates.length === 0" class="empty">No inspection templates found.</p>
+
+<div class="modal-overlay" *ngIf="modalOpen" (click)="cancel()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>{{ editingId ? 'Edit Inspection Template' : 'New Inspection Template' }}</h2>
+      <button type="button" class="modal-close" (click)="cancel()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="error" class="error">{{ error }}</div>
+      <form (ngSubmit)="save()">
+        <label>Helicopter Model *
+          <select [(ngModel)]="form.helicopterModel" name="helicopterModel" required>
+            <option [ngValue]="null">— Select —</option>
+            <option *ngFor="let m of models" [value]="m">{{ m }}</option>
+          </select>
+        </label>
+        <label>Inspection Item *
+          <select [(ngModel)]="form.inspectionItemId" name="inspectionItemId" required>
+            <option [ngValue]="null">— Select —</option>
+            <option *ngFor="let item of items" [ngValue]="item.id">{{ item.description }}</option>
+          </select>
+        </label>
+        <label>Reference (blank = the item's reference)
+          <select [(ngModel)]="form.referenceCode" name="templateReferenceCode">
+            <option [ngValue]="null">— Item's reference —</option>
+            <option *ngFor="let r of references" [value]="r.referenceCode">{{ r.referenceCode }}</option>
+          </select>
+        </label>
+        <label>Frequency (Hours) <input type="number" step="0.1" min="0" [(ngModel)]="form.frequencyHours" name="templateFrequencyHours"></label>
+        <label>Frequency (Days) <input type="number" min="0" [(ngModel)]="form.frequencyDays" name="templateFrequencyDays"></label>
+        <label>Frequency (Weeks) <input type="number" min="0" [(ngModel)]="form.frequencyWeek" name="templateFrequencyWeek"></label>
+        <label>Frequency (Months) <input type="number" min="0" [(ngModel)]="form.frequencyMonth" name="templateFrequencyMonth"></label>
+        <label>Frequency (Years) <input type="number" min="0" [(ngModel)]="form.frequencyYear" name="templateFrequencyYear"></label>
+        <p class="empty">Frequency left blank falls back to the inspection item's frequency.</p>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="applyModalOpen" (click)="cancelApply()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>Apply Template to Aircraft</h2>
+      <button type="button" class="modal-close" (click)="cancelApply()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="applyError" class="error">{{ applyError }}</div>
+      <p *ngIf="applyingTemplate">Template: {{ applyingTemplate.helicopterModel }} — {{ applyingTemplate.itemDescription }}</p>
+      <form (ngSubmit)="apply()">
+        <label>Aircraft (Tail No.) *
+          <select [(ngModel)]="applyAssetId" name="applyAssetId" required>
+            <option [ngValue]="null">— Select —</option>
+            <option *ngFor="let a of assets" [ngValue]="a.id">{{ a.code }} — {{ a.name }} ({{ a.type }})</option>
+          </select>
+        </label>
+        <p class="empty">Creates the Form -18 inspection for this aircraft. If the aircraft already has an inspection from the same item, it is skipped.</p>
+        <div class="form-actions">
+          <button type="submit" [disabled]="applyAssetId == null">Apply</button>
+          <button type="button" (click)="cancelApply()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CannibalizationRequest, CarryForward, Defect, HistoryRecord, Inspection, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, ProgramRequest, RecurringDefect, TestRecord, UnitItem, UnitItemDetail, WorkOrder } from '../api.service';
+import { ActivityCard, AdSbRecord, ApiService, Assembly, Cannibalization, CannibalizationRequest, CarryForward, Defect, HistoryRecord, Inspection, InspectionItem, InspectionUpdateRequest, LifeExtension, LogbookEntry, MaintenanceProgram, Modification, MostSerious, PartItem, PartRequest, ProgramRequest, RecurringDefect, Reference, TestRecord, UnitItem, UnitItemDetail, WorkOrder } from '../api.service';
 import { photoForType } from '../type-photos';
 
 @Component({
@@ -15,6 +15,8 @@ export class UnitItemDetailComponent implements OnInit {
   history: HistoryRecord[] = [];
   programs: MaintenanceProgram[] = [];
   inspections: Inspection[] = [];
+  references: Reference[] = [];
+  inspectionItems: InspectionItem[] = [];
   modifications: Modification[] = [];
   directives: AdSbRecord[] = [];
   activityCards: ActivityCard[] = [];
@@ -52,6 +54,21 @@ export class UnitItemDetailComponent implements OnInit {
   cannibalizationError = '';
   cannibalizationForm: Partial<CannibalizationRequest> = this.emptyCannibalizationForm();
   cannibalizationStatuses = ['REQUESTED', 'AUTHORIZED', 'REMOVED', 'INSTALLED', 'COMPLETED', 'CANCELLED'];
+  /** True while the new/edit inspection form is open as a modal dialog. */
+  inspectionModalOpen = false;
+  /** Save error of the inspection form; shown inside the modal only. */
+  inspectionError = '';
+  /** Inspection being edited; null while creating a new one. */
+  editingInspection: Inspection | null = null;
+  inspectionForm: {
+    itemInspectionId: number | null; title: string; description: string;
+    referenceCode: string | null;
+    intervalHours: number | null; intervalDays: number | null;
+    frequencyWeek: number | null; frequencyMonth: number | null; frequencyYear: number | null;
+    lastDoneDate: string; nextDueDate: string;
+    nextDueHours: number | null; nextDueLanding: number | null;
+    engineSerial: string; dueChangeAuthorization: string; dueChangedBy: string;
+  } = this.emptyInspectionForm();
   activeTab: 'logbook' | 'history' = 'logbook';
   /** Which accordion section is open inside the active tab. */
   openSection = 'logbook-entries';
@@ -60,6 +77,11 @@ export class UnitItemDetailComponent implements OnInit {
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
+    // Deep link from the Inspection Records page: open the -18 section (CH-10).
+    if (this.route.snapshot.queryParamMap.get('section') === 'inspections') {
+      this.activeTab = 'logbook';
+      this.openSection = 'inspections';
+    }
     this.loading = true;
     this.api.getUnitItem(id).subscribe(
       item => {
@@ -73,6 +95,8 @@ export class UnitItemDetailComponent implements OnInit {
     this.api.getHistory(id).subscribe(records => this.history = records);
     this.api.getPrograms(id).subscribe(list => this.programs = list);
     this.api.getInspections(id).subscribe(list => this.inspections = list);
+    this.api.getReferences().subscribe(list => this.references = list);
+    this.api.getInspectionItems().subscribe(list => this.inspectionItems = list);
     this.api.getModifications(id).subscribe(list => this.modifications = list);
     this.api.getDirectives(id).subscribe(list => this.directives = list);
     this.api.getActivityCards().subscribe(list => this.activityCards = list);
@@ -308,6 +332,153 @@ export class UnitItemDetailComponent implements OnInit {
       () => this.reloadPrograms(),
       err => { this.error = (err && err.error && err.error.message) || 'Failed to update program status.'; }
     );
+  }
+
+  emptyInspectionForm(): {
+    itemInspectionId: number | null; title: string; description: string;
+    referenceCode: string | null;
+    intervalHours: number | null; intervalDays: number | null;
+    frequencyWeek: number | null; frequencyMonth: number | null; frequencyYear: number | null;
+    lastDoneDate: string; nextDueDate: string;
+    nextDueHours: number | null; nextDueLanding: number | null;
+    engineSerial: string; dueChangeAuthorization: string; dueChangedBy: string;
+  } {
+    return {
+      itemInspectionId: null, title: '', description: '', referenceCode: null,
+      intervalHours: null, intervalDays: null,
+      frequencyWeek: null, frequencyMonth: null, frequencyYear: null,
+      lastDoneDate: '', nextDueDate: '',
+      nextDueHours: null, nextDueLanding: null,
+      engineSerial: '', dueChangeAuthorization: '', dueChangedBy: ''
+    };
+  }
+
+  startCreateInspection(): void {
+    this.editingInspection = null;
+    this.inspectionForm = this.emptyInspectionForm();
+    this.inspectionError = '';
+    this.inspectionModalOpen = true;
+  }
+
+  startEditInspection(i: Inspection): void {
+    this.editingInspection = i;
+    this.inspectionForm = {
+      itemInspectionId: i.itemInspectionId, title: i.title, description: i.description || '',
+      referenceCode: i.referenceCode || null,
+      intervalHours: i.intervalHours, intervalDays: i.intervalDays,
+      frequencyWeek: i.frequencyWeek, frequencyMonth: i.frequencyMonth, frequencyYear: i.frequencyYear,
+      lastDoneDate: i.lastDoneDate || '', nextDueDate: i.nextDueDate || '',
+      nextDueHours: i.nextDueHours, nextDueLanding: i.nextDueLanding,
+      engineSerial: i.engineSerial || '', dueChangeAuthorization: '', dueChangedBy: ''
+    };
+    this.inspectionError = '';
+    this.inspectionModalOpen = true;
+  }
+
+  cancelInspection(): void {
+    this.editingInspection = null;
+    this.inspectionForm = this.emptyInspectionForm();
+    this.inspectionModalOpen = false;
+  }
+
+  /**
+   * Picking an inspection item prefills the title, description, frequency
+   * and reference from the item (CH-08); the user can still change them.
+   */
+  onInspectionItemChange(): void {
+    if (this.editingInspection != null) { return; }
+    const item = this.inspectionItems.find(x => x.id === this.inspectionForm.itemInspectionId);
+    if (!item) { return; }
+    this.inspectionForm.title = item.description;
+    this.inspectionForm.description = item.description;
+    this.inspectionForm.referenceCode = item.referenceCode || null;
+    this.inspectionForm.intervalHours = item.frequencyHours;
+    this.inspectionForm.intervalDays = item.frequencyDays;
+    this.inspectionForm.frequencyWeek = item.frequencyWeek;
+    this.inspectionForm.frequencyMonth = item.frequencyMonth;
+    this.inspectionForm.frequencyYear = item.frequencyYear;
+  }
+
+  /** Reload the inspections list after a create, edit or delete. */
+  private reloadInspections(): void {
+    if (this.item == null) { return; }
+    this.api.getInspections(this.item.id).subscribe(list => this.inspections = list);
+  }
+
+  saveInspection(): void {
+    if (this.item == null) { return; }
+    this.inspectionError = '';
+    const f = this.inspectionForm;
+    if (this.editingInspection == null) {
+      const payload = {
+        assetId: this.item.id,
+        title: (f.title || '').trim() || null,
+        description: (f.description || '').trim() || null,
+        referenceCode: f.referenceCode || null,
+        itemInspectionId: f.itemInspectionId,
+        intervalHours: f.intervalHours, intervalDays: f.intervalDays,
+        frequencyWeek: f.frequencyWeek, frequencyMonth: f.frequencyMonth, frequencyYear: f.frequencyYear,
+        lastDoneDate: f.lastDoneDate || null, nextDueDate: f.nextDueDate || null,
+        nextDueHours: f.nextDueHours, nextDueLanding: f.nextDueLanding,
+        engineSerial: (f.engineSerial || '').trim() || null
+      };
+      this.api.createInspection(payload).subscribe(
+        () => { this.cancelInspection(); this.reloadInspections(); },
+        err => { this.inspectionError = (err && err.error && err.error.message) || 'Failed to create inspection.'; }
+      );
+    } else {
+      // Edit: only reference, frequency and last-time / next-due fields are
+      // editable — asset, item, title, description and status never change.
+      const payload: InspectionUpdateRequest = {
+        referenceCode: f.referenceCode || null,
+        intervalHours: f.intervalHours, intervalDays: f.intervalDays,
+        frequencyWeek: f.frequencyWeek, frequencyMonth: f.frequencyMonth, frequencyYear: f.frequencyYear,
+        lastDoneDate: f.lastDoneDate || null, nextDueDate: f.nextDueDate || null,
+        nextDueHours: f.nextDueHours, nextDueLanding: f.nextDueLanding,
+        engineSerial: (f.engineSerial || '').trim() || null,
+        dueChangeAuthorization: (f.dueChangeAuthorization || '').trim() || null,
+        dueChangedBy: (f.dueChangedBy || '').trim() || null
+      };
+      this.api.updateInspection(this.editingInspection.id, payload).subscribe(
+        () => { this.cancelInspection(); this.reloadInspections(); },
+        err => { this.inspectionError = (err && err.error && err.error.message) || 'Failed to update inspection.'; }
+      );
+    }
+  }
+
+  deleteInspection(i: Inspection): void {
+    if (!confirm('Delete inspection "' + i.title + '"?')) { return; }
+    this.error = '';
+    this.api.deleteInspection(i.id).subscribe(
+      () => this.reloadInspections(),
+      err => { this.error = (err && err.error && err.error.message) || 'Failed to delete inspection.'; }
+    );
+  }
+
+  /** Frequency as a short text: hours/days/weeks/months/years, whichever is set. */
+  inspectionFrequencyText(i: Inspection): string {
+    const bits: string[] = [];
+    if (i.intervalHours != null) { bits.push(i.intervalHours + 'h'); }
+    if (i.intervalDays != null) { bits.push(i.intervalDays + 'd'); }
+    if (i.frequencyWeek != null) { bits.push(i.frequencyWeek + 'w'); }
+    if (i.frequencyMonth != null) { bits.push(i.frequencyMonth + 'mo'); }
+    if (i.frequencyYear != null) { bits.push(i.frequencyYear + 'y'); }
+    return bits.length ? bits.join(' / ') : '—';
+  }
+
+  /** URL of the reference file; opened in a new browser tab (CH-09). */
+  referenceFileUrl(referenceId: number): string {
+    return this.api.referenceFileUrl(referenceId);
+  }
+
+  /** Whether the inspection's due has passed (due-time changes need authorization). */
+  inspectionDuePassed(i: Inspection): boolean {
+    const s = (i.status || '').toUpperCase();
+    if (s === 'DUE' || s === 'OVERDUE') { return true; }
+    if (!i.nextDueDate) { return false; }
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const due = new Date(i.nextDueDate); due.setHours(0, 0, 0, 0);
+    return due.getTime() < today.getTime();
   }
 
   /** Reload the parts list (and their life extensions) after a part is registered. */
