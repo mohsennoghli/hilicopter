@@ -3,12 +3,24 @@
 .topbar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
   padding: 0 20px;
   min-height: 64px;
   flex-wrap: wrap;
 }
 .topbar-start { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* Milestone 2 auth: logged-in user + Log out button at the right end. */
+.topbar-end { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.current-user { color: #cfd8e0; font-size: 13px; }
+button.btn-outline-light {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #5b6b7a;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+button.btn-outline-light:hover { background: #232a30; }
 .red-bar {
   width: 3px;
   height: 28px;

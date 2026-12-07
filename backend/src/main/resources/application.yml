@@ -23,3 +23,20 @@ spring:
       max-request-size: 20MB
 server:
   port: 8080
+
+# Milestone 2 auth (Spring Security + JWT on the existing users table).
+# JWT secret: override with the APP_JWT_SECRET environment variable in any
+# shared/production install — the value below is a dev-only default. It must
+# be a Base64 string decoding to at least 32 bytes (HS256 key size).
+# Token lifetime: 8 hours (one working day).
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:hTThOErzXCftoOX7Pz+uxVCPdbMH+vLhij6ytlXkA+ZNqLGATdJ21n3FroAsn8Iy}
+    expiration-ms: 28800000
+  auth:
+    # Default password given to the seeded admin (mohsennoghli) on first
+    # startup only, when password_hash is still NULL (see
+    # AdminPasswordInitializer). Change it right after the first login
+    # (POST /api/auth/change-password). Override with
+    # APP_DEFAULT_ADMIN_PASSWORD if a different first password is wanted.
+    default-admin-password: ${APP_DEFAULT_ADMIN_PASSWORD:admin123}
