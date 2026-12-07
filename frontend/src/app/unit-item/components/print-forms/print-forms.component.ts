@@ -2,12 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
-import { HistoryRecord, LogbookEntry, UnitItemDetail } from '../../model/unit-item.model';
+import { HistoryRecord, LogbookEntry, UnitItemDetail, Assembly, Engine } from '../../model/unit-item.model';
 import { Defect, DeferredFault, Form13Record, MostSerious, RecurringDefect } from '../../../defect/model/defect.model';
 import { TestRecord, WorkOrder } from '../../../work-order/model/work-order.model';
 import { AdSbRecord, Inspection, MaintenanceProgram, Modification } from '../../../program/model/program.model';
 import { FlightRecord } from '../../../flight/model/flight.model';
-import { Cannibalization, CarryForward, LifeExtension } from '../../../component/model/component.model';
+import { Cannibalization, CarryForward, LifeExtension, PartItem } from '../../../component/model/component.model';
 import { UnitItemService } from '../../service/unit-item.service';
 import { DefectService } from '../../../defect/service/defect.service';
 import { WorkOrderService } from '../../../work-order/service/work-order.service';
@@ -49,6 +49,10 @@ export class PrintFormsComponent implements OnInit {
   lifeExtensions: LifeExtension[] = [];
   directives: AdSbRecord[] = [];
   mostSerious: MostSerious | null = null;
+  /** Serialized parts installed on this asset (DA 2408-17 inventory sheet). */
+  parts: PartItem[] = [];
+  /** Engines of this asset, one record per engine serial (DA 2408-19 sheet). */
+  engines: Engine[] = [];
   loading = false;
   error = '';
 
@@ -78,7 +82,9 @@ export class PrintFormsComponent implements OnInit {
       testRecords: this.workOrderService.getTestRecords(),
       lifeExtensions: this.componentService.getLifeExtensions(undefined, this.assetId),
       directives: this.programService.getDirectives(this.assetId),
-      mostSerious: this.defectService.getMostSerious(this.assetId)
+      mostSerious: this.defectService.getMostSerious(this.assetId),
+      parts: this.componentService.getParts(this.assetId),
+      engines: this.unitItemService.getEngines(this.assetId)
     }).subscribe(
       data => {
         this.item = data.item;
@@ -100,6 +106,8 @@ export class PrintFormsComponent implements OnInit {
         this.lifeExtensions = data.lifeExtensions;
         this.directives = data.directives;
         this.mostSerious = data.mostSerious;
+        this.parts = data.parts;
+        this.engines = (data.engines || []).slice().sort((a, b) => a.engineNumber - b.engineNumber);
         this.loading = false;
       },
       () => { this.error = 'Failed to load asset forms.'; this.loading = false; }
@@ -133,5 +141,23 @@ export class PrintFormsComponent implements OnInit {
   crewText(f: FlightRecord): string {
     if (!f.crew || f.crew.length === 0) { return '—'; }
     return f.crew.map(c => c.role + ': ' + c.name).join('; ');
+  }
+
+  /** Assemblies of this asset flattened from the tree, with depth for indentation (DA 2408-17). */
+  get flatAssemblies(): { assembly: Assembly; depth: number }[] {
+    const out: { assembly: Assembly; depth: number }[] = [];
+    const walk = (list: Assembly[], depth: number): void => {
+      for (const a of list || []) {
+        out.push({ assembly: a, depth });
+        walk(a.children || [], depth + 1);
+      }
+    };
+    walk(this.item ? this.item.assemblies : [], 0);
+    return out;
+  }
+
+  /** Engine position label, e.g. "No. 1" (DA 2408-19). */
+  enginePosition(e: Engine): string {
+    return 'No. ' + e.engineNumber;
   }
 }

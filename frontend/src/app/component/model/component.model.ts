@@ -14,6 +14,9 @@ export interface PartItem {
   lifeLimited: boolean;
   tsnHours: number;
   csnCycles: number;
+  /** Assembly the part is installed on, if any (name and position). */
+  assemblyName?: string;
+  assemblyPosition?: string;
 }
 
 export interface LifeExtension {

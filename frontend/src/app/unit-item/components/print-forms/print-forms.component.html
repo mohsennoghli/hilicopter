@@ -194,6 +194,70 @@
     <ng-container *ngTemplateOutlet="signatures"></ng-container>
   </section>
 
+  <!-- DA 2408-17 — Aircraft Inventory Record -->
+  <section class="sheet">
+    <h2>DA 2408-17 — Aircraft Inventory Record</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note">Joint inventory — what is fitted on this aircraft, checked by the outgoing and incoming crew chief at handover. Assemblies list the fitted structure; serialized parts list where each part is installed.</p>
+    <h3>Installed Assemblies</h3>
+    <table *ngIf="flatAssemblies.length">
+      <thead><tr><th>Item</th><th>Code</th><th>Type</th><th>Position</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let row of flatAssemblies">
+          <td [style.padding-left.px]="row.depth * 16">{{ row.assembly.name }}</td>
+          <td>{{ row.assembly.code }}</td><td>{{ row.assembly.assemblyType }}</td><td>{{ row.assembly.position }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="flatAssemblies.length === 0" class="no-records">No assemblies recorded.</p>
+    <h3>Serialized Parts</h3>
+    <table *ngIf="parts.length">
+      <thead><tr><th>Item</th><th>Part Number</th><th>Nomenclature</th><th>Serial No</th><th>Position</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let p of parts">
+          <td>{{ p.assemblyName || '—' }}</td>
+          <td>{{ p.partNumber }}</td><td>{{ p.nomenclature }}</td>
+          <td>{{ p.serialNumber }}</td><td>{{ p.assemblyPosition || '—' }}</td><td>{{ p.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="parts.length === 0" class="no-records">No serialized parts recorded.</p>
+    <div class="signatures">
+      <div class="sig"><span>Outgoing Crew Chief</span><span class="sig-line"></span></div>
+      <div class="sig"><span>Incoming Crew Chief</span><span class="sig-line"></span></div>
+      <div class="sig"><span>Shortages Reported On (WO No.)</span><span class="sig-line"></span></div>
+      <div class="sig"><span>Date</span><span class="sig-line"></span></div>
+    </div>
+  </section>
+
+  <!-- DA 2408-19 — Turbine Engine Record: one sheet per engine serial number -->
+  <ng-container *ngIf="engines.length">
+    <section class="sheet" *ngFor="let e of engines">
+      <h2>DA 2408-19 — Turbine Engine Record — Engine {{ enginePosition(e) }}</h2>
+      <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+      <p class="form-note">One record per engine serial number. Hours grow with the aircraft on every EndDay.</p>
+      <table>
+        <thead><tr><th>Engine Position</th><th>Engine Serial No</th><th>TSN (Total Hours)</th><th>CSN (Total Cycles)</th><th>TSO</th><th>Installed Date</th><th>Removed Date</th><th>Remarks</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>{{ enginePosition(e) }}</td><td>{{ e.serialNumber }}</td>
+            <td>{{ e.totalHours }}</td><td>{{ e.totalCycles }}</td>
+            <td>—</td><td>—</td><td>—</td><td>—</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="form-note">TSO, install/remove dates and remarks are not recorded for engines — the engines table holds total hours (TSN) and total cycles (CSN) only.</p>
+      <ng-container *ngTemplateOutlet="signatures"></ng-container>
+    </section>
+  </ng-container>
+  <section class="sheet" *ngIf="engines.length === 0">
+    <h2>DA 2408-19 — Turbine Engine Record</h2>
+    <ng-container *ngTemplateOutlet="assetHeader"></ng-container>
+    <p class="form-note">One record per engine serial number.</p>
+    <p class="no-records">No records.</p>
+    <ng-container *ngTemplateOutlet="signatures"></ng-container>
+  </section>
+
   <!-- DA 2408-5 — Equipment Modification Record -->
   <section class="sheet">
     <h2>DA 2408-5 — Equipment Modification Record</h2>

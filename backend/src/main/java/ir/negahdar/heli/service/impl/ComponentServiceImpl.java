@@ -109,7 +109,9 @@ public class ComponentServiceImpl implements ComponentService {
     private PartDto toPartDto(Part p) {
         return new PartDto(p.getId(), p.getPartNumber(), p.getSerialNumber(), p.getNomenclature(),
                 p.getManufacturer(), p.getStatus(), p.getLifeLimitHours(), p.getLifeLimitCycles(),
-                p.getLifeLimitDate(), p.getLifeLimited(), p.getTsnHours(), p.getCsnCycles());
+                p.getLifeLimitDate(), p.getLifeLimited(), p.getTsnHours(), p.getCsnCycles(),
+                p.getAssembly() == null ? null : p.getAssembly().getName(),
+                p.getAssembly() == null ? null : p.getAssembly().getPosition());
     }
 
     @Override

@@ -15,5 +15,7 @@ public record PartDto(
         LocalDate lifeLimitDate,
         Boolean lifeLimited,
         BigDecimal tsnHours,
-        Integer csnCycles) {
+        Integer csnCycles,
+        String assemblyName,
+        String assemblyPosition) {
 }
