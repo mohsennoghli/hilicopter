@@ -1,12 +1,8 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 import { RouterModule, Routes } from '@angular/router';
-
-import { AuthGuard } from './auth/service/auth.guard';
-import { AuthInterceptor } from './auth/service/auth.interceptor';
-import { LoginComponent } from './auth/components/login/login.component';
 
 import { AppIconComponent } from './shared/components/app-icon/app-icon.component';
 import { AppComponent } from './app.component';
@@ -36,33 +32,29 @@ import { ReportDashboardComponent } from './report/components/report-dashboard/r
 import { PaginationComponent } from './shared/components/pagination/pagination.component';
 import { ReferenceFileViewerComponent } from './shared/components/reference-file-viewer/reference-file-viewer.component';
 
-/* Milestone 2 auth: /login is the only public route; every other route
-   needs a stored JWT (AuthGuard). A logged-out user is sent to /login and
-   brought back to the page they wanted after signing in. */
 const routes: Routes = [
-  { path: 'login', component: LoginComponent },
-  { path: '', component: UnitItemListComponent, canActivate: [AuthGuard] },
-  { path: 'unit-items/:id/print', component: PrintFormsComponent, canActivate: [AuthGuard] },
-  { path: 'unit-items/:id', component: UnitItemDetailComponent, canActivate: [AuthGuard] },
-  { path: 'defects/new', component: DefectFormComponent, canActivate: [AuthGuard] },
-  { path: 'defects/:id', component: DefectDetailComponent, canActivate: [AuthGuard] },
-  { path: 'defects', component: DefectListComponent, canActivate: [AuthGuard] },
-  { path: 'work-orders/new', component: WorkOrderFormComponent, canActivate: [AuthGuard] },
-  { path: 'work-orders/:id', component: WorkOrderDetailComponent, canActivate: [AuthGuard] },
-  { path: 'work-orders', component: WorkOrderListComponent, canActivate: [AuthGuard] },
-  { path: 'activity-cards', component: ActivityCardListComponent, canActivate: [AuthGuard] },
-  { path: 'directives', component: DirectiveListComponent, canActivate: [AuthGuard] },
-  { path: 'test-records', component: TestRecordListComponent, canActivate: [AuthGuard] },
-  { path: 'life-extensions', component: LifeExtensionListComponent, canActivate: [AuthGuard] },
-  { path: 'references', component: ReferenceListComponent, canActivate: [AuthGuard] },
-  { path: 'standard-failures', component: StandardFailureListComponent, canActivate: [AuthGuard] },
-  { path: 'exploded-view-figures', component: ExplodedViewFigureListComponent, canActivate: [AuthGuard] },
-  { path: 'inspection-items', component: InspectionItemListComponent, canActivate: [AuthGuard] },
-  { path: 'inspection-templates', component: InspectionTemplateListComponent, canActivate: [AuthGuard] },
-  { path: 'form-helps', component: FormHelpListComponent, canActivate: [AuthGuard] },
-  { path: 'reports', component: ReportDashboardComponent, canActivate: [AuthGuard] },
-  { path: 'inspection-records', component: InspectionRecordSearchComponent, canActivate: [AuthGuard] },
-  { path: 'flight-records', component: FlightRecordSearchComponent, canActivate: [AuthGuard] },
+  { path: '', component: UnitItemListComponent },
+  { path: 'unit-items/:id/print', component: PrintFormsComponent },
+  { path: 'unit-items/:id', component: UnitItemDetailComponent },
+  { path: 'defects/new', component: DefectFormComponent },
+  { path: 'defects/:id', component: DefectDetailComponent },
+  { path: 'defects', component: DefectListComponent },
+  { path: 'work-orders/new', component: WorkOrderFormComponent },
+  { path: 'work-orders/:id', component: WorkOrderDetailComponent },
+  { path: 'work-orders', component: WorkOrderListComponent },
+  { path: 'activity-cards', component: ActivityCardListComponent },
+  { path: 'directives', component: DirectiveListComponent },
+  { path: 'test-records', component: TestRecordListComponent },
+  { path: 'life-extensions', component: LifeExtensionListComponent },
+  { path: 'references', component: ReferenceListComponent },
+  { path: 'standard-failures', component: StandardFailureListComponent },
+  { path: 'exploded-view-figures', component: ExplodedViewFigureListComponent },
+  { path: 'inspection-items', component: InspectionItemListComponent },
+  { path: 'inspection-templates', component: InspectionTemplateListComponent },
+  { path: 'form-helps', component: FormHelpListComponent },
+  { path: 'reports', component: ReportDashboardComponent },
+  { path: 'inspection-records', component: InspectionRecordSearchComponent },
+  { path: 'flight-records', component: FlightRecordSearchComponent },
   { path: '**', redirectTo: '' }
 ];
 
@@ -94,8 +86,7 @@ const routes: Routes = [
     FormHelpListComponent,
     ReportDashboardComponent,
     PaginationComponent,
-    ReferenceFileViewerComponent,
-    LoginComponent
+    ReferenceFileViewerComponent
   ],
   imports: [
     BrowserModule,
@@ -103,9 +94,7 @@ const routes: Routes = [
     FormsModule,
     RouterModule.forRoot(routes)
   ],
-  providers: [
-    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
-  ],
+  providers: [],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

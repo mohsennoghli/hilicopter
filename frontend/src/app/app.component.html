@@ -1,14 +1,10 @@
-<header class="app-header" *ngIf="router.url !== '/login'">
+<header class="app-header">
   <div class="topbar">
     <div class="topbar-start">
       <span class="red-bar" aria-hidden="true"></span>
       <a class="brand" routerLink="/">
         <span class="brand-en"><app-icon name="helicopter"></app-icon>{{ title }}</span>
       </a>
-    </div>
-    <div class="topbar-end" *ngIf="auth.isLoggedIn()">
-      <span class="current-user" *ngIf="auth.getCurrentUser() as user">{{ user.fullName }} ({{ user.role }})</span>
-      <button type="button" class="btn-outline-light" (click)="logout()">Log out</button>
     </div>
   </div>
   <div class="view-strip">
