@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { TestRecord, WorkOrder, WorkOrderDetail, WorkOrderRequest } from '../model/work-order.model';
+import { TestRecord, WorkOrder, WorkOrderDetail, WorkOrderRequest, WorkOrderTaskLine, WorkOrderTaskLineRequest } from '../model/work-order.model';
 
 /**
  * WorkOrder service: backend calls for work orders.
@@ -30,6 +30,18 @@ export class WorkOrderService {
 
   sendWorkOrderToShop(id: number, shop: string): Observable<WorkOrder> {
     return this.http.post<WorkOrder>(`${this.base}/work-orders/${id}/send-to-shop`, { shop });
+  }
+
+  addTaskLine(id: number, line: WorkOrderTaskLineRequest): Observable<WorkOrderTaskLine> {
+    return this.http.post<WorkOrderTaskLine>(`${this.base}/work-orders/${id}/task-lines`, line);
+  }
+
+  updateTaskLine(id: number, lineId: number, line: Partial<WorkOrderTaskLineRequest>): Observable<WorkOrderTaskLine> {
+    return this.http.patch<WorkOrderTaskLine>(`${this.base}/work-orders/${id}/task-lines/${lineId}`, line);
+  }
+
+  deleteTaskLine(id: number, lineId: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/work-orders/${id}/task-lines/${lineId}`);
   }
 
   getTestRecords(workOrderId?: number): Observable<TestRecord[]> {

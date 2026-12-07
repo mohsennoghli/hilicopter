@@ -6,10 +6,14 @@ import ir.negahdar.heli.model.WorkOrderDto;
 import ir.negahdar.heli.model.WorkOrderRequest;
 import ir.negahdar.heli.model.WorkOrderStatus;
 import ir.negahdar.heli.model.WorkOrderStatusRequest;
+import ir.negahdar.heli.model.WorkOrderTaskLineDto;
+import ir.negahdar.heli.model.WorkOrderTaskLineRequest;
+import ir.negahdar.heli.model.WorkOrderTaskLineUpdateRequest;
 import ir.negahdar.heli.service.WorkOrderService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -63,5 +67,25 @@ public class WorkOrderController {
     public WorkOrderDto sendToShop(@PathVariable Long id,
                                    @Valid @RequestBody SendToShopRequest request) {
         return workOrderService.sendToShop(id, request);
+    }
+
+    @PostMapping("/{id}/task-lines")
+    @ResponseStatus(HttpStatus.CREATED)
+    public WorkOrderTaskLineDto addTaskLine(@PathVariable Long id,
+                                            @Valid @RequestBody WorkOrderTaskLineRequest request) {
+        return workOrderService.addTaskLine(id, request);
+    }
+
+    @PatchMapping("/{id}/task-lines/{lineId}")
+    public WorkOrderTaskLineDto updateTaskLine(@PathVariable Long id,
+                                               @PathVariable Long lineId,
+                                               @Valid @RequestBody WorkOrderTaskLineUpdateRequest request) {
+        return workOrderService.updateTaskLine(id, lineId, request);
+    }
+
+    @DeleteMapping("/{id}/task-lines/{lineId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteTaskLine(@PathVariable Long id, @PathVariable Long lineId) {
+        workOrderService.deleteTaskLine(id, lineId);
     }
 }

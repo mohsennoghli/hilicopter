@@ -2,3 +2,8 @@
 .kv th { text-align: left; width: 220px; }
 .clickable { cursor: pointer; }
 .clickable:hover { background: #f0f7fc; }
+
+/* Modal form labels (same as the other modal list pages). */
+.modal-body form label { display: block; margin-bottom: 10px; }
+.modal-body form input, .modal-body form select { display: block; width: 100%; max-width: 480px; margin-top: 4px; }
+.modal-body .form-actions { margin-top: 12px; display: flex; gap: 8px; }

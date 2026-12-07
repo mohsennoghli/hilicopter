@@ -38,6 +38,17 @@ export interface WorkOrderTaskLine {
   status: string;
 }
 
+export interface WorkOrderTaskLineRequest {
+  activityCardId?: number;
+  sequence: number;
+  taskNumber?: string;
+  ataChapter?: string;
+  description?: string;
+  reference?: string;
+  estManHours?: number;
+  status?: string;
+}
+
 export interface WorkOrderPart {
   id: number;
   workOrderId: number;

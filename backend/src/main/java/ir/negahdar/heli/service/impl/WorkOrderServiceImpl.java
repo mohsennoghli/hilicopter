@@ -4,11 +4,14 @@ import ir.negahdar.heli.common.StatusSymbol;
 import ir.negahdar.heli.common.exception.InvalidStateException;
 import ir.negahdar.heli.common.exception.ResourceNotFoundException;
 import ir.negahdar.heli.service.impl.ComponentServiceImpl;
+import ir.negahdar.heli.model.ActivityCard;
 import ir.negahdar.heli.model.Defect;
 import ir.negahdar.heli.model.DefectDto;
+import ir.negahdar.heli.repository.ActivityCardRepository;
 import ir.negahdar.heli.repository.DefectRepository;
 import ir.negahdar.heli.service.AssetService;
 import ir.negahdar.heli.model.SendToShopRequest;
+import ir.negahdar.heli.model.TaskLineStatus;
 import ir.negahdar.heli.model.TestRecordDto;
 import ir.negahdar.heli.model.TestResult;
 import ir.negahdar.heli.model.WorkOrder;
@@ -20,7 +23,10 @@ import ir.negahdar.heli.model.WorkOrderRequest;
 import ir.negahdar.heli.model.WorkOrderSource;
 import ir.negahdar.heli.model.WorkOrderStatus;
 import ir.negahdar.heli.model.WorkOrderStatusRequest;
+import ir.negahdar.heli.model.WorkOrderTaskLine;
 import ir.negahdar.heli.model.WorkOrderTaskLineDto;
+import ir.negahdar.heli.model.WorkOrderTaskLineRequest;
+import ir.negahdar.heli.model.WorkOrderTaskLineUpdateRequest;
 import ir.negahdar.heli.model.WorkOrderType;
 import ir.negahdar.heli.repository.TestRecordRepository;
 import ir.negahdar.heli.repository.WorkOrderPartRepository;
@@ -59,6 +65,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     private final WorkOrderRepository workOrderRepository;
     private final WorkOrderTaskLineRepository taskLineRepository;
     private final WorkOrderPartRepository workOrderPartRepository;
+    private final ActivityCardRepository activityCardRepository;
     private final DefectRepository defectRepository;
     private final AssetService assetService;
     private final TestRecordRepository testRecordRepository;
@@ -67,6 +74,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository,
                                 WorkOrderTaskLineRepository taskLineRepository,
                                 WorkOrderPartRepository workOrderPartRepository,
+                                ActivityCardRepository activityCardRepository,
                                 DefectRepository defectRepository,
                                 AssetService assetService,
                                 TestRecordRepository testRecordRepository,
@@ -74,6 +82,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         this.workOrderRepository = workOrderRepository;
         this.taskLineRepository = taskLineRepository;
         this.workOrderPartRepository = workOrderPartRepository;
+        this.activityCardRepository = activityCardRepository;
         this.defectRepository = defectRepository;
         this.assetService = assetService;
         this.testRecordRepository = testRecordRepository;
@@ -222,6 +231,106 @@ public class WorkOrderServiceImpl implements WorkOrderService {
             order.setCrsDate(LocalDateTime.now());
         }
         return toDto(workOrderRepository.save(order));
+    }
+
+    @Transactional
+    @Override
+    public WorkOrderTaskLineDto addTaskLine(Long id, WorkOrderTaskLineRequest request) {
+        WorkOrder order = findById(id);
+        requireTaskLinesEditable(order);
+        WorkOrderTaskLine line = new WorkOrderTaskLine();
+        line.setWorkOrder(order);
+        line.setActivityCard(resolveActivityCard(request.activityCardId()));
+        line.setSequence(request.sequence());
+        line.setTaskNumber(request.taskNumber());
+        line.setAtaChapter(request.ataChapter());
+        line.setDescription(request.description());
+        line.setReference(request.reference());
+        line.setEstManHours(request.estManHours());
+        // The column is NOT NULL in V1; default a missing status to PENDING.
+        line.setStatus(request.status() == null ? TaskLineStatus.PENDING : request.status());
+        line.setCreatedAt(LocalDateTime.now());
+        return toTaskLineDto(taskLineRepository.save(line));
+    }
+
+    @Transactional
+    @Override
+    public WorkOrderTaskLineDto updateTaskLine(Long id, Long lineId,
+                                               WorkOrderTaskLineUpdateRequest request) {
+        WorkOrder order = findById(id);
+        requireTaskLinesEditable(order);
+        WorkOrderTaskLine line = findTaskLine(id, lineId);
+        if (request.activityCardId() != null) {
+            line.setActivityCard(resolveActivityCard(request.activityCardId()));
+        }
+        if (request.sequence() != null) {
+            line.setSequence(request.sequence());
+        }
+        if (request.taskNumber() != null) {
+            line.setTaskNumber(request.taskNumber());
+        }
+        if (request.ataChapter() != null) {
+            line.setAtaChapter(request.ataChapter());
+        }
+        if (request.description() != null) {
+            line.setDescription(request.description());
+        }
+        if (request.reference() != null) {
+            line.setReference(request.reference());
+        }
+        if (request.estManHours() != null) {
+            line.setEstManHours(request.estManHours());
+        }
+        if (request.status() != null) {
+            line.setStatus(request.status());
+        }
+        return toTaskLineDto(taskLineRepository.save(line));
+    }
+
+    @Transactional
+    @Override
+    public void deleteTaskLine(Long id, Long lineId) {
+        WorkOrder order = findById(id);
+        requireTaskLinesEditable(order);
+        taskLineRepository.delete(findTaskLine(id, lineId));
+    }
+
+    /**
+     * Task lines are part of the work itself: once the order is finished
+     * (COMPLETED), verified (VERIFIED) or cancelled (CANCELLED) its lines
+     * are frozen — changing them would rewrite a closed record.
+     */
+    private void requireTaskLinesEditable(WorkOrder order) {
+        if (order.getStatus() == WorkOrderStatus.COMPLETED
+                || order.getStatus() == WorkOrderStatus.VERIFIED
+                || order.getStatus() == WorkOrderStatus.CANCELLED) {
+            throw new InvalidStateException("Task lines cannot be changed on a "
+                    + order.getStatus() + " work order: " + order.getWoNumber());
+        }
+    }
+
+    private WorkOrderTaskLine findTaskLine(Long workOrderId, Long lineId) {
+        WorkOrderTaskLine line = taskLineRepository.findById(lineId)
+                .orElseThrow(() -> new ResourceNotFoundException("Task line not found: " + lineId));
+        if (!line.getWorkOrder().getId().equals(workOrderId)) {
+            throw new ResourceNotFoundException("Task line not found: " + lineId);
+        }
+        return line;
+    }
+
+    private ActivityCard resolveActivityCard(Long activityCardId) {
+        if (activityCardId == null) {
+            return null;
+        }
+        return activityCardRepository.findById(activityCardId)
+                .orElseThrow(() -> new ResourceNotFoundException("Activity card not found: " + activityCardId));
+    }
+
+    private WorkOrderTaskLineDto toTaskLineDto(WorkOrderTaskLine line) {
+        return new WorkOrderTaskLineDto(line.getId(), line.getWorkOrder().getId(),
+                line.getActivityCard() == null ? null : line.getActivityCard().getId(),
+                line.getSequence(), line.getTaskNumber(), line.getAtaChapter(),
+                line.getDescription(), line.getReference(), line.getEstManHours(), line.getStatus());
     }
 
     @Override
