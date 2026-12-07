@@ -2,6 +2,7 @@ package ir.negahdar.heli.service;
 
 import ir.negahdar.heli.model.CannibalizationDto;
 import ir.negahdar.heli.model.CannibalizationRequest;
+import ir.negahdar.heli.model.CannibalizationStatusRequest;
 import ir.negahdar.heli.model.CarryForwardDto;
 import ir.negahdar.heli.model.CarryForwardStatus;
 import ir.negahdar.heli.model.Part;
@@ -33,9 +34,22 @@ public interface ComponentService {
      * for a receiving aircraft. The part must currently belong to the donor
      * (via its assembly); the number is auto-generated (CANN-NNNN) when omitted.
      * Recording alone does not move the part — it moves only when the
-     * cannibalization reaches INSTALLED (status transitions are a future step).
+     * cannibalization reaches INSTALLED (see updateCannibalizationStatus).
      */
     CannibalizationDto createCannibalization(CannibalizationRequest request);
+
+    /**
+     * Move a cannibalization to its next status.
+     * Allowed transitions: REQUESTED -&gt; AUTHORIZED or CANCELLED,
+     * AUTHORIZED -&gt; REMOVED or CANCELLED, REMOVED -&gt; INSTALLED,
+     * INSTALLED -&gt; COMPLETED. Anything else is rejected with
+     * InvalidStateException (409). REMOVED takes the part off the donor
+     * (assembly cleared, status SERVICEABLE) and records a REMOVAL history
+     * entry on the donor; INSTALLED moves the part onto the receiving
+     * aircraft's matching assembly and records an INSTALLATION history
+     * entry on the receiver.
+     */
+    CannibalizationDto updateCannibalizationStatus(Long id, CannibalizationStatusRequest request);
 
     /** Open faults carried forward for the asset; all rows when assetId is null. */
     List<CarryForwardDto> listCarryForwards(Long assetId);

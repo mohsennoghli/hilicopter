@@ -23,6 +23,21 @@
   background: #0083c7;
   text-decoration: none;
 }
+/* Compact per-row action button (e.g. cannibalization status transitions). */
+.btn-mini {
+  display: inline-block;
+  padding: 3px 10px;
+  background: #0096e6;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  margin-right: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-mini:hover {
+  background: #0083c7;
+}
 
 /* CAMP AHM single-aircraft view: identity card left, KPI grid right. */
 .aircraft-view {

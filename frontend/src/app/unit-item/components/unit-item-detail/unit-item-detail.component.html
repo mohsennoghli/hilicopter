@@ -587,9 +587,10 @@
       <div class="section-body" *ngIf="openSection === 'cannibalizations'">
         <app-help-button [formCode]="'CANNIBALIZATION'"></app-help-button>
         <button type="button" class="btn-new" (click)="startCreateCannibalization()"><app-icon name="plus"></app-icon>New Cannibalization</button>
+        <div *ngIf="cannibalizationActionError" class="error">{{ cannibalizationActionError }}</div>
         <table *ngIf="cannibalizations.length">
           <thead>
-            <tr><th>Number</th><th>Part</th><th>Donor</th><th>Receiving</th><th>Status</th></tr>
+            <tr><th>Number</th><th>Part</th><th>Donor</th><th>Receiving</th><th>Status</th><th>Actions</th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let c of cannibalizations">
@@ -598,6 +599,9 @@
               <td>{{ c.donorAssetCode }}</td>
               <td>{{ c.receivingAssetCode }}</td>
               <td>{{ c.status }}</td>
+              <td>
+                <button type="button" class="btn-mini" *ngFor="let s of nextCannibalizationStatuses(c)" (click)="changeCannibalizationStatus(c, s)">{{ cannibalizationActionLabel(s) }}</button>
+              </td>
             </tr>
           </tbody>
         </table>

@@ -6,6 +6,7 @@ import ir.negahdar.heli.model.Cannibalization;
 import ir.negahdar.heli.model.CannibalizationDto;
 import ir.negahdar.heli.model.CannibalizationRequest;
 import ir.negahdar.heli.model.CannibalizationStatus;
+import ir.negahdar.heli.model.CannibalizationStatusRequest;
 import ir.negahdar.heli.model.CarryForward;
 import ir.negahdar.heli.model.CarryForwardDto;
 import ir.negahdar.heli.model.CarryForwardStatus;
@@ -20,16 +21,22 @@ import ir.negahdar.heli.service.ComponentService;
 import ir.negahdar.heli.model.Defect;
 import ir.negahdar.heli.model.Assembly;
 import ir.negahdar.heli.model.Asset;
+import ir.negahdar.heli.model.HistoricalRecord;
+import ir.negahdar.heli.model.HistoricalRecordType;
 import ir.negahdar.heli.repository.AssemblyRepository;
+import ir.negahdar.heli.repository.HistoricalRecordRepository;
 import ir.negahdar.heli.service.AssetService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,17 +48,20 @@ public class ComponentServiceImpl implements ComponentService {
     private final CannibalizationRepository cannibalizationRepository;
     private final CarryForwardRepository carryForwardRepository;
     private final AssemblyRepository assemblyRepository;
+    private final HistoricalRecordRepository historicalRecordRepository;
     private final AssetService assetService;
 
     public ComponentServiceImpl(PartRepository partRepository,
                                 CannibalizationRepository cannibalizationRepository,
                                 CarryForwardRepository carryForwardRepository,
                                 AssemblyRepository assemblyRepository,
+                                HistoricalRecordRepository historicalRecordRepository,
                                 AssetService assetService) {
         this.partRepository = partRepository;
         this.cannibalizationRepository = cannibalizationRepository;
         this.carryForwardRepository = carryForwardRepository;
         this.assemblyRepository = assemblyRepository;
+        this.historicalRecordRepository = historicalRecordRepository;
         this.assetService = assetService;
     }
 
@@ -170,10 +180,213 @@ public class ComponentServiceImpl implements ComponentService {
         c.setStatus(request.status() == null ? CannibalizationStatus.REQUESTED : request.status());
         c.setRemovedDate(request.removedDate());
         c.setInstalledDate(request.installedDate());
+        c.setDonorAssemblyName(part.getAssembly().getName());
         c.setCreatedAt(LocalDateTime.now());
         // Recording alone does not move the part: it stays on the donor's assembly
-        // until the cannibalization reaches INSTALLED (a future step).
+        // until the cannibalization reaches INSTALLED (see updateCannibalizationStatus).
         return toDto(cannibalizationRepository.save(c));
+    }
+
+    /**
+     * Allowed next statuses per current status. COMPLETED and CANCELLED are
+     * terminal; there is no way back from them and no skipping ahead
+     * (e.g. REQUESTED cannot jump straight to INSTALLED).
+     */
+    private static final Map<CannibalizationStatus, Set<CannibalizationStatus>> ALLOWED_TRANSITIONS =
+            new EnumMap<>(Map.of(
+                    CannibalizationStatus.REQUESTED,
+                            EnumSet.of(CannibalizationStatus.AUTHORIZED, CannibalizationStatus.CANCELLED),
+                    CannibalizationStatus.AUTHORIZED,
+                            EnumSet.of(CannibalizationStatus.REMOVED, CannibalizationStatus.CANCELLED),
+                    CannibalizationStatus.REMOVED,
+                            EnumSet.of(CannibalizationStatus.INSTALLED),
+                    CannibalizationStatus.INSTALLED,
+                            EnumSet.of(CannibalizationStatus.COMPLETED),
+                    CannibalizationStatus.COMPLETED, EnumSet.noneOf(CannibalizationStatus.class),
+                    CannibalizationStatus.CANCELLED, EnumSet.noneOf(CannibalizationStatus.class)));
+
+    @Override
+    @Transactional
+    public CannibalizationDto updateCannibalizationStatus(Long id, CannibalizationStatusRequest request) {
+        Cannibalization c = cannibalizationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Cannibalization not found: " + id));
+        CannibalizationStatus target = request.status();
+        Set<CannibalizationStatus> allowed = c.getStatus() == null
+                ? Set.of()
+                : ALLOWED_TRANSITIONS.getOrDefault(c.getStatus(), Set.of());
+        if (!allowed.contains(target)) {
+            throw new InvalidStateException("Cannibalization " + c.getCannibalizationNumber()
+                    + " cannot move from " + c.getStatus() + " to " + target + ".");
+        }
+        switch (target) {
+            case AUTHORIZED -> {
+                if (c.getAuthorizedDate() == null) {
+                    c.setAuthorizedDate(LocalDate.now());
+                }
+            }
+            case REMOVED -> removePartFromDonor(c);
+            case INSTALLED -> installPartOnReceiver(c);
+            case COMPLETED, CANCELLED -> {
+                // Terminal states: no part movement, no history entry.
+            }
+            case REQUESTED -> {
+                // Unreachable: no transition leads back to REQUESTED.
+            }
+        }
+        c.setStatus(target);
+        return toDto(cannibalizationRepository.save(c));
+    }
+
+    /**
+     * REMOVED: the part leaves the donor aircraft. Choice: the part's
+     * assembly is cleared (assembly = null) instead of adding a REMOVED
+     * part state — PartStatus has no REMOVED value, and a null assembly
+     * already means "not installed on any aircraft" everywhere else in the
+     * code (see createCannibalization's donor check). The part becomes a
+     * SERVICEABLE spare awaiting installation on the receiver. A REMOVAL
+     * history entry is recorded on the donor, following the seeded
+     * CANN-0001 wording. The donor assembly name is kept on the
+     * cannibalization (V20 donor_assembly_name) so the INSTALLED step can
+     * still find the matching receiver assembly after the part's own
+     * assembly link is cleared.
+     */
+    private void removePartFromDonor(Cannibalization c) {
+        Part part = c.getPart();
+        Asset donor = c.getDonorAsset();
+        if (part.getAssembly() == null || part.getAssembly().getAsset() == null
+                || !part.getAssembly().getAsset().getId().equals(donor.getId())) {
+            throw new InvalidStateException("Part " + part.getPartNumber() + " (" + part.getSerialNumber()
+                    + ") is no longer installed on the donor aircraft " + donor.getCode()
+                    + "; it cannot be removed for " + c.getCannibalizationNumber() + ".");
+        }
+        if (c.getRemovedDate() == null) {
+            c.setRemovedDate(LocalDate.now());
+        }
+        if (c.getDonorAssemblyName() == null) {
+            c.setDonorAssemblyName(part.getAssembly().getName());
+        }
+        part.setAssembly(null);
+        part.setStatus(PartStatus.SERVICEABLE);
+        partRepository.save(part);
+        recordHistory(donor, part, HistoricalRecordType.REMOVAL,
+                part.getNomenclature() + " " + part.getSerialNumber()
+                        + " removed for cannibalization to " + c.getReceivingAsset().getCode()
+                        + " (" + c.getCannibalizationNumber() + ").",
+                c.getCannibalizationNumber());
+    }
+
+    /**
+     * INSTALLED: the part actually moves onto the receiving aircraft.
+     * The receiving assembly is the one with the same name as the donor
+     * assembly the part came from. Choice when the receiver has no such
+     * assembly: CREATE it (copying name, type and position from the donor
+     * assembly) instead of rejecting with 409 — the part must never be
+     * silently dropped, and blocking the install would strand a removed
+     * part with nowhere to go. The new assembly is a root assembly (no
+     * parent) and gets a unique code derived from the donor assembly code
+     * plus the receiving aircraft code.
+     */
+    private void installPartOnReceiver(Cannibalization c) {
+        Part part = c.getPart();
+        Asset receiving = c.getReceivingAsset();
+        if (part.getAssembly() != null) {
+            throw new InvalidStateException("Part " + part.getPartNumber() + " (" + part.getSerialNumber()
+                    + ") is still installed on an aircraft; it must be REMOVED before it can be installed for "
+                    + c.getCannibalizationNumber() + ".");
+        }
+        String donorAssemblyName = c.getDonorAssemblyName();
+        if (donorAssemblyName == null) {
+            // Legacy rows created before V20, or created directly in
+            // INSTALLED state without ever passing through REMOVED: the
+            // donor assembly is unknowable, so fail loudly instead of
+            // guessing where the part belongs on the receiver.
+            throw new InvalidStateException("Donor assembly of " + c.getCannibalizationNumber()
+                    + " is unknown; move it through REMOVED first.");
+        }
+        if (c.getRemovedDate() == null) {
+            // Records created directly in REMOVED/INSTALLED state (the create
+            // form allows any status) may have no removed date; stamp it now
+            // so the removal date is never left blank after an install.
+            c.setRemovedDate(LocalDate.now());
+        }
+        c.setInstalledDate(LocalDate.now());
+        Assembly target = findOrCreateReceiverAssembly(c.getDonorAsset(), receiving, donorAssemblyName);
+        part.setAssembly(target);
+        part.setStatus(PartStatus.INSTALLED);
+        part.setInstalledDate(LocalDate.now());
+        part.setHoursAtInstall(receiving.getTotalHours());
+        part.setCyclesAtInstall(receiving.getTotalCycles());
+        partRepository.save(part);
+        recordHistory(receiving, part, HistoricalRecordType.INSTALLATION,
+                part.getNomenclature() + " " + part.getSerialNumber()
+                        + " installed from " + c.getDonorAsset().getCode()
+                        + " by cannibalization (" + c.getCannibalizationNumber() + ").",
+                c.getCannibalizationNumber());
+    }
+
+    /**
+     * Find the receiver assembly with the same name as the donor assembly;
+     * create it (as a root assembly copying the donor's name, type and
+     * position) when the receiver has none — see installPartOnReceiver.
+     */
+    private Assembly findOrCreateReceiverAssembly(Asset donor, Asset receiving, String donorAssemblyName) {
+        for (Assembly a : assemblyRepository.findByAssetId(receiving.getId())) {
+            if (a.getName() != null && a.getName().equalsIgnoreCase(donorAssemblyName)) {
+                return a;
+            }
+        }
+        Assembly donorAssembly = null;
+        for (Assembly a : assemblyRepository.findByAssetId(donor.getId())) {
+            if (a.getName() != null && a.getName().equalsIgnoreCase(donorAssemblyName)) {
+                donorAssembly = a;
+                break;
+            }
+        }
+        Assembly created = new Assembly();
+        created.setAsset(receiving);
+        created.setParentAssembly(null);
+        created.setName(donorAssemblyName);
+        if (donorAssembly != null) {
+            created.setAssemblyType(donorAssembly.getAssemblyType());
+            created.setPosition(donorAssembly.getPosition());
+        }
+        created.setCode(nextAssemblyCode(donorAssembly, receiving.getCode()));
+        created.setCreatedAt(LocalDateTime.now());
+        return assemblyRepository.save(created);
+    }
+
+    /**
+     * Unique assembly code: donor assembly code + receiving aircraft code
+     * (e.g. ASM-HYD-002-HELI-001), with a numeric suffix on collision.
+     * Falls back to ASM-&lt;receiving code&gt;-CANN when the donor assembly
+     * itself cannot be found (defensive; normally unreachable).
+     */
+    private String nextAssemblyCode(Assembly donorAssembly, String receivingCode) {
+        String base = donorAssembly != null && donorAssembly.getCode() != null
+                ? donorAssembly.getCode() + "-" + receivingCode
+                : "ASM-" + receivingCode + "-CANN";
+        String code = base;
+        int suffix = 2;
+        while (assemblyRepository.findByCode(code).isPresent()) {
+            code = base + "-" + suffix++;
+        }
+        return code;
+    }
+
+    /** One historical_records row, following the seeded CANN-0001 entries. */
+    private void recordHistory(Asset asset, Part part, HistoricalRecordType type,
+                               String description, String reference) {
+        HistoricalRecord record = new HistoricalRecord();
+        record.setAsset(asset);
+        record.setPart(part);
+        record.setRecordType(type);
+        record.setEventDate(LocalDate.now());
+        record.setDescription(description);
+        record.setHoursAtEvent(asset.getTotalHours());
+        record.setCyclesAtEvent(asset.getTotalCycles());
+        record.setReference(reference);
+        record.setCreatedAt(LocalDateTime.now());
+        historicalRecordRepository.save(record);
     }
 
     /**

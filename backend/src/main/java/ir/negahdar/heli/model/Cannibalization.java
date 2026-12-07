@@ -59,6 +59,15 @@ public class Cannibalization {
     @Column(name = "installed_date")
     private LocalDate installedDate;
 
+    /**
+     * Name of the donor assembly the part was removed from (V20). The
+     * part's own assembly link is cleared at REMOVED, so without this the
+     * INSTALLED step could not find the matching assembly on the receiver.
+     * Set at creation and (for older rows) at REMOVED.
+     */
+    @Column(length = 200, name = "donor_assembly_name")
+    private String donorAssemblyName;
+
     @Column(nullable = false, name = "created_at")
     private LocalDateTime createdAt;
 
@@ -151,6 +160,14 @@ public class Cannibalization {
 
     public void setInstalledDate(LocalDate installedDate) {
         this.installedDate = installedDate;
+    }
+
+    public String getDonorAssemblyName() {
+        return donorAssemblyName;
+    }
+
+    public void setDonorAssemblyName(String donorAssemblyName) {
+        this.donorAssemblyName = donorAssemblyName;
     }
 
     public LocalDateTime getCreatedAt() {

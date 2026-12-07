@@ -107,8 +107,19 @@ export class UnitItemDetailComponent implements OnInit {
   cannibalizationModalOpen = false;
   /** Save error of the new-cannibalization form; shown inside the modal only. */
   cannibalizationError = '';
+  /** Error of a status transition, shown inside the Cannibalization section. */
+  cannibalizationActionError = '';
   cannibalizationForm: Partial<CannibalizationRequest> = this.emptyCannibalizationForm();
   cannibalizationStatuses = ['REQUESTED', 'AUTHORIZED', 'REMOVED', 'INSTALLED', 'COMPLETED', 'CANCELLED'];
+  /** Valid next statuses per current cannibalization status; mirrors the backend transition rules. */
+  private readonly cannibalizationNextStatuses: { [status: string]: string[] } = {
+    REQUESTED: ['AUTHORIZED', 'CANCELLED'],
+    AUTHORIZED: ['REMOVED', 'CANCELLED'],
+    REMOVED: ['INSTALLED'],
+    INSTALLED: ['COMPLETED'],
+    COMPLETED: [],
+    CANCELLED: []
+  };
   /** True while the new/edit inspection form is open as a modal dialog. */
   inspectionModalOpen = false;
   /** Save error of the inspection form; shown inside the modal only. */
@@ -1093,6 +1104,38 @@ export class UnitItemDetailComponent implements OnInit {
   private reloadCannibalizations(): void {
     if (this.item == null) { return; }
     this.componentService.getCannibalizations(this.item.id).subscribe(list => this.cannibalizations = list);
+  }
+
+  /** Valid next statuses for a cannibalization row; only these get buttons. */
+  nextCannibalizationStatuses(c: Cannibalization): string[] {
+    return this.cannibalizationNextStatuses[(c.status || '').toUpperCase()] || [];
+  }
+
+  /** Button label for a status transition. */
+  cannibalizationActionLabel(status: string): string {
+    switch (status) {
+      case 'AUTHORIZED': return 'Authorize';
+      case 'REMOVED': return 'Remove';
+      case 'INSTALLED': return 'Install';
+      case 'COMPLETED': return 'Complete';
+      case 'CANCELLED': return 'Cancel';
+      default: return status;
+    }
+  }
+
+  /** Move a cannibalization to its next status, then refresh the section and the parts lists (a move changes them). */
+  changeCannibalizationStatus(c: Cannibalization, status: string): void {
+    this.cannibalizationActionError = '';
+    this.componentService.updateCannibalizationStatus(c.id, status).subscribe(
+      () => { this.reloadCannibalizations(); this.reloadParts(); this.reloadHistory(); },
+      err => { this.cannibalizationActionError = (err && err.error && err.error.message) || 'Failed to change cannibalization status.'; }
+    );
+  }
+
+  /** Reload the historical records (a removal/install writes history entries on both aircraft). */
+  private reloadHistory(): void {
+    if (this.item == null) { return; }
+    this.unitItemService.getHistory(this.item.id).subscribe(records => this.history = records);
   }
 
   saveCannibalization(): void {

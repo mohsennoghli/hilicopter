@@ -21,6 +21,10 @@ export class ComponentService {
     return this.http.post<Cannibalization>(`${this.base}/cannibalizations`, c);
   }
 
+  updateCannibalizationStatus(id: number, status: string): Observable<Cannibalization> {
+    return this.http.patch<Cannibalization>(`${this.base}/cannibalizations/${id}/status`, { status });
+  }
+
   getCarryForwards(assetId: number): Observable<CarryForward[]> {
     const params = new HttpParams().set('assetId', String(assetId));
     return this.http.get<CarryForward[]>(`${this.base}/carry-forwards`, { params });
