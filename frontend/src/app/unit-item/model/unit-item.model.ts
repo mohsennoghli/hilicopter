@@ -71,3 +71,16 @@ export interface AssetRequest {
   totalCycles?: number;
   nextMaintenanceDue?: string;
 }
+
+/** One failed row of an Excel unit-item import (Excel row number + reason). */
+export interface UnitItemImportError {
+  rowNumber: number;
+  reason: string;
+}
+
+/** Result of an Excel unit-item import: rows read, rows created, per-row errors. */
+export interface UnitItemImportResult {
+  totalRows: number;
+  importedCount: number;
+  errors: UnitItemImportError[];
+}

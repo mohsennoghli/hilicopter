@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Subject, forkJoin, of } from 'rxjs';
 import { catchError, takeUntil } from 'rxjs/operators';
 
-import { AssetRequest, UnitItem } from '../../model/unit-item.model';
+import { AssetRequest, UnitItem, UnitItemImportResult } from '../../model/unit-item.model';
 import { WorkOrder } from '../../../work-order/model/work-order.model';
 import { Inspection, MaintenanceProgram } from '../../../program/model/program.model';
 import { PartItem } from '../../../component/model/component.model';
@@ -42,6 +42,10 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   /** Save error of the new-asset form; shown inside the modal only. */
   assetError = '';
   assetForm: Partial<AssetRequest> = this.emptyAssetForm();
+  /** Excel import: the last import result, shown in the results panel. */
+  importResult: UnitItemImportResult | null = null;
+  importLoading = false;
+  importError = '';
   /** Fleet KPI strip (CAMP AHM dashboard cards), computed from real API data. */
   kpiTotal = 0;
   kpiOpenDefects = 0;
@@ -139,6 +143,33 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
 
   openDetail(item: UnitItem): void {
     this.router.navigate(['/unit-items', item.id]);
+  }
+
+  /** Excel import (.xlsx): posts the file, shows imported count + per-row errors. */
+  onImportFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files && input.files.length > 0 ? input.files[0] : null;
+    input.value = '';
+    if (!file) { return; }
+    this.importResult = null;
+    this.importError = '';
+    this.importLoading = true;
+    this.unitItemService.importUnitItems(file).subscribe(
+      result => {
+        this.importResult = result;
+        this.importLoading = false;
+        if (result.importedCount > 0) { this.loadAll(); }
+      },
+      err => {
+        this.importError = (err && err.error && err.error.message) || 'Failed to import file.';
+        this.importLoading = false;
+      }
+    );
+  }
+
+  closeImportResult(): void {
+    this.importResult = null;
+    this.importError = '';
   }
 
   /** Photo for the asset type (Iranian fleet, per-type photo). */

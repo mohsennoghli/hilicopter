@@ -69,6 +69,32 @@
 
 <div class="list-actions">
   <button type="button" (click)="startCreateAsset()"><app-icon name="plus"></app-icon>New Asset</button>
+  <button type="button" (click)="importFileInput.click()">Import from Excel</button>
+  <input #importFileInput type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" (change)="onImportFileSelected($event)" hidden>
+</div>
+
+<div *ngIf="importLoading" class="loading">Importing...</div>
+<div *ngIf="importError" class="error">{{ importError }}</div>
+<div *ngIf="importResult" class="import-result">
+  <div class="import-result-head">
+    <strong>Import finished: {{ importResult.importedCount }} of {{ importResult.totalRows }} rows imported.</strong>
+    <button type="button" (click)="closeImportResult()">Dismiss</button>
+  </div>
+  <p *ngIf="importResult.errors.length === 0">All rows imported successfully.</p>
+  <table *ngIf="importResult.errors.length > 0">
+    <thead>
+      <tr>
+        <th>Row</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let e of importResult.errors">
+        <td>{{ e.rowNumber }}</td>
+        <td>{{ e.reason }}</td>
+      </tr>
+    </tbody>
+  </table>
 </div>
 
 <div *ngIf="loading" class="loading">Loading...</div>

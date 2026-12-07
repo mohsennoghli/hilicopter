@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AssetRequest, Engine, HistoryRecord, LogbookEntry, UnitItem, UnitItemDetail } from '../model/unit-item.model';
+import { AssetRequest, Engine, HistoryRecord, LogbookEntry, UnitItem, UnitItemDetail, UnitItemImportResult } from '../model/unit-item.model';
 
 /**
  * UnitItem service: backend calls for unit items.
@@ -18,6 +18,13 @@ export class UnitItemService {
 
   createAsset(a: Partial<AssetRequest>): Observable<UnitItem> {
     return this.http.post<UnitItem>(`${this.base}/unit-items`, a);
+  }
+
+  /** Import unit items from an .xlsx file; returns imported count + per-row errors. */
+  importUnitItems(file: File): Observable<UnitItemImportResult> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<UnitItemImportResult>(`${this.base}/unit-items/import`, form);
   }
 
   searchUnitItems(q: string): Observable<UnitItem[]> {

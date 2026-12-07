@@ -16,21 +16,38 @@ import ir.negahdar.heli.model.HistoricalRecordDto;
 import ir.negahdar.heli.model.LogbookEntry;
 import ir.negahdar.heli.model.LogbookEntryDto;
 import ir.negahdar.heli.model.LogbookEntryType;
+import ir.negahdar.heli.model.UnitItemImportError;
+import ir.negahdar.heli.model.UnitItemImportResult;
 import ir.negahdar.heli.repository.AssemblyRepository;
 import ir.negahdar.heli.repository.AssetRepository;
 import ir.negahdar.heli.repository.HistoricalRecordRepository;
 import ir.negahdar.heli.repository.LogbookEntryRepository;
 import ir.negahdar.heli.service.AssetService;
 import ir.negahdar.heli.service.EngineService;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.DateUtil;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 @Transactional(readOnly = true)
@@ -50,19 +67,27 @@ public class AssetServiceImpl implements AssetService {
     // asset also creates its engines (CC-02): engine 1 always, engine 2
     // for twin-engine types.
     private final EngineService engineService;
+    // One transaction per imported row (PROPAGATION_REQUIRES_NEW): a failed
+    // row rolls back only itself, never the rows already imported. The
+    // class-level @Transactional(readOnly = true) does not reach the row
+    // writes — each row runs in its own fresh read-write transaction.
+    private final TransactionTemplate rowTransaction;
 
     public AssetServiceImpl(AssetRepository assetRepository,
                              LogbookEntryRepository logbookEntryRepository,
                              HistoricalRecordRepository historicalRecordRepository,
                              DefectRepository defectRepository,
                              AssemblyRepository assemblyRepository,
-                             EngineService engineService) {
+                             EngineService engineService,
+                             PlatformTransactionManager transactionManager) {
         this.assetRepository = assetRepository;
         this.logbookEntryRepository = logbookEntryRepository;
         this.historicalRecordRepository = historicalRecordRepository;
         this.defectRepository = defectRepository;
         this.assemblyRepository = assemblyRepository;
         this.engineService = engineService;
+        this.rowTransaction = new TransactionTemplate(transactionManager);
+        this.rowTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     // Unit-item list: every asset is one unit item, identified by its unique code.
@@ -95,6 +120,268 @@ public class AssetServiceImpl implements AssetService {
         // inspection/flight forms can rely on the engines list.
         engineService.createEnginesForAsset(saved);
         return toDto(saved);
+    }
+
+    // Excel import (POST /api/unit-items/import). Expected columns, first
+    // row is the header (matched case-insensitively, surrounding spaces
+    // ignored): code, name, type, serial (required); registration, status,
+    // totalHours, totalCycles, nextMaintenanceDue (optional). "serialNumber"
+    // is accepted as an alias of "serial". Status values are the AssetStatus
+    // names (AIRWORTHY, GROUNDED, IN_MAINTENANCE, RETIRED); blank means
+    // AIRWORTHY. nextMaintenanceDue is yyyy-MM-dd or an Excel date cell.
+    // Transaction choice: ONE transaction per row (rowTransaction,
+    // REQUIRES_NEW). Each row is validated first and then created through
+    // create(), so the same rules apply as POST /api/unit-items — code and
+    // serial number unique. A duplicate or invalid row becomes one error
+    // entry (Excel row number + reason) and never fails the import or
+    // rolls back the rows already imported.
+    @Override
+    public UnitItemImportResult importFromExcel(InputStream input) throws IOException {
+        List<UnitItemImportError> errors = new ArrayList<>();
+        int totalRows = 0;
+        int importedCount = 0;
+        try (Workbook workbook = WorkbookFactory.create(input)) {
+            Sheet sheet = workbook.getNumberOfSheets() == 0 ? null : workbook.getSheetAt(0);
+            if (sheet == null) {
+                throw new IllegalArgumentException("The workbook has no sheets.");
+            }
+            Row headerRow = sheet.getRow(0);
+            if (headerRow == null) {
+                throw new IllegalArgumentException(
+                        "The workbook is empty: the first row must list the column headers.");
+            }
+            Map<String, Integer> columns = headerColumns(headerRow);
+            for (String required : List.of("code", "name", "type", "serial")) {
+                if (!columns.containsKey(required)) {
+                    throw new IllegalArgumentException("Missing required column header: " + required);
+                }
+            }
+            DataFormatter formatter = new DataFormatter();
+            for (int r = 1; r <= sheet.getLastRowNum(); r++) {
+                Row row = sheet.getRow(r);
+                if (row == null || isBlankRow(row, formatter)) {
+                    continue;
+                }
+                totalRows++;
+                int excelRow = r + 1;
+                AssetRequest request = parseImportRow(row, columns, formatter, errors, excelRow);
+                if (request == null) {
+                    continue;
+                }
+                Boolean created = rowTransaction.execute(status -> {
+                    try {
+                        create(request);
+                        return Boolean.TRUE;
+                    } catch (InvalidStateException e) {
+                        errors.add(new UnitItemImportError(excelRow, e.getMessage()));
+                        return Boolean.FALSE;
+                    }
+                });
+                if (Boolean.TRUE.equals(created)) {
+                    importedCount++;
+                }
+            }
+        } catch (IOException e) {
+            throw new IllegalArgumentException("The uploaded file is not a valid .xlsx workbook.");
+        }
+        return new UnitItemImportResult(totalRows, importedCount, errors);
+    }
+
+    private Map<String, Integer> headerColumns(Row headerRow) {
+        DataFormatter formatter = new DataFormatter();
+        Map<String, Integer> columns = new HashMap<>();
+        for (Cell cell : headerRow) {
+            String header = formatter.formatCellValue(cell).trim().toLowerCase();
+            if (header.isEmpty() || columns.containsKey(header)) {
+                continue;
+            }
+            columns.put(header, cell.getColumnIndex());
+        }
+        if (!columns.containsKey("serial") && columns.containsKey("serialnumber")) {
+            columns.put("serial", columns.get("serialnumber"));
+        }
+        return columns;
+    }
+
+    private boolean isBlankRow(Row row, DataFormatter formatter) {
+        for (Cell cell : row) {
+            if (!formatter.formatCellValue(cell).isBlank()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private String textCell(Row row, Map<String, Integer> columns, String name) {
+        Integer index = columns.get(name);
+        if (index == null) {
+            return "";
+        }
+        Cell cell = row.getCell(index);
+        if (cell == null) {
+            return "";
+        }
+        return new DataFormatter().formatCellValue(cell).trim();
+    }
+
+    /** Validate one data row; returns null (and records the error) when invalid. */
+    private AssetRequest parseImportRow(Row row, Map<String, Integer> columns,
+                                        DataFormatter formatter, List<UnitItemImportError> errors,
+                                        int excelRow) {
+        String code = textCell(row, columns, "code");
+        String name = textCell(row, columns, "name");
+        String type = textCell(row, columns, "type");
+        String serial = textCell(row, columns, "serial");
+        String registration = textCell(row, columns, "registration");
+        if (code.isBlank()) {
+            errors.add(new UnitItemImportError(excelRow, "Code is required."));
+            return null;
+        }
+        if (name.isBlank()) {
+            errors.add(new UnitItemImportError(excelRow, "Name is required."));
+            return null;
+        }
+        if (type.isBlank()) {
+            errors.add(new UnitItemImportError(excelRow, "Type is required."));
+            return null;
+        }
+        if (serial.isBlank()) {
+            errors.add(new UnitItemImportError(excelRow, "Serial is required."));
+            return null;
+        }
+        if (code.length() > 50) {
+            errors.add(new UnitItemImportError(excelRow, "Code is longer than 50 characters."));
+            return null;
+        }
+        if (name.length() > 200) {
+            errors.add(new UnitItemImportError(excelRow, "Name is longer than 200 characters."));
+            return null;
+        }
+        if (type.length() > 100) {
+            errors.add(new UnitItemImportError(excelRow, "Type is longer than 100 characters."));
+            return null;
+        }
+        if (serial.length() > 100) {
+            errors.add(new UnitItemImportError(excelRow, "Serial is longer than 100 characters."));
+            return null;
+        }
+        if (registration.length() > 20) {
+            errors.add(new UnitItemImportError(excelRow, "Registration is longer than 20 characters."));
+            return null;
+        }
+        AssetStatus status = null;
+        String statusText = textCell(row, columns, "status");
+        if (!statusText.isBlank()) {
+            try {
+                status = AssetStatus.valueOf(statusText.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                errors.add(new UnitItemImportError(excelRow,
+                        "Unknown status '" + statusText + "'. Expected one of: "
+                                + "AIRWORTHY, GROUNDED, IN_MAINTENANCE, RETIRED."));
+                return null;
+            }
+        }
+        BigDecimal totalHours = parseDecimalCell(row, columns, "totalhours", formatter, errors, excelRow);
+        if (totalHours == null && hasImportError(errors, excelRow)) {
+            return null;
+        }
+        Integer totalCycles = parseIntegerCell(row, columns, "totalcycles", formatter, errors, excelRow);
+        if (totalCycles == null && hasImportError(errors, excelRow)) {
+            return null;
+        }
+        LocalDate nextMaintenanceDue = parseDateCell(row, columns, "nextmaintenancedue",
+                formatter, errors, excelRow);
+        if (nextMaintenanceDue == null && hasImportError(errors, excelRow)) {
+            return null;
+        }
+        return new AssetRequest(code, name, type, serial,
+                registration.isBlank() ? null : registration,
+                status, totalHours, totalCycles, nextMaintenanceDue);
+    }
+
+    private boolean hasImportError(List<UnitItemImportError> errors, int excelRow) {
+        return !errors.isEmpty() && errors.get(errors.size() - 1).rowNumber() == excelRow;
+    }
+
+    private BigDecimal parseDecimalCell(Row row, Map<String, Integer> columns, String name,
+                                        DataFormatter formatter, List<UnitItemImportError> errors,
+                                        int excelRow) {
+        Cell cell = cellOf(row, columns, name);
+        if (cell == null || formatter.formatCellValue(cell).isBlank()) {
+            return null;
+        }
+        BigDecimal value;
+        if (cell.getCellType() == CellType.NUMERIC) {
+            value = BigDecimal.valueOf(cell.getNumericCellValue());
+        } else {
+            try {
+                value = new BigDecimal(formatter.formatCellValue(cell).trim());
+            } catch (NumberFormatException e) {
+                errors.add(new UnitItemImportError(excelRow, "Column '" + name + "' is not a number."));
+                return null;
+            }
+        }
+        if (value.compareTo(BigDecimal.ZERO) < 0) {
+            errors.add(new UnitItemImportError(excelRow, "Column '" + name + "' must not be negative."));
+            return null;
+        }
+        return value;
+    }
+
+    private Integer parseIntegerCell(Row row, Map<String, Integer> columns, String name,
+                                     DataFormatter formatter, List<UnitItemImportError> errors,
+                                     int excelRow) {
+        Cell cell = cellOf(row, columns, name);
+        if (cell == null || formatter.formatCellValue(cell).isBlank()) {
+            return null;
+        }
+        if (cell.getCellType() == CellType.NUMERIC) {
+            double numeric = cell.getNumericCellValue();
+            if (numeric != Math.floor(numeric)) {
+                errors.add(new UnitItemImportError(excelRow, "Column '" + name + "' must be a whole number."));
+                return null;
+            }
+            if (numeric < 0) {
+                errors.add(new UnitItemImportError(excelRow, "Column '" + name + "' must not be negative."));
+                return null;
+            }
+            return (int) numeric;
+        }
+        try {
+            int value = Integer.parseInt(formatter.formatCellValue(cell).trim());
+            if (value < 0) {
+                errors.add(new UnitItemImportError(excelRow, "Column '" + name + "' must not be negative."));
+                return null;
+            }
+            return value;
+        } catch (NumberFormatException e) {
+            errors.add(new UnitItemImportError(excelRow, "Column '" + name + "' is not a whole number."));
+            return null;
+        }
+    }
+
+    private LocalDate parseDateCell(Row row, Map<String, Integer> columns, String name,
+                                    DataFormatter formatter, List<UnitItemImportError> errors,
+                                    int excelRow) {
+        Cell cell = cellOf(row, columns, name);
+        if (cell == null || formatter.formatCellValue(cell).isBlank()) {
+            return null;
+        }
+        if (cell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(cell)) {
+            return cell.getLocalDateTimeCellValue().toLocalDate();
+        }
+        try {
+            return LocalDate.parse(formatter.formatCellValue(cell).trim(), DateTimeFormatter.ISO_LOCAL_DATE);
+        } catch (DateTimeParseException e) {
+            errors.add(new UnitItemImportError(excelRow,
+                    "Column '" + name + "' is not a date (expected yyyy-MM-dd)."));
+            return null;
+        }
+    }
+
+    private Cell cellOf(Row row, Map<String, Integer> columns, String name) {
+        Integer index = columns.get(name);
+        return index == null ? null : row.getCell(index);
     }
 
     @Override

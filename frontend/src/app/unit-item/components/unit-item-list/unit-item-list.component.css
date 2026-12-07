@@ -24,6 +24,17 @@
   display: block;
 }
 
+/* Excel import results panel (imported count + per-row errors). */
+.import-result {
+  border: 1px solid #c8d6e0;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background: #f4f8fb;
+}
+.import-result-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.import-result table { margin-top: 8px; }
+
 /* Modal form labels (same as the other modal list pages). */
 .modal-body form label { display: block; margin-bottom: 10px; }
 .modal-body form input, .modal-body form select { display: block; width: 100%; max-width: 480px; margin-top: 4px; }

@@ -7,6 +7,9 @@ import ir.negahdar.heli.model.AssetRequest;
 import ir.negahdar.heli.model.HistoricalRecordDto;
 import ir.negahdar.heli.model.LogbookEntryDto;
 import ir.negahdar.heli.model.LogbookEntryType;
+import ir.negahdar.heli.model.UnitItemImportResult;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -15,6 +18,18 @@ import java.util.List;
 public interface AssetService {
 
     AssetDto create(AssetRequest request);
+
+    /**
+     * Import unit items from an .xlsx workbook (POST /api/unit-items/import).
+     * First row is the header: code, name, type, serial (required),
+     * registration, status, totalHours, totalCycles, nextMaintenanceDue
+     * (optional). Each data row is validated the same way as {@link #create}
+     * (code and serial number unique); a failed row is reported in the
+     * result and never fails the whole import.
+     * Transaction choice: ONE transaction per row (see the implementation),
+     * so one bad row can never roll back the rows already imported.
+     */
+    UnitItemImportResult importFromExcel(InputStream input) throws IOException;
 
     List<AssetDto> listAll();
 
