@@ -2,6 +2,7 @@ package ir.negahdar.heli.service;
 
 import ir.negahdar.heli.model.Defect;
 import ir.negahdar.heli.service.DefectService;
+import ir.negahdar.heli.model.Program;
 import ir.negahdar.heli.model.SendToShopRequest;
 import ir.negahdar.heli.model.WorkOrder;
 import ir.negahdar.heli.model.WorkOrderDetailDto;
@@ -13,6 +14,7 @@ import ir.negahdar.heli.model.WorkOrderTaskLineDto;
 import ir.negahdar.heli.model.WorkOrderTaskLineRequest;
 import ir.negahdar.heli.model.WorkOrderTaskLineUpdateRequest;
 import java.util.List;
+import java.util.Optional;
 
 /** Work-order (2408) operations: list, create, read, and lifecycle transitions. */
 public interface WorkOrderService {
@@ -32,6 +34,38 @@ public interface WorkOrderService {
      * the fault to the order and moves the fault to IN_PROGRESS.
      */
     WorkOrderDto createForDefect(Defect defect);
+
+    /**
+     * Automatic work-order generation (Wave 3): create a DRAFT work
+     * order from a due -16 program — SCHEDULED type, ROUTINE priority
+     * (planned program work, not an AOG fault), SCHEDULED_PROGRAM
+     * source, server-generated WO-XXXX number, linked to the program
+     * through work_orders.program_id (V21) so the duplicate check can
+     * find it. Get-or-create: when the program already has an OPEN
+     * work order, that order is returned and nothing is created.
+     *
+     * OPEN means any non-terminal status: DRAFT, OPEN, IN_PROGRESS,
+     * AWAITING_PARTS, PENDING_APPROVAL. COMPLETED, VERIFIED and
+     * CANCELLED are terminal — a program whose only orders are terminal
+     * may generate a fresh one. The caller guarantees the program is
+     * due; the manual path checks due in generateForProgram, the
+     * due-transfer engine checked it before calling here.
+     */
+    WorkOrderDto createForProgram(Program program);
+
+    /**
+     * Manual trigger of automatic work-order generation: the "Generate
+     * Work Order" button on a program row. Refuses when the program is
+     * not due yet, or is SUSPENDED / COMPLETED; otherwise delegates to
+     * createForProgram, so an already-open order is returned instead of
+     * duplicated. The due rule mirrors the due-transfer engine
+     * (DueTransferServiceImpl.isDue): due date today or past, or due
+     * hours reached against the aircraft's total hours.
+     */
+    WorkOrderDto generateForProgram(Long programId);
+
+    /** The program's OPEN work order, if one exists (see createForProgram for the OPEN set). */
+    Optional<WorkOrderDto> findOpenForProgram(Long programId);
 
     /**
      * Phase D (CH-24): "send to shop" — record the shop (free text, phase 1

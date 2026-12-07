@@ -15,6 +15,13 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long> {
     List<WorkOrder> findByAssetId(Long assetId);
     List<WorkOrder> findByAssetIdAndStatus(Long assetId, WorkOrderStatus status);
 
+    /**
+     * Work orders generated from one -16 program in any of the given
+     * statuses — the duplicate check of automatic work-order generation
+     * (V21) reads the OPEN set through this query.
+     */
+    List<WorkOrder> findByProgramIdAndStatusIn(Long programId, java.util.Collection<WorkOrderStatus> statuses);
+
     /** Work orders by status, for the Reports chart. */
     @Query("SELECT w.status, COUNT(w) FROM WorkOrder w GROUP BY w.status")
     List<Object[]> countByStatus();

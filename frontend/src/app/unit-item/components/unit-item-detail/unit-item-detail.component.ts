@@ -70,6 +70,8 @@ export class UnitItemDetailComponent implements OnInit {
   dueTransferResult: DueTransferResult | null = null;
   /** One-line outcome of the last manual due check / EndDay, shown in its section. */
   dueCheckMessage = '';
+  /** One-line outcome of the last "Generate Work Order" on a program row, shown in the -16 section. */
+  programMessage = '';
   endDayMessage = '';
   crewRoles = ['PILOT', 'CO_PILOT', 'CREW_CHIEF', 'TROUBLESHOOTER', 'TI', 'PASSENGER'];
   /** True while the new/edit flight record form is open as a modal dialog. */
@@ -414,10 +416,11 @@ export class UnitItemDetailComponent implements OnInit {
     this.flightService.runDueTransfer(id).subscribe(
       result => {
         this.dueTransferResult = result;
-        this.dueCheckMessage = result.created === 0
+        this.dueCheckMessage = result.created === 0 && (result.workOrders || 0) === 0
           ? 'Due check: nothing due — no new defects.'
           : 'Due check: ' + result.created + ' new defect(s) ('
-            + result.inspections + ' inspection(s), ' + result.programs + ' program(s)).';
+            + result.inspections + ' inspection(s), ' + result.programs + ' program(s))'
+            + ((result.workOrders || 0) > 0 ? ' and ' + result.workOrders + ' work order(s) created.' : '.');
         this.loadDefects(id);
         this.reloadInspections();
         this.reloadPrograms();
@@ -638,7 +641,9 @@ export class UnitItemDetailComponent implements OnInit {
           + ' closed. Aircraft totals now ' + result.totalHours + 'h, '
           + result.totalLandings + ' landings, ' + result.totalCycles + ' cycles.'
           + (result.transfer.created > 0
-            ? ' Due check created ' + result.transfer.created + ' new defect(s).' : ' No due items.');
+            ? ' Due check created ' + result.transfer.created + ' new defect(s).' : ' No due items.')
+          + ((result.transfer.workOrders || 0) > 0
+            ? ' ' + result.transfer.workOrders + ' work order(s) created from due programs.' : '');
         this.reloadFlightRecords();
         this.reloadAssetAndLogbook();
         this.reloadEngines();
@@ -866,6 +871,75 @@ export class UnitItemDetailComponent implements OnInit {
     this.programService.updateProgramStatus(p.id, target).subscribe(
       () => this.reloadPrograms(),
       err => { this.error = (err && err.error && err.error.message) || 'Failed to update program status.'; }
+    );
+  }
+
+  /** The open work order generated from this program, if one exists. */
+  programWorkOrder(p: MaintenanceProgram): WorkOrder | null {
+    return this.workOrdersOpen.find(w => w.programId === p.id) || null;
+  }
+
+  /**
+   * A program's due has arrived: due date today or past, or due hours
+   * reached against the aircraft's total hours — the same rule as the
+   * backend due-transfer engine (and the manual generate endpoint).
+   */
+  isProgramDue(p: MaintenanceProgram): boolean {
+    const s = (p.status || '').toUpperCase();
+    if (s === 'DUE' || s === 'OVERDUE') { return true; }
+    if (p.nextDueDate) {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const due = new Date(p.nextDueDate); due.setHours(0, 0, 0, 0);
+      if (due.getTime() <= today.getTime()) { return true; }
+    }
+    if (p.nextDueHours != null && this.item != null && this.item.totalHours != null) {
+      return p.nextDueHours <= this.item.totalHours;
+    }
+    return false;
+  }
+
+  /**
+   * Whether the Generate Work Order button may run for this program:
+   * only live, due programs without an open work order. A TRANSFERRED
+   * program may generate again once its earlier order is terminal
+   * (COMPLETED / VERIFIED / CANCELLED) — the backend enforces the same
+   * rules and is the authority against duplicates.
+   */
+  canGenerateWorkOrder(p: MaintenanceProgram): boolean {
+    const s = (p.status || '').toUpperCase();
+    if (s === 'COMPLETED' || s === 'SUSPENDED') { return false; }
+    return this.isProgramDue(p) && this.programWorkOrder(p) == null;
+  }
+
+  /** Why the Generate Work Order button is disabled, shown as a hint. */
+  generateWorkOrderHint(p: MaintenanceProgram): string {
+    const s = (p.status || '').toUpperCase();
+    if (s === 'COMPLETED') { return 'Program is completed.'; }
+    if (s === 'SUSPENDED') { return 'Program is suspended — activate it first.'; }
+    const wo = this.programWorkOrder(p);
+    if (wo != null) {
+      return 'An open work order already exists for this program (' + wo.woNumber + ').';
+    }
+    if (!this.isProgramDue(p)) { return 'Program is not due yet.'; }
+    return 'Generate a DRAFT work order for this due program.';
+  }
+
+  /**
+   * Generate a DRAFT work order from a due program (automatic
+   * work-order generation, Wave 3). One per program: the backend
+   * returns the existing open order instead of creating a duplicate,
+   * so pressing again is a no-op — the button then disables itself.
+   */
+  generateWorkOrderForProgram(p: MaintenanceProgram): void {
+    if (!this.canGenerateWorkOrder(p)) { return; }
+    this.programMessage = '';
+    this.error = '';
+    this.workOrderService.generateForProgram(p.id).subscribe(
+      wo => {
+        this.programMessage = 'Work order ' + wo.woNumber + ' (DRAFT) is linked to program "' + p.title + '".';
+        if (this.item != null) { this.loadWorkOrders(this.item.code); }
+      },
+      err => { this.error = (err && err.error && err.error.message) || 'Failed to generate work order.'; }
     );
   }
 

@@ -7,8 +7,11 @@ import ir.negahdar.heli.service.impl.ComponentServiceImpl;
 import ir.negahdar.heli.model.ActivityCard;
 import ir.negahdar.heli.model.Defect;
 import ir.negahdar.heli.model.DefectDto;
+import ir.negahdar.heli.model.Program;
+import ir.negahdar.heli.model.ProgramStatus;
 import ir.negahdar.heli.repository.ActivityCardRepository;
 import ir.negahdar.heli.repository.DefectRepository;
+import ir.negahdar.heli.repository.ProgramRepository;
 import ir.negahdar.heli.service.AssetService;
 import ir.negahdar.heli.model.SendToShopRequest;
 import ir.negahdar.heli.model.TaskLineStatus;
@@ -34,11 +37,13 @@ import ir.negahdar.heli.repository.WorkOrderRepository;
 import ir.negahdar.heli.repository.WorkOrderTaskLineRepository;
 import ir.negahdar.heli.service.TestRecordService;
 import ir.negahdar.heli.service.WorkOrderService;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +55,16 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     // Validated lifecycle: Draft -> Open -> In Progress -> Awaiting Parts -> Pending Approval
     // -> Completed -> Verified; Cancelled from any non-terminal state.
     private static final Map<WorkOrderStatus, Set<WorkOrderStatus>> ALLOWED_TRANSITIONS = new EnumMap<>(WorkOrderStatus.class);
+
+    /**
+     * OPEN work-order statuses (automatic work-order generation, Wave 3):
+     * every non-terminal status. COMPLETED, VERIFIED and CANCELLED are
+     * terminal — see ALLOWED_TRANSITIONS above and the frontend's
+     * open/closed split, which use the same boundary.
+     */
+    private static final Set<WorkOrderStatus> OPEN_STATUSES = Set.of(
+            WorkOrderStatus.DRAFT, WorkOrderStatus.OPEN, WorkOrderStatus.IN_PROGRESS,
+            WorkOrderStatus.AWAITING_PARTS, WorkOrderStatus.PENDING_APPROVAL);
 
     static {
         ALLOWED_TRANSITIONS.put(WorkOrderStatus.DRAFT, Set.of(WorkOrderStatus.OPEN, WorkOrderStatus.CANCELLED));
@@ -67,6 +82,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     private final WorkOrderPartRepository workOrderPartRepository;
     private final ActivityCardRepository activityCardRepository;
     private final DefectRepository defectRepository;
+    private final ProgramRepository programRepository;
     private final AssetService assetService;
     private final TestRecordRepository testRecordRepository;
     private final TestRecordService testRecordService;
@@ -76,6 +92,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
                                 WorkOrderPartRepository workOrderPartRepository,
                                 ActivityCardRepository activityCardRepository,
                                 DefectRepository defectRepository,
+                                ProgramRepository programRepository,
                                 AssetService assetService,
                                 TestRecordRepository testRecordRepository,
                                 TestRecordService testRecordService) {
@@ -84,6 +101,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         this.workOrderPartRepository = workOrderPartRepository;
         this.activityCardRepository = activityCardRepository;
         this.defectRepository = defectRepository;
+        this.programRepository = programRepository;
         this.assetService = assetService;
         this.testRecordRepository = testRecordRepository;
         this.testRecordService = testRecordService;
@@ -171,6 +189,64 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         order.setOpenedDate(LocalDate.now());
         order.setCreatedAt(LocalDateTime.now());
         return toDto(workOrderRepository.save(order));
+    }
+
+    @Override
+    public WorkOrderDto createForProgram(Program program) {
+        Optional<WorkOrderDto> existing = findOpenForProgram(program.getId());
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        WorkOrder order = new WorkOrder();
+        order.setWoNumber(nextWoNumber());
+        order.setAsset(program.getAsset());
+        order.setProgram(program);
+        order.setType(WorkOrderType.SCHEDULED);
+        // Planned program work, not a grounding fault: ROUTINE. (The Red X
+        // defect the due-transfer engine writes for the same program is a
+        // separate -13 record; converting that defect reuses this order.)
+        order.setPriority(WorkOrderPriority.ROUTINE);
+        order.setStatus(WorkOrderStatus.DRAFT);
+        order.setSource(WorkOrderSource.SCHEDULED_PROGRAM);
+        order.setOpenedDate(LocalDate.now());
+        order.setCreatedAt(LocalDateTime.now());
+        return toDto(workOrderRepository.save(order));
+    }
+
+    @Override
+    public WorkOrderDto generateForProgram(Long programId) {
+        Program program = programRepository.findById(programId)
+                .orElseThrow(() -> new ResourceNotFoundException("Program not found: " + programId));
+        if (program.getStatus() == ProgramStatus.SUSPENDED
+                || program.getStatus() == ProgramStatus.COMPLETED) {
+            throw new InvalidStateException("Work order cannot be generated from a "
+                    + program.getStatus() + " program: " + program.getTitle());
+        }
+        if (!isDue(program)) {
+            throw new InvalidStateException("Program is not due yet: " + program.getTitle());
+        }
+        return createForProgram(program);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<WorkOrderDto> findOpenForProgram(Long programId) {
+        return workOrderRepository.findByProgramIdAndStatusIn(programId, OPEN_STATUSES)
+                .stream().findFirst().map(this::toDto);
+    }
+
+    /**
+     * Due rule, mirroring DueTransferServiceImpl.isDue: the due date is
+     * today or past, or the aircraft has flown up to (or past) the due
+     * hours. A program with neither a due date nor due hours is never due.
+     */
+    private boolean isDue(Program program) {
+        if (program.getNextDueDate() != null && !program.getNextDueDate().isAfter(LocalDate.now())) {
+            return true;
+        }
+        BigDecimal totalHours = program.getAsset() == null ? null : program.getAsset().getTotalHours();
+        return program.getNextDueHours() != null && totalHours != null
+                && program.getNextDueHours().compareTo(totalHours) <= 0;
     }
 
     /**
@@ -352,6 +428,8 @@ public class WorkOrderServiceImpl implements WorkOrderService {
                 o.getOpenedDate(), o.getClosedDate(), o.getCrsBy(), o.getCrsDate(),
                 o.getShop(),
                 linked == null ? null : linked.getId(),
-                linked == null ? null : linked.getTitle());
+                linked == null ? null : linked.getTitle(),
+                o.getProgram() == null ? null : o.getProgram().getId(),
+                o.getProgram() == null ? null : o.getProgram().getTitle());
     }
 }

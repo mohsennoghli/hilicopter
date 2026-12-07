@@ -23,6 +23,9 @@ export interface WorkOrder {
   shop?: string;
   defectId?: number;
   defectTitle?: string;
+  /** -16 program this order was generated from (V21), if any. */
+  programId?: number;
+  programTitle?: string;
 }
 
 export interface WorkOrderTaskLine {

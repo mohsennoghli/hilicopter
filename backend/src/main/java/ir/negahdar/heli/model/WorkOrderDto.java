@@ -24,5 +24,8 @@ public record WorkOrderDto(
         LocalDateTime crsDate,
         String shop,
         Long defectId,
-        String defectTitle) {
+        String defectTitle,
+        /** -16 program this order was generated from (V21), if any. */
+        Long programId,
+        String programTitle) {
 }

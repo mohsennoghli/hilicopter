@@ -80,6 +80,8 @@ export interface DueTransferResult {
   created: number;
   inspections: number;
   programs: number;
+  /** DRAFT work orders generated from the due -16 programs in this run (Wave 3) — one per program. */
+  workOrders: number;
 }
 
 export interface EndDayResult {

@@ -7,5 +7,11 @@ public record DueTransferResult(
         /** Of which came from -18 inspections. */
         int inspections,
         /** Of which came from -16 programs. */
-        int programs) {
+        int programs,
+        /**
+         * DRAFT work orders generated from the due -16 programs in this
+         * run (automatic work-order generation, Wave 3) — one per
+         * program, never a duplicate of an already-open order.
+         */
+        int workOrders) {
 }

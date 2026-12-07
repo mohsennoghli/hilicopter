@@ -32,6 +32,16 @@ public class WorkOrder {
     @JoinColumn(name = "asset_id", nullable = true)
     private Asset asset;
 
+    /**
+     * The -16 program this order was generated from (V21, automatic
+     * work-order generation). Null for orders created from a defect,
+     * by hand, or before V21. The duplicate check is built on this
+     * link: one OPEN order per program.
+     */
+    @ManyToOne
+    @JoinColumn(name = "program_id", nullable = true)
+    private Program program;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = true)
@@ -115,6 +125,14 @@ public class WorkOrder {
 
     public void setAsset(Asset asset) {
         this.asset = asset;
+    }
+
+    public Program getProgram() {
+        return program;
+    }
+
+    public void setProgram(Program program) {
+        this.program = program;
     }
 
     public WorkOrderType getType() {

@@ -282,6 +282,7 @@
       <div class="section-body" *ngIf="openSection === 'programs'">
         <app-help-button [formCode]="'FORM_16'"></app-help-button>
         <button type="button" class="btn-new" (click)="startCreateProgram()"><app-icon name="plus"></app-icon>New Program</button>
+        <p *ngIf="programMessage" class="empty">{{ programMessage }}</p>
         <table *ngIf="programs.length">
           <thead>
             <tr><th>Title</th><th>Activity Card</th><th>Visit Type</th><th>Interval (Hours)</th><th>Next Due (Hours)</th><th>Next Due Date</th><th>Status</th><th>Operations</th></tr>
@@ -299,6 +300,13 @@
                 <button *ngIf="!isProgramCompleted(p)" type="button" (click)="toggleProgramStatus(p)">
                   {{ isProgramSuspended(p) ? 'Activate' : 'Suspend' }}
                 </button>
+                <!-- Automatic work-order generation (Wave 3): one DRAFT work
+                     order per due program. Disabled when the program is not
+                     due, is suspended/completed, or already has an open
+                     work order (the button then shows that order instead). -->
+                <button *ngIf="!isProgramCompleted(p)" type="button" (click)="generateWorkOrderForProgram(p)"
+                        [disabled]="!canGenerateWorkOrder(p)" [title]="generateWorkOrderHint(p)">Generate Work Order</button>
+                <button *ngIf="programWorkOrder(p)" type="button" (click)="openWorkOrder(programWorkOrder(p).id)">{{ programWorkOrder(p).woNumber }}</button>
               </td>
             </tr>
           </tbody>

@@ -13,6 +13,7 @@ import ir.negahdar.heli.model.ProgramStatus;
 import ir.negahdar.heli.repository.InspectionRepository;
 import ir.negahdar.heli.repository.ProgramRepository;
 import ir.negahdar.heli.service.DueTransferService;
+import ir.negahdar.heli.service.WorkOrderService;
 import ir.negahdar.heli.model.Asset;
 import ir.negahdar.heli.service.AssetService;
 import java.math.BigDecimal;
@@ -28,15 +29,18 @@ public class DueTransferServiceImpl implements DueTransferService {
     private final ProgramRepository programRepository;
     private final AssetService assetService;
     private final DefectService defectService;
+    private final WorkOrderService workOrderService;
 
     public DueTransferServiceImpl(InspectionRepository inspectionRepository,
                                   ProgramRepository programRepository,
                                   AssetService assetService,
-                                  DefectService defectService) {
+                                  DefectService defectService,
+                                  WorkOrderService workOrderService) {
         this.inspectionRepository = inspectionRepository;
         this.programRepository = programRepository;
         this.assetService = assetService;
         this.defectService = defectService;
+        this.workOrderService = workOrderService;
     }
 
     @Override
@@ -46,6 +50,7 @@ public class DueTransferServiceImpl implements DueTransferService {
         LocalDate today = LocalDate.now();
         int inspections = 0;
         int programs = 0;
+        int workOrders = 0;
 
         for (Inspection inspection : inspectionRepository.findByAssetId(assetId)) {
             if (!isTransferableInspection(inspection)) {
@@ -88,9 +93,17 @@ public class DueTransferServiceImpl implements DueTransferService {
             program.setStatus(ProgramStatus.TRANSFERRED);
             programRepository.save(program);
             programs++;
+            // Automatic work-order generation (Wave 3): the same due
+            // program also gets a DRAFT work order. createForProgram is
+            // get-or-create, so a re-run (or the manual button) never
+            // duplicates — only a newly created order is counted.
+            if (workOrderService.findOpenForProgram(program.getId()).isEmpty()) {
+                workOrderService.createForProgram(program);
+                workOrders++;
+            }
         }
 
-        return new DueTransferResult(inspections + programs, inspections, programs);
+        return new DueTransferResult(inspections + programs, inspections, programs, workOrders);
     }
 
     /**

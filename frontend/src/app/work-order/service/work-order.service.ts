@@ -26,6 +26,13 @@ export class WorkOrderService {
     return this.http.post<WorkOrder>(`${this.base}/work-orders`, w);
   }
 
+/** Automatic work-order generation (Wave 3): generate a DRAFT work order
+ *  from a due -16 program. Get-or-create — when the program already has
+ *  an open work order, that order is returned and nothing is duplicated. */
+  generateForProgram(programId: number): Observable<WorkOrder> {
+    return this.http.post<WorkOrder>(`${this.base}/work-orders/from-program/${programId}`, {});
+  }
+
 /** Phase D (CH-24): "send to shop" — record the shop and move a DRAFT work order to OPEN. */
 
   sendWorkOrderToShop(id: number, shop: string): Observable<WorkOrder> {

@@ -56,6 +56,18 @@ public class WorkOrderController {
         return workOrderService.create(request);
     }
 
+    /**
+     * Automatic work-order generation (Wave 3), manual trigger: generate
+     * a DRAFT work order from a due -16 program. Get-or-create — when
+     * the program already has an OPEN work order, that order is returned
+     * and nothing is created, so the button can never duplicate. Refuses
+     * (409) when the program is not due yet or is SUSPENDED / COMPLETED.
+     */
+    @PostMapping("/from-program/{programId}")
+    public WorkOrderDto generateForProgram(@PathVariable Long programId) {
+        return workOrderService.generateForProgram(programId);
+    }
+
     @PatchMapping("/{id}")
     public WorkOrderDto updateStatus(@PathVariable Long id,
                                      @Valid @RequestBody WorkOrderStatusRequest request) {

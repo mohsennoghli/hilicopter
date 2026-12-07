@@ -47,6 +47,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -360,6 +361,21 @@ public class DefectServiceImpl implements DefectService {
                 || defect.getStatus() == DefectStatus.CARRIED_FORWARD
                 || defect.getStatus() == DefectStatus.IN_14) {
             throw new InvalidStateException("Only an OPEN, IN_PROGRESS or DEFERRED fault can be converted to a work order: " + id);
+        }
+        // A fault transferred from a due -16 program already has its work
+        // covered: the due-transfer run generated a DRAFT work order
+        // linked to that program. Converting the fault reuses that order
+        // instead of creating a second one for the same program work.
+        if (defect.getSourceType() == DefectSourceType.PROGRAM && defect.getSourceId() != null) {
+            Optional<WorkOrderDto> existing = workOrderService.findOpenForProgram(defect.getSourceId());
+            if (existing.isPresent()) {
+                defect.setWorkOrder(workOrderService.findById(existing.get().id()));
+                if (defect.getStatus() == DefectStatus.OPEN) {
+                    defect.setStatus(DefectStatus.IN_PROGRESS);
+                }
+                defectRepository.save(defect);
+                return existing.get();
+            }
         }
         WorkOrderDto created = workOrderService.createForDefect(defect);
         defect.setWorkOrder(workOrderService.findById(created.id()));
