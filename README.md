@@ -225,9 +225,9 @@ helicopter-maintenance-skeleton/
   frontend/   (Angular 10 — src/app: unit-item-list, unit-item-detail, defect-list, defect-form, defect-detail, work-order-list, work-order-detail, print-forms, activity-card-list, directive-list, test-record-list, life-extension-list, reference-list, inspection-item-list, inspection-template-list, inspection-record-search, flight-record-search)
 ```
 
-### ساختار بک‌اند (بر اساس لایه، نه ماژول فرایندی)
+### ساختار بک‌اند (اول لایه، بعد فرایند اصلی)
 
-بک‌اند بر اساس لایه سازماندهی شده است (از 2026-12-06، به‌جای ماژول‌های فرایندی قبلی): همه کنترلرها در `controller/` (۲۳ فایل)، همه مدل‌ها در `model/` (۱۴۵ فایل: انتیتی‌ها، DTOها، رکوردهای درخواست/پاسخ، enumها، کانورترها و ابزارهای کوچک)، اینترفیس‌های سرویس در `service/` (۱۸ فایل)، پیاده‌سازی‌ها در `service/impl/` (۱۸ فایل)، و همه ریپازیتوری‌ها در `repository/` (۳۳ فایل). کلاس اصلی `HeliMaintenanceApplication` در ریشه پکیج `ir.negahdar.heli` مانده است. پوشه `common` بدون تغییر مانده است (پیکربندی، خطاها، و `StatusSymbol` مشترک) — چون فرامرزی است، نه مدل یک فرایند خاص.
+بک‌اند اول بر اساس لایه و بعد بر اساس فرایند اصلی بیزنس پکیج‌بندی شده است: `model/` و `controller/` و `service/` و `repository/` در سطح اول، و داخل هرکدام زیرپکیج فرایندها (`asset`، `defect`، `workorder`، `program`، `component`، `flight`، `directive`، `reference`، `report`، `common`). پیاده‌سازی سرویس‌ها در `service/<فرایند>/impl/` است. کلاس اصلی `HeliMaintenanceApplication` در ریشه پکیج `ir.negahdar.heli` مانده است.
 
 قابلیت‌ها بر اساس فرایند اصلی (فایل‌های هر فرایند حالا در لایه‌های بالا پخش شده‌اند):
 
