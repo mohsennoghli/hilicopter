@@ -17,9 +17,9 @@ export class ReportService {
   }
 
   /** Drill-down: the records that make up one clicked chart number. */
-  getDetail(chart: string, label: string): Observable<ReportDetail> {
-    return this.http.get<ReportDetail>(`${this.base}/reports/details`, {
-      params: { chart, label }
-    });
+  getDetail(chart: string, label: string, q?: string): Observable<ReportDetail> {
+    const params: { [key: string]: string } = { chart, label };
+    if (q && q.trim()) { params.q = q.trim(); }
+    return this.http.get<ReportDetail>(`${this.base}/reports/details`, { params });
   }
 }

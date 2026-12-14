@@ -179,7 +179,7 @@
       <div *ngIf="detail && !detailLoading">
         <div class="detail-tools">
           <span class="detail-total">{{ detail.total }} records</span>
-          <input type="search" [(ngModel)]="detailFilter" placeholder="Search in this list">
+          <input type="search" [(ngModel)]="detailFilter" (ngModelChange)="onDetailFilterChange()" placeholder="Search in this list">
         </div>
         <p *ngIf="detail.total > detail.rows.length" class="hint">Showing the first {{ detail.rows.length }} of {{ detail.total }} records.</p>
         <div class="detail-table-wrap">

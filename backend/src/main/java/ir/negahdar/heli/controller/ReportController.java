@@ -31,7 +31,8 @@ public class ReportController {
     /** Records behind one clicked chart slice/bar or KPI card. */
     @GetMapping("/details")
     public ReportDetailDto details(@RequestParam String chart,
-                                   @RequestParam String label) {
-        return reportService.getDetail(chart, label);
+                                   @RequestParam String label,
+                                   @RequestParam(required = false) String q) {
+        return reportService.getDetail(chart, label, q);
     }
 }

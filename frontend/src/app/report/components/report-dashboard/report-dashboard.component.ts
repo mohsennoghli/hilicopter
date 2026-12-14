@@ -42,6 +42,10 @@ export class ReportDashboardComponent implements OnInit {
   detailLoading = false;
   detailError = '';
   detailFilter = '';
+  private detailChart = '';
+  private detailLabel = '';
+  private detailSearchTimer: any = null;
+  private detailRequestSeq = 0;
 
   constructor(private reportService: ReportService) { }
 
@@ -62,11 +66,31 @@ export class ReportDashboardComponent implements OnInit {
     this.detail = null;
     this.detailError = '';
     this.detailFilter = '';
+    this.detailChart = chart;
+    this.detailLabel = label;
     this.detailLoading = true;
+    const seq = ++this.detailRequestSeq;
     this.reportService.getDetail(chart, label).subscribe(
-      d => { this.detail = d; this.detailLoading = false; },
-      () => { this.detailError = 'Failed to load details.'; this.detailLoading = false; }
+      d => { if (seq === this.detailRequestSeq) { this.detail = d; this.detailLoading = false; } },
+      () => { if (seq === this.detailRequestSeq) { this.detailError = 'Failed to load details.'; this.detailLoading = false; } }
     );
+  }
+
+  /**
+   * In-form search runs on the server across ALL records behind the
+   * chart number (the form only holds the first 500 rows, so filtering
+   * locally made records past 500 look missing). Debounced; the current
+   * list stays visible while typing so the search box keeps focus.
+   */
+  onDetailFilterChange(): void {
+    if (this.detailSearchTimer) { clearTimeout(this.detailSearchTimer); }
+    this.detailSearchTimer = setTimeout(() => {
+      const seq = ++this.detailRequestSeq;
+      this.reportService.getDetail(this.detailChart, this.detailLabel, this.detailFilter).subscribe(
+        d => { if (seq === this.detailRequestSeq) { this.detail = d; } },
+        () => { if (seq === this.detailRequestSeq) { this.detailError = 'Failed to load details.'; } }
+      );
+    }, 300);
   }
 
   closeDetail(): void {
@@ -79,13 +103,9 @@ export class ReportDashboardComponent implements OnInit {
     return this.detailLoading || !!this.detail || !!this.detailError;
   }
 
-  /** Rows of the drill-down form after the in-form search filter. */
+  /** Rows of the drill-down form (already searched on the server). */
   get detailRows(): ReportDetailRow[] {
-    if (!this.detail) { return []; }
-    const q = this.detailFilter.trim().toLowerCase();
-    if (!q) { return this.detail.rows; }
-    return this.detail.rows.filter(r =>
-      r.cells.some(c => (c || '').toLowerCase().indexOf(q) !== -1));
+    return this.detail ? this.detail.rows : [];
   }
 
   /** A chart has something to draw only when at least one slice is > 0. */

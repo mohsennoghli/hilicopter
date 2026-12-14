@@ -103,6 +103,16 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public ReportDetailDto getDetail(String chart, String label) {
+        return getDetail(chart, label, null);
+    }
+
+    @Override
+    public ReportDetailDto getDetail(String chart, String label, String query) {
+        ReportDetailDto detail = buildDetail(chart, label);
+        return searched(detail, query);
+    }
+
+    private ReportDetailDto buildDetail(String chart, String label) {
         switch (chart == null ? "" : chart) {
             case "fleetStatus":
                 return assetDetail("Fleet by Status — " + label,
@@ -186,7 +196,7 @@ public class ReportServiceImpl implements ReportService {
 
     private ReportDetailDto assetDetail(String title, List<Asset> assets) {
         List<ReportDetailDto.Row> rows = new ArrayList<>();
-        for (Asset a : cap(assets)) {
+        for (Asset a : assets) {
             rows.add(new ReportDetailDto.Row(
                     List.of(str(a.getCode()), str(a.getType()), str(a.getSerialNumber()),
                             str(a.getStatus()), str(a.getTotalHours()),
@@ -200,7 +210,7 @@ public class ReportServiceImpl implements ReportService {
 
     private ReportDetailDto defectDetail(String title, List<Defect> defects) {
         List<ReportDetailDto.Row> rows = new ArrayList<>();
-        for (Defect d : cap(defects)) {
+        for (Defect d : defects) {
             rows.add(new ReportDetailDto.Row(
                     List.of(assetCode(d.getAsset()), str(d.getTitle()),
                             "ATA " + str(d.getAtaChapter()), str(d.getStatusSymbol()),
@@ -214,7 +224,7 @@ public class ReportServiceImpl implements ReportService {
 
     private ReportDetailDto workOrderDetail(String title, List<WorkOrder> workOrders) {
         List<ReportDetailDto.Row> rows = new ArrayList<>();
-        for (WorkOrder w : cap(workOrders)) {
+        for (WorkOrder w : workOrders) {
             rows.add(new ReportDetailDto.Row(
                     List.of(str(w.getWoNumber()), assetCode(w.getAsset()), str(w.getType()),
                             str(w.getPriority()), str(w.getStatus()), str(w.getOpenedDate())),
@@ -227,7 +237,7 @@ public class ReportServiceImpl implements ReportService {
 
     private ReportDetailDto inspectionDetail(String title, List<Inspection> inspections) {
         List<ReportDetailDto.Row> rows = new ArrayList<>();
-        for (Inspection i : cap(inspections)) {
+        for (Inspection i : inspections) {
             rows.add(new ReportDetailDto.Row(
                     List.of(assetCode(i.getAsset()), str(i.getTitle()), str(i.getStatus()),
                             str(i.getLastDoneDate()), str(i.getNextDueDate()),
@@ -241,7 +251,7 @@ public class ReportServiceImpl implements ReportService {
 
     private ReportDetailDto programDetail(String title, List<Program> programs) {
         List<ReportDetailDto.Row> rows = new ArrayList<>();
-        for (Program p : cap(programs)) {
+        for (Program p : programs) {
             rows.add(new ReportDetailDto.Row(
                     List.of(assetCode(p.getAsset()), str(p.getTitle()), str(p.getStatus()),
                             str(p.getLastDoneDate()), str(p.getNextDueDate()),
@@ -253,8 +263,26 @@ public class ReportServiceImpl implements ReportService {
                         "Next Due (Hours)"), rows);
     }
 
-    private <T> List<T> cap(List<T> list) {
-        return list.size() > DETAIL_ROW_CAP ? list.subList(0, DETAIL_ROW_CAP) : list;
+    /**
+     * Search across every record behind the chart number, then ship at
+     * most DETAIL_ROW_CAP rows. Without this, the in-form search only saw
+     * the first 500 rows and a record past that point looked missing
+     * (for example 614 ready aircraft, 2,401 closed defects).
+     * Total is the exact filtered count.
+     */
+    private ReportDetailDto searched(ReportDetailDto detail, String query) {
+        String q = query == null ? "" : query.trim().toLowerCase();
+        List<ReportDetailDto.Row> matched = new ArrayList<>();
+        for (ReportDetailDto.Row row : detail.rows()) {
+            if (q.isEmpty() || row.cells().stream()
+                    .anyMatch(c -> c != null && c.toLowerCase().contains(q))) {
+                matched.add(row);
+            }
+        }
+        List<ReportDetailDto.Row> page = matched.size() > DETAIL_ROW_CAP
+                ? matched.subList(0, DETAIL_ROW_CAP) : matched;
+        return new ReportDetailDto(detail.title(), matched.size(),
+                detail.columns(), new ArrayList<>(page));
     }
 
     private String assetCode(Asset asset) {
