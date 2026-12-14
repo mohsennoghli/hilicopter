@@ -311,6 +311,7 @@ body.rtl .kpi-card .pill-overdue, body.rtl .kpi-card .pill-update,
 body.rtl .kpi-card .pill-ok, body.rtl .kpi-card .pill-neutral {
   right: auto;
   left: 12px;
+  top: 8px;
 }
 body.rtl .inline-form label { margin: 0 0 10px 16px; }
 body.rtl .tree { padding-right: 0; }

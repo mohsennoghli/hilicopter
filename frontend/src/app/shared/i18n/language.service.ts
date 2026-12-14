@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 import { FA_PHRASES, FA_TRANSLATIONS } from './translations';
 
 export type AppLanguage = 'en' | 'fa';
@@ -27,6 +27,12 @@ export class LanguageService {
   private originalText = new WeakMap<Text, string>();
   private appliedText = new WeakMap<Text, string>();
   private originalAttributes = new WeakMap<Element, { [name: string]: string }>();
+  private translationCache = new Map<string, string>();
+  private pendingRoots: Element[] = [];
+  private pendingTextNodes: Text[] = [];
+  private flushScheduled = false;
+
+  constructor(private zone: NgZone) { }
 
   init(): void {
     let saved: string = null;
@@ -71,10 +77,16 @@ export class LanguageService {
       document.body.classList.toggle('rtl', fa);
     }
     document.title = fa ? 'نگهداری و تعمیرات بالگرد' : 'Helicopter Maintenance';
-    this.startObserver();
-    if (document.body) {
-      this.translateTree(document.body);
-    }
+    // Everything DOM-related runs outside the Angular zone: zone.js
+    // patches MutationObserver, and translating inside the zone made
+    // change detection and translation trigger each other in a loop
+    // that froze the browser on the equipment list.
+    this.zone.runOutsideAngular(() => {
+      this.startObserver();
+      if (document.body) {
+        this.translateTree(document.body);
+      }
+    });
   }
 
   private startObserver(): void {
@@ -85,24 +97,67 @@ export class LanguageService {
       if (this.applying) {
         return;
       }
+      // Batch everything Angular just rendered and translate it once.
+      // Translating every added node separately made big lists (the
+      // 800-row equipment table) quadratic and froze the browser.
       for (const mutation of mutations) {
         if (mutation.type === 'characterData') {
-          this.translateTextNode(mutation.target as Text);
+          const node = mutation.target as Text;
+          if (node.nodeValue !== this.appliedText.get(node)) {
+            this.pendingTextNodes.push(node);
+          }
         } else {
           mutation.addedNodes.forEach(node => {
             if (node.nodeType === Node.TEXT_NODE) {
-              this.translateTextNode(node as Text);
+              this.pendingTextNodes.push(node as Text);
             } else if (node.nodeType === Node.ELEMENT_NODE) {
-              this.translateTree(node as Element);
+              this.pendingRoots.push(node as Element);
             }
           });
         }
       }
+      this.scheduleFlush();
     });
     this.observer.observe(document.body, {
       childList: true,
       subtree: true,
       characterData: true
+    });
+  }
+
+  private scheduleFlush(): void {
+    if (this.flushScheduled) {
+      return;
+    }
+    this.flushScheduled = true;
+    const run = () => {
+      this.flushScheduled = false;
+      this.flushPending();
+    };
+    if (typeof requestAnimationFrame !== 'undefined') {
+      requestAnimationFrame(run);
+    } else {
+      setTimeout(run, 0);
+    }
+  }
+
+  private flushPending(): void {
+    const roots = this.pendingRoots;
+    const textNodes = this.pendingTextNodes;
+    this.pendingRoots = [];
+    this.pendingTextNodes = [];
+    // Drop roots already covered by an ancestor root in the same batch.
+    const topRoots = roots.filter(root =>
+      !roots.some(other => other !== root && other.contains(root)));
+    topRoots.forEach(root => {
+      if (root.isConnected) {
+        this.translateTree(root);
+      }
+    });
+    textNodes.forEach(node => {
+      if (node.isConnected && !topRoots.some(root => root.contains(node))) {
+        this.translateTextNode(node);
+      }
     });
   }
 
@@ -128,7 +183,8 @@ export class LanguageService {
       textNodes.forEach(node => this.translateTextNode(node, true));
 
       const elements: Element[] = [root];
-      root.querySelectorAll('*').forEach(el => elements.push(el));
+      root.querySelectorAll('[placeholder], [title], [aria-label]')
+        .forEach(el => elements.push(el));
       elements.forEach(el => this.translateAttributes(el));
     } finally {
       this.applying = false;
@@ -192,16 +248,25 @@ export class LanguageService {
     if (!core) {
       return text;
     }
-    const exact = FA_TRANSLATIONS[core];
-    if (exact) {
-      return leading + exact + trailing;
+    const cached = this.translationCache.get(core);
+    if (cached !== undefined) {
+      return leading + cached + trailing;
     }
-    let result = core;
-    for (const [phrase, replacement] of FA_PHRASES) {
-      if (result.indexOf(phrase) !== -1) {
-        result = result.split(phrase).join(replacement);
+    let result = FA_TRANSLATIONS[core];
+    if (!result) {
+      result = core;
+      // Phrase replacement is only for composite sentences. Codes,
+      // serials, dates and single data words skip it entirely, which
+      // keeps translating an 800-row table fast.
+      if (/[A-Za-z]/.test(core) && core.indexOf(' ') !== -1) {
+        for (const [phrase, replacement] of FA_PHRASES) {
+          if (result.indexOf(phrase) !== -1) {
+            result = result.split(phrase).join(replacement);
+          }
+        }
       }
     }
+    this.translationCache.set(core, result);
     return leading + result + trailing;
   }
 }
