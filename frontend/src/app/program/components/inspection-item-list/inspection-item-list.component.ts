@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 
 import { InspectionItem, Reference } from '../../model/program.model';
 import { ProgramService } from '../../service/program.service';
+import { LanguageService } from '../../../shared/i18n/language.service';
 
 @Component({
   selector: 'app-inspection-item-list',
@@ -23,7 +24,7 @@ export class InspectionItemListComponent implements OnInit {
   modalOpen = false;
   form: Partial<InspectionItem> = this.emptyForm();
 
-  constructor(private programService: ProgramService) { }
+  constructor(private language: LanguageService, private programService: ProgramService) { }
 
   ngOnInit(): void {
     this.load();
@@ -89,7 +90,7 @@ export class InspectionItemListComponent implements OnInit {
 
   /** Delete only after confirmation, and only when the item is unused (CH-37). */
   deleteItem(item: InspectionItem): void {
-    if (!confirm('Delete inspection item "' + item.description + '"?')) { return; }
+    if (!this.language.confirm('Delete inspection item "' + item.description + '"?')) { return; }
     this.error = '';
     this.saved = '';
     this.programService.deleteInspectionItem(item.id).subscribe(

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 
 import { Reference } from '../../model/program.model';
 import { ProgramService } from '../../service/program.service';
+import { LanguageService } from '../../../shared/i18n/language.service';
 
 @Component({
   selector: 'app-reference-list',
@@ -26,7 +27,7 @@ export class ReferenceListComponent implements OnInit {
   /** Reference whose stored file is open in the viewer modal. */
   viewing: Reference | null = null;
 
-  constructor(private programService: ProgramService) { }
+  constructor(private language: LanguageService, private programService: ProgramService) { }
 
   ngOnInit(): void {
     this.load();
@@ -111,7 +112,7 @@ export class ReferenceListComponent implements OnInit {
 
   /** Delete only after confirmation, and only when the reference is unused (CH-36). */
   deleteReference(r: Reference): void {
-    if (!confirm('Delete reference ' + r.referenceCode + '?')) { return; }
+    if (!this.language.confirm('Delete reference ' + r.referenceCode + '?')) { return; }
     this.error = '';
     this.saved = '';
     this.programService.deleteReference(r.id).subscribe(

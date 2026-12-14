@@ -5,6 +5,7 @@ import { ActivityCard } from '../../../program/model/program.model';
 import { ProgramService } from '../../../program/service/program.service';
 import { WorkOrderDetail, WorkOrderTaskLine, WorkOrderTaskLineRequest } from '../../model/work-order.model';
 import { WorkOrderService } from '../../service/work-order.service';
+import { LanguageService } from '../../../shared/i18n/language.service';
 
 @Component({
   selector: 'app-work-order-detail',
@@ -29,7 +30,7 @@ export class WorkOrderDetailComponent implements OnInit {
   taskLineError = '';
   taskLineForm: WorkOrderTaskLineRequest = { sequence: 1, status: 'PENDING' };
 
-  constructor(private route: ActivatedRoute, private workOrderService: WorkOrderService,
+  constructor(private language: LanguageService, private route: ActivatedRoute, private workOrderService: WorkOrderService,
               private programService: ProgramService) { }
 
   ngOnInit(): void {
@@ -130,7 +131,7 @@ export class WorkOrderDetailComponent implements OnInit {
   }
 
   deleteTaskLine(line: WorkOrderTaskLine): void {
-    if (!confirm('Delete task line #' + line.sequence + ' (' + (line.taskNumber || line.description || '') + ')?')) { return; }
+    if (!this.language.confirm('Delete task line #' + line.sequence + ' (' + (line.taskNumber || line.description || '') + ')?')) { return; }
     this.error = ''; this.notice = '';
     this.workOrderService.deleteTaskLine(this.w.id, line.id).subscribe(
       () => { this.notice = 'Task line deleted.'; this.load(); },

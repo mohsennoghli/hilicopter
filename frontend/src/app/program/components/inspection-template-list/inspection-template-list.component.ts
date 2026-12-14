@@ -4,6 +4,7 @@ import { UnitItem } from '../../../unit-item/model/unit-item.model';
 import { InspectionItem, InspectionTemplate, Reference } from '../../model/program.model';
 import { UnitItemService } from '../../../unit-item/service/unit-item.service';
 import { ProgramService } from '../../service/program.service';
+import { LanguageService } from '../../../shared/i18n/language.service';
 
 @Component({
   selector: 'app-inspection-template-list',
@@ -36,7 +37,7 @@ export class InspectionTemplateListComponent implements OnInit {
   applyAssetId: number | null = null;
   applyError = '';
 
-  constructor(private unitItemService: UnitItemService, private programService: ProgramService) { }
+  constructor(private language: LanguageService, private unitItemService: UnitItemService, private programService: ProgramService) { }
 
   ngOnInit(): void {
     this.load();
@@ -116,7 +117,7 @@ export class InspectionTemplateListComponent implements OnInit {
   }
 
   deleteTemplate(t: InspectionTemplate): void {
-    if (!confirm('Delete the template for model ' + t.helicopterModel + ' ("' + t.itemDescription + '")?')) { return; }
+    if (!this.language.confirm('Delete the template for model ' + t.helicopterModel + ' ("' + t.itemDescription + '")?')) { return; }
     this.error = '';
     this.saved = '';
     this.programService.deleteInspectionTemplate(t.id).subscribe(

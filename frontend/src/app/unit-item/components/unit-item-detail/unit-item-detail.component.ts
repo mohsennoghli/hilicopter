@@ -14,6 +14,7 @@ import { ProgramService } from '../../../program/service/program.service';
 import { FlightService } from '../../../flight/service/flight.service';
 import { ComponentService } from '../../../component/service/component.service';
 import { photoForType } from '../../type-photos';
+import { LanguageService } from '../../../shared/i18n/language.service';
 
 @Component({
   selector: 'app-unit-item-detail',
@@ -142,7 +143,7 @@ export class UnitItemDetailComponent implements OnInit {
   /** Which accordion section is open inside the active tab. */
   openSection = 'logbook-entries';
 
-  constructor(private route: ActivatedRoute, private router: Router, private unitItemService: UnitItemService, private defectService: DefectService, private workOrderService: WorkOrderService, private programService: ProgramService, private flightService: FlightService, private componentService: ComponentService) { }
+  constructor(private language: LanguageService, private route: ActivatedRoute, private router: Router, private unitItemService: UnitItemService, private defectService: DefectService, private workOrderService: WorkOrderService, private programService: ProgramService, private flightService: FlightService, private componentService: ComponentService) { }
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -238,7 +239,7 @@ export class UnitItemDetailComponent implements OnInit {
    * Complete Early in the Due Soon list.
    */
   completeInspection(i: Inspection): void {
-    if (!confirm('Complete "' + i.title + '" now? The next due is recomputed from the completion'
+    if (!this.language.confirm('Complete "' + i.title + '" now? The next due is recomputed from the completion'
         + ' (PMI/PMP stay on the scheduled grid; OCM moves with the actual completion).')) {
       return;
     }
@@ -333,7 +334,7 @@ export class UnitItemDetailComponent implements OnInit {
   closeForm13(r: Form13Record): void {
     if (this.item == null) { return; }
     if (this.hasUndispositioned(r)) { return; }
-    if (!confirm('Close Form 13 #' + r.id + '? All its defects are dispositioned.')) { return; }
+    if (!this.language.confirm('Close Form 13 #' + r.id + '? All its defects are dispositioned.')) { return; }
     this.error = '';
     this.dueCheckMessage = '';
     this.defectService.closeForm13(r.id).subscribe(
@@ -461,7 +462,7 @@ export class UnitItemDetailComponent implements OnInit {
   /** Same defer endpoint as the defect detail page's Fix-or-Defer Gate. */
   saveTransfer(): void {
     if (this.transferDefect == null) { return; }
-    if (!confirm('Transfer "' + this.transferDefect.title + '" to Form -14? It will leave Form -13 (status IN-14).')) { return; }
+    if (!this.language.confirm('Transfer "' + this.transferDefect.title + '" to Form -14? It will leave Form -13 (status IN-14).')) { return; }
     this.transferError = '';
     const payload = { ...this.transferForm };
     if (!payload.reasonType) { delete payload.reasonType; }
@@ -628,7 +629,7 @@ export class UnitItemDetailComponent implements OnInit {
    */
   endDayFlightRecord(f: FlightRecord): void {
     if (this.item == null) { return; }
-    if (!confirm('Close the day for ' + f.flightDate + ' (' + this.flightTimeText(f)
+    if (!this.language.confirm('Close the day for ' + f.flightDate + ' (' + this.flightTimeText(f)
         + ')? The flight time is transferred to form -13, the due check runs, and the record closes.')) {
       return;
     }
@@ -1067,7 +1068,7 @@ export class UnitItemDetailComponent implements OnInit {
   }
 
   deleteInspection(i: Inspection): void {
-    if (!confirm('Delete inspection "' + i.title + '"?')) { return; }
+    if (!this.language.confirm('Delete inspection "' + i.title + '"?')) { return; }
     this.error = '';
     this.programService.deleteInspection(i.id).subscribe(
       () => this.reloadInspections(),

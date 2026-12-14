@@ -39,6 +39,15 @@ export class LanguageService {
     this.apply();
   }
 
+  /**
+   * Native confirm dialog in the selected language. The DOM translator
+   * cannot reach browser dialogs, so components route confirmations
+   * through here instead of calling window.confirm directly.
+   */
+  confirm(message: string): boolean {
+    return window.confirm(this.language === 'fa' ? this.translate(message) : message);
+  }
+
   toggle(): void {
     this.setLanguage(this.language === 'fa' ? 'en' : 'fa');
   }
