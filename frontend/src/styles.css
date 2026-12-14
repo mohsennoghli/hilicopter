@@ -381,3 +381,54 @@ body.rtl .section { margin-bottom: 24px; }
 body.rtl .section-body { padding: 18px; }
 body.rtl .inline-form label { margin: 0 0 14px 18px; line-height: 1.8; }
 body.rtl .inline-form label input:not([type="checkbox"]), body.rtl .inline-form label select { margin-top: 6px; }
+
+/* Form layout (both languages): fields in a tidy grid instead of one
+   long stacked column. Modal forms get two columns, inline forms
+   three; labels sit above their input, inputs fill their cell. */
+.modal-dialog { max-width: 880px; }
+.modal-body form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  align-items: start;
+}
+.modal-body form > div { display: contents; }
+.modal-body form > p, .modal-body form > .form-actions,
+.modal-body form > .error, .modal-body form > h3 { grid-column: 1 / -1; }
+.modal-body form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #33475b;
+}
+.modal-body form label input, .modal-body form label select,
+.modal-body form label textarea { width: 100%; font-weight: 400; }
+.modal-body form label input[type="checkbox"] { width: auto; align-self: flex-start; }
+
+.inline-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px 18px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+.inline-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #33475b;
+}
+.inline-form label input:not([type="checkbox"]), .inline-form label select { width: 100%; margin-top: 0; font-weight: 400; }
+.inline-form > .form-actions, .inline-form > button { align-self: end; }
+
+.search-form { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-bottom: 16px; }
+.search-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #33475b; }
+
+@media (max-width: 640px) {
+  .modal-body form { grid-template-columns: 1fr; }
+}
