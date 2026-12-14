@@ -395,6 +395,30 @@ body.rtl .inline-form label input:not([type="checkbox"]), body.rtl .inline-form 
 .modal-body form > div { display: contents; }
 .modal-body form > p, .modal-body form > .form-actions,
 .modal-body form > .error, .modal-body form > h3 { grid-column: 1 / -1; }
+/* Grouped rows keep their own box: display:contents above would strip
+   the defect block's border and break the crew role+name row. */
+.modal-body form > .crew-row {
+  display: flex;
+  grid-column: 1 / -1;
+}
+.modal-body form > .defect-row-block {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  align-items: start;
+  grid-column: 1 / -1;
+}
+.modal-body .defect-row-block > h3,
+.modal-body .defect-row-block > label.checkbox { grid-column: 1 / -1; }
+.modal-body .defect-row-block > button { justify-self: start; }
+.modal-body form label.checkbox, .inline-form label.checkbox {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.7;
+}
+.modal-body form label.checkbox input[type="checkbox"],
+.inline-form label.checkbox input[type="checkbox"] { width: auto; margin-top: 4px; }
 .modal-body form label {
   display: flex;
   flex-direction: column;
@@ -430,5 +454,5 @@ body.rtl .inline-form label input:not([type="checkbox"]), body.rtl .inline-form 
 .search-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #33475b; }
 
 @media (max-width: 640px) {
-  .modal-body form { grid-template-columns: 1fr; }
+  .modal-body form, .modal-body form > .defect-row-block { grid-template-columns: 1fr; }
 }
