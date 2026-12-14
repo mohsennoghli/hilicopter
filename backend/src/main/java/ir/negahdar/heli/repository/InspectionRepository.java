@@ -25,6 +25,15 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
 
     long countByStatus(InspectionStatus status);
 
+    List<Inspection> findByStatus(InspectionStatus status);
+
+    /** The inspections behind the "due soon" count, earliest due first. */
+    @Query("SELECT i FROM Inspection i WHERE i.status = 'ACTIVE'"
+            + " AND i.nextDueDate IS NOT NULL AND i.nextDueDate BETWEEN :today AND :inTwoDays"
+            + " ORDER BY i.nextDueDate")
+    List<Inspection> findDueSoonActive(@Param("today") LocalDate today,
+                                       @Param("inTwoDays") LocalDate inTwoDays);
+
     /**
      * Due Soon — Complete Early: ACTIVE inspections whose next due date
      * falls within 2 days (the same rule the detail page uses).

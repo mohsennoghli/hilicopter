@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ReportSummary } from '../model/report.model';
+import { ReportDetail, ReportSummary } from '../model/report.model';
 
 /**
  * Reports service: the single summary endpoint behind the Reports page.
@@ -14,5 +14,12 @@ export class ReportService {
 
   getSummary(): Observable<ReportSummary> {
     return this.http.get<ReportSummary>(`${this.base}/reports/summary`);
+  }
+
+  /** Drill-down: the records that make up one clicked chart number. */
+  getDetail(chart: string, label: string): Observable<ReportDetail> {
+    return this.http.get<ReportDetail>(`${this.base}/reports/details`, {
+      params: { chart, label }
+    });
   }
 }

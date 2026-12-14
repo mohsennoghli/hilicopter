@@ -15,6 +15,7 @@ public interface AssetRepository extends JpaRepository<Asset, Long> {
     Optional<Asset> findBySerialNumber(String serialNumber);
     List<Asset> findByTypeContainingIgnoreCase(String type);
     List<Asset> findByStatus(AssetStatus status);
+    List<Asset> findByType(String type);
 
     /** Fleet by status, for the Reports donut. */
     @Query("SELECT a.status, COUNT(a) FROM Asset a GROUP BY a.status")

@@ -13,6 +13,8 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long> {
 
     Optional<WorkOrder> findByWoNumber(String woNumber);
     List<WorkOrder> findByAssetId(Long assetId);
+    List<WorkOrder> findByStatus(WorkOrderStatus status);
+    List<WorkOrder> findByStatusIn(java.util.Collection<WorkOrderStatus> statuses);
     List<WorkOrder> findByAssetIdAndStatus(Long assetId, WorkOrderStatus status);
 
     /**

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 
-import { ReportCount, ReportSummary } from '../../model/report.model';
+import { ReportCount, ReportDetail, ReportDetailRow, ReportSummary } from '../../model/report.model';
 import { ReportService } from '../../service/report.service';
 
 interface DonutSlice {
@@ -37,6 +37,12 @@ export class ReportDashboardComponent implements OnInit {
   loading = false;
   error = '';
 
+  /** Drill-down form opened by clicking a chart slice/bar or KPI card. */
+  detail: ReportDetail | null = null;
+  detailLoading = false;
+  detailError = '';
+  detailFilter = '';
+
   constructor(private reportService: ReportService) { }
 
   ngOnInit(): void {
@@ -49,6 +55,37 @@ export class ReportDashboardComponent implements OnInit {
       s => { this.summary = s; this.loading = false; },
       () => { this.error = 'Failed to load reports.'; this.loading = false; }
     );
+  }
+
+  /** Click on a chart slice/bar, legend row, due row or KPI card. */
+  openDetail(chart: string, label: string): void {
+    this.detail = null;
+    this.detailError = '';
+    this.detailFilter = '';
+    this.detailLoading = true;
+    this.reportService.getDetail(chart, label).subscribe(
+      d => { this.detail = d; this.detailLoading = false; },
+      () => { this.detailError = 'Failed to load details.'; this.detailLoading = false; }
+    );
+  }
+
+  closeDetail(): void {
+    this.detail = null;
+    this.detailError = '';
+    this.detailLoading = false;
+  }
+
+  get detailOpen(): boolean {
+    return this.detailLoading || !!this.detail || !!this.detailError;
+  }
+
+  /** Rows of the drill-down form after the in-form search filter. */
+  get detailRows(): ReportDetailRow[] {
+    if (!this.detail) { return []; }
+    const q = this.detailFilter.trim().toLowerCase();
+    if (!q) { return this.detail.rows; }
+    return this.detail.rows.filter(r =>
+      r.cells.some(c => (c || '').toLowerCase().indexOf(q) !== -1));
   }
 
   /** A chart has something to draw only when at least one slice is > 0. */

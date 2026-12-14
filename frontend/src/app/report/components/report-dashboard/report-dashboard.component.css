@@ -30,3 +30,19 @@
 
 .due-bad { color: var(--camp-overdue-text); font-weight: 700; }
 .hint { font-size: 12px; color: var(--camp-muted); margin: 12px 0 0; }
+
+/* Chart drill-down: every slice, bar, legend row, due row and KPI card
+   opens the form with its records. */
+.clickable { cursor: pointer; }
+.legend li.clickable:hover, .hbar-row.clickable:hover { background: #f0f7fc; }
+tr.clickable:hover td { background: #f0f7fc; }
+svg .clickable:hover { opacity: 0.82; }
+.detail-dialog { width: min(980px, 94vw); }
+.detail-tools {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.detail-total { font-weight: 700; }
+.detail-tools input { min-width: 240px; }
+.detail-table-wrap { overflow: auto; max-height: 58vh; }
+.detail-table-wrap th, .detail-table-wrap td { white-space: nowrap; }

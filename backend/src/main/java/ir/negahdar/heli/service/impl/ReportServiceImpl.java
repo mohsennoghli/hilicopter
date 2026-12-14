@@ -5,7 +5,13 @@ import ir.negahdar.heli.model.AssetStatus;
 import ir.negahdar.heli.model.DefectStatus;
 import ir.negahdar.heli.model.InspectionStatus;
 import ir.negahdar.heli.model.ProgramStatus;
+import ir.negahdar.heli.model.Asset;
+import ir.negahdar.heli.model.Defect;
+import ir.negahdar.heli.model.Inspection;
+import ir.negahdar.heli.model.Program;
 import ir.negahdar.heli.model.ReportCountDto;
+import ir.negahdar.heli.model.ReportDetailDto;
+import ir.negahdar.heli.model.WorkOrder;
 import ir.negahdar.heli.model.ReportSummaryDto;
 import ir.negahdar.heli.model.WorkOrderStatus;
 import ir.negahdar.heli.repository.AssetRepository;
@@ -88,6 +94,175 @@ public class ReportServiceImpl implements ReportService {
                 inspectionsOverdue,
                 programRepository.countByStatus(ProgramStatus.DUE_SOON),
                 programRepository.countByStatus(ProgramStatus.OVERDUE));
+    }
+
+// ------------------------------------------------------ drill-down
+
+    /** Rows shipped to the browser per drill-down; total stays exact. */
+    private static final int DETAIL_ROW_CAP = 500;
+
+    @Override
+    public ReportDetailDto getDetail(String chart, String label) {
+        switch (chart == null ? "" : chart) {
+            case "fleetStatus":
+                return assetDetail("Fleet by Status — " + label,
+                        assetRepository.findByStatus(AssetStatus.valueOf(label)));
+            case "fleetType":
+                return assetDetail("Fleet by Type — " + label,
+                        assetRepository.findByType(label));
+            case "defectStatus":
+                return defectDetail("Defects by Status — " + label,
+                        defectRepository.findByStatus(DefectStatus.valueOf(label)));
+            case "defectSymbol":
+                return defectDetail("Defects by Status Symbol — " + label,
+                        defectRepository.findByStatusSymbol(StatusSymbol.valueOf(label)));
+            case "faultSystem":
+                return defectDetail("Top Fault Systems — " + label,
+                        defectRepository.findByAtaChapter(label.replace("ATA ", "").trim()));
+            case "workOrderStatus":
+                return workOrderDetail("Work Orders by Status — " + label,
+                        workOrderRepository.findByStatus(WorkOrderStatus.valueOf(label)));
+            case "due":
+                return dueDetail(label);
+            case "kpi":
+                return kpiDetail(label);
+            default:
+                throw new IllegalArgumentException("Unknown chart: " + chart);
+        }
+    }
+
+    private ReportDetailDto dueDetail(String label) {
+        LocalDate today = LocalDate.now();
+        switch (label) {
+            case "inspectionsDueSoon":
+                return inspectionDetail("Inspections due soon (within 2 days)",
+                        inspectionRepository.findDueSoonActive(today, today.plusDays(2)));
+            case "inspectionsDue":
+                return inspectionDetail("Inspections due",
+                        inspectionRepository.findByStatus(InspectionStatus.DUE));
+            case "inspectionsOverdue":
+                return inspectionDetail("Inspections overdue",
+                        inspectionRepository.findByStatus(InspectionStatus.OVERDUE));
+            case "programsDueSoon":
+                return programDetail("Programs due soon",
+                        programRepository.findByStatus(ProgramStatus.DUE_SOON));
+            case "programsOverdue":
+                return programDetail("Programs overdue",
+                        programRepository.findByStatus(ProgramStatus.OVERDUE));
+            default:
+                throw new IllegalArgumentException("Unknown due list: " + label);
+        }
+    }
+
+    private ReportDetailDto kpiDetail(String label) {
+        switch (label) {
+            case "ready":
+                return assetDetail("Ready aircraft",
+                        assetRepository.findByStatus(AssetStatus.AIRWORTHY));
+            case "grounded":
+                return assetDetail("Grounded aircraft",
+                        assetRepository.findByStatus(AssetStatus.GROUNDED));
+            case "inMaintenance":
+                return assetDetail("Aircraft in maintenance",
+                        assetRepository.findByStatus(AssetStatus.IN_MAINTENANCE));
+            case "openDefects":
+                return defectDetail("Open defects", defectRepository.findByStatusIn(
+                        List.of(DefectStatus.OPEN, DefectStatus.IN_PROGRESS)));
+            case "dueInspections": {
+                List<Inspection> due = new ArrayList<>(
+                        inspectionRepository.findByStatus(InspectionStatus.DUE));
+                due.addAll(inspectionRepository.findByStatus(InspectionStatus.OVERDUE));
+                return inspectionDetail("Due inspections", due);
+            }
+            case "openWorkOrders":
+                return workOrderDetail("Open work orders", workOrderRepository.findByStatusIn(
+                        List.of(WorkOrderStatus.DRAFT, WorkOrderStatus.OPEN,
+                                WorkOrderStatus.IN_PROGRESS, WorkOrderStatus.AWAITING_PARTS,
+                                WorkOrderStatus.PENDING_APPROVAL)));
+            default:
+                throw new IllegalArgumentException("Unknown KPI: " + label);
+        }
+    }
+
+    private ReportDetailDto assetDetail(String title, List<Asset> assets) {
+        List<ReportDetailDto.Row> rows = new ArrayList<>();
+        for (Asset a : cap(assets)) {
+            rows.add(new ReportDetailDto.Row(
+                    List.of(str(a.getCode()), str(a.getType()), str(a.getSerialNumber()),
+                            str(a.getStatus()), str(a.getTotalHours()),
+                            str(a.getNextMaintenanceDue())),
+                    "/unit-items/" + a.getId()));
+        }
+        return new ReportDetailDto(title, assets.size(),
+                List.of("Code", "Type", "Serial", "Status", "Total Hours",
+                        "Next Maintenance Due"), rows);
+    }
+
+    private ReportDetailDto defectDetail(String title, List<Defect> defects) {
+        List<ReportDetailDto.Row> rows = new ArrayList<>();
+        for (Defect d : cap(defects)) {
+            rows.add(new ReportDetailDto.Row(
+                    List.of(assetCode(d.getAsset()), str(d.getTitle()),
+                            "ATA " + str(d.getAtaChapter()), str(d.getStatusSymbol()),
+                            str(d.getStatus()), str(d.getReportedDate())),
+                    d.getAsset() == null ? null : "/unit-items/" + d.getAsset().getId()));
+        }
+        return new ReportDetailDto(title, defects.size(),
+                List.of("Aircraft", "Title", "ATA", "Symbol", "Status", "Reported Date"),
+                rows);
+    }
+
+    private ReportDetailDto workOrderDetail(String title, List<WorkOrder> workOrders) {
+        List<ReportDetailDto.Row> rows = new ArrayList<>();
+        for (WorkOrder w : cap(workOrders)) {
+            rows.add(new ReportDetailDto.Row(
+                    List.of(str(w.getWoNumber()), assetCode(w.getAsset()), str(w.getType()),
+                            str(w.getPriority()), str(w.getStatus()), str(w.getOpenedDate())),
+                    "/work-orders/" + w.getId()));
+        }
+        return new ReportDetailDto(title, workOrders.size(),
+                List.of("Work Order", "Aircraft", "Type", "Priority", "Status",
+                        "Opened Date"), rows);
+    }
+
+    private ReportDetailDto inspectionDetail(String title, List<Inspection> inspections) {
+        List<ReportDetailDto.Row> rows = new ArrayList<>();
+        for (Inspection i : cap(inspections)) {
+            rows.add(new ReportDetailDto.Row(
+                    List.of(assetCode(i.getAsset()), str(i.getTitle()), str(i.getStatus()),
+                            str(i.getLastDoneDate()), str(i.getNextDueDate()),
+                            str(i.getNextDueHours())),
+                    i.getAsset() == null ? null : "/unit-items/" + i.getAsset().getId()));
+        }
+        return new ReportDetailDto(title, inspections.size(),
+                List.of("Aircraft", "Title", "Status", "Last Done", "Next Due Date",
+                        "Next Due (Hours)"), rows);
+    }
+
+    private ReportDetailDto programDetail(String title, List<Program> programs) {
+        List<ReportDetailDto.Row> rows = new ArrayList<>();
+        for (Program p : cap(programs)) {
+            rows.add(new ReportDetailDto.Row(
+                    List.of(assetCode(p.getAsset()), str(p.getTitle()), str(p.getStatus()),
+                            str(p.getLastDoneDate()), str(p.getNextDueDate()),
+                            str(p.getNextDueHours())),
+                    p.getAsset() == null ? null : "/unit-items/" + p.getAsset().getId()));
+        }
+        return new ReportDetailDto(title, programs.size(),
+                List.of("Aircraft", "Title", "Status", "Last Done", "Next Due Date",
+                        "Next Due (Hours)"), rows);
+    }
+
+    private <T> List<T> cap(List<T> list) {
+        return list.size() > DETAIL_ROW_CAP ? list.subList(0, DETAIL_ROW_CAP) : list;
+    }
+
+    private String assetCode(Asset asset) {
+        return asset == null ? "—" : str(asset.getCode());
+    }
+
+    private String str(Object value) {
+        return value == null ? "—" : String.valueOf(value);
     }
 
     /** Group-by rows (already ordered by the query) as label/count pairs. */

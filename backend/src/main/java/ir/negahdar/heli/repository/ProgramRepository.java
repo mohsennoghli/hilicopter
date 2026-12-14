@@ -15,4 +15,5 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
     Optional<Program> findByAssetIdAndActivityCardId(Long assetId, Long activityCardId);
 
     long countByStatus(ProgramStatus status);
+    List<Program> findByStatus(ProgramStatus status);
 }

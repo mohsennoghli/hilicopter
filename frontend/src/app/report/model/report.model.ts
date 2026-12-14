@@ -29,3 +29,16 @@ export interface ReportSummary {
   programsDueSoon: number;
   programsOverdue: number;
 }
+
+/** Records behind one clicked chart slice/bar or KPI card. */
+export interface ReportDetailRow {
+  cells: string[];
+  link: string | null;
+}
+
+export interface ReportDetail {
+  title: string;
+  total: number;
+  columns: string[];
+  rows: ReportDetailRow[];
+}

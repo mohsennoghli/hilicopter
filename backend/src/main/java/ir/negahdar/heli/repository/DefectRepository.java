@@ -1,7 +1,9 @@
 package ir.negahdar.heli.repository;
 
 import ir.negahdar.heli.model.Defect;
+import ir.negahdar.heli.common.StatusSymbol;
 import ir.negahdar.heli.model.DefectStatus;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,6 +15,9 @@ public interface DefectRepository extends JpaRepository<Defect, Long> {
     List<Defect> findByAssetId(Long assetId);
     List<Defect> findByAssetIdAndStatus(Long assetId, DefectStatus status);
     List<Defect> findByStatus(DefectStatus status);
+    List<Defect> findByStatusIn(Collection<DefectStatus> statuses);
+    List<Defect> findByStatusSymbol(StatusSymbol statusSymbol);
+    List<Defect> findByAtaChapter(String ataChapter);
     List<Defect> findByWorkOrderId(Long workOrderId);
     /** All defects reported on one Form -13 record, in report order. */
     List<Defect> findByForm13IdOrderByIdAsc(Long form13Id);
