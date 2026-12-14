@@ -33,5 +33,6 @@ public record ReportSummaryDto(
         long inspectionsDue,
         long inspectionsOverdue,
         long programsDueSoon,
-        long programsOverdue) {
+        long programsOverdue,
+        long partsNearLimit) {
 }

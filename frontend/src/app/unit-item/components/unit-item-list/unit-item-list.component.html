@@ -7,33 +7,33 @@
 </div>
 
 <div class="kpi-grid" *ngIf="!loading && !error">
-  <div class="kpi-card">
+  <div class="kpi-card clickable" (click)="openKpiDetail('kpi', 'totalAssets')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Aircraft</span><span class="kpi-menu">⋮</span></div>
     <div class="kpi-num">{{ kpiTotal }}</div>
     <div class="kpi-cap">Total in fleet</div>
     <span class="kpi-expand">›</span>
   </div>
-  <div class="kpi-card" [class.attention]="kpiOpenDefects > 0">
+  <div class="kpi-card clickable" [class.attention]="kpiOpenDefects > 0" (click)="openKpiDetail('kpi', 'openDefects')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Discrepancies</span><span class="kpi-menu">⋮</span></div>
     <div class="kpi-num" [class.kpi-num--bad]="kpiOpenDefects > 0">{{ kpiOpenDefects }}</div>
     <div class="kpi-cap">Open defects</div>
     <span class="pill-overdue" *ngIf="kpiOpenDefects > 0">Overdue</span>
     <span class="kpi-expand">›</span>
   </div>
-  <div class="kpi-card" [class.attention]="kpiOverdueInspections > 0" title="Per-aircraft detail is only loaded for fleets of 50 or fewer — with a larger fleet this card shows —">
+  <div class="kpi-card clickable" [class.attention]="kpiOverdueInspections > 0" (click)="openKpiDetail('due', 'inspectionsOverdue')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Due List</span><span class="kpi-menu">⋮</span></div>
     <div class="kpi-num" [class.kpi-num--bad]="kpiOverdueInspections > 0">{{ kpiLoaded ? (kpiDetailAvailable ? kpiOverdueInspections : '—') : '…' }}</div>
     <div class="kpi-cap">Overdue inspections</div>
     <span class="pill-overdue" *ngIf="kpiOverdueInspections > 0">Overdue</span>
     <span class="kpi-expand">›</span>
   </div>
-  <div class="kpi-card">
+  <div class="kpi-card clickable" (click)="openKpiDetail('workOrderStatus', 'IN_PROGRESS')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Work Orders</span><span class="kpi-menu">⋮</span></div>
     <div class="kpi-num">{{ kpiWorkOrdersInProgress }}</div>
     <div class="kpi-cap">In progress</div>
     <span class="kpi-expand">›</span>
   </div>
-  <div class="kpi-card" [class.attention]="kpiPartsNearLimit > 0" title="Per-aircraft detail is only loaded for fleets of 50 or fewer — with a larger fleet this card shows —">
+  <div class="kpi-card clickable" [class.attention]="kpiPartsNearLimit > 0" (click)="openKpiDetail('kpi', 'partsNearLimit')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Parts</span><span class="kpi-menu">⋮</span></div>
     <div class="kpi-num" [class.kpi-num--bad]="kpiPartsNearLimit > 0">{{ kpiLoaded ? (kpiDetailAvailable ? kpiPartsNearLimit : '—') : '…' }}</div>
     <div class="kpi-cap">Near life limit (≤10% / 30 days)</div>
@@ -174,6 +174,44 @@
           <button type="button" (click)="cancelAsset()">Cancel</button>
         </div>
       </form>
+    </div>
+  </div>
+</div>
+
+<!-- Drill-down form: records behind the clicked home-page card. -->
+<div *ngIf="detailOpen" class="modal-overlay" (click)="closeDetail()">
+  <div class="modal-dialog detail-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>{{ detail ? detail.title : 'Details' }}</h2>
+      <button type="button" class="modal-close" (click)="closeDetail()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="detailLoading && !detail" class="loading">Loading...</div>
+      <div *ngIf="detailError" class="error">{{ detailError }}</div>
+      <div *ngIf="detail">
+        <div class="detail-tools">
+          <span class="detail-total">{{ detail.total }} records</span>
+          <input type="search" [(ngModel)]="detailFilter" (ngModelChange)="onDetailFilter()" placeholder="Search in this list">
+        </div>
+        <p *ngIf="detail.total > detail.rows.length" class="hint">Showing the first {{ detail.rows.length }} of {{ detail.total }} records.</p>
+        <div class="detail-table-wrap">
+          <table>
+            <thead>
+              <tr><th *ngFor="let col of detail.columns">{{ col }}</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of detailRows">
+                <td *ngFor="let cell of row.cells">{{ cell }}</td>
+                <td><a *ngIf="row.link" [routerLink]="row.link" (click)="closeDetail()">Open Record</a></td>
+              </tr>
+              <tr *ngIf="!detailRows.length"><td [attr.colspan]="detail.columns.length + 1" class="empty">No records.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="form-actions">
+          <button type="button" (click)="closeDetail()">Close</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>

@@ -326,3 +326,15 @@ body.rtl .section-body > .btn-new, body.rtl .section-body > app-help-button {
   margin-right: 0;
   margin-left: 8px;
 }
+
+/* Clickable KPI/chart drill-down (home page + reports). */
+.clickable { cursor: pointer; }
+.detail-dialog { width: min(980px, 94vw); }
+.detail-tools {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.detail-total { font-weight: 700; }
+.detail-tools input { min-width: 240px; }
+.detail-table-wrap { overflow: auto; max-height: 58vh; }
+.detail-table-wrap th, .detail-table-wrap td { white-space: nowrap; }

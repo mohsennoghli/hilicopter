@@ -28,6 +28,7 @@ export interface ReportSummary {
   inspectionsOverdue: number;
   programsDueSoon: number;
   programsOverdue: number;
+  partsNearLimit: number;
 }
 
 /** Records behind one clicked chart slice/bar or KPI card. */

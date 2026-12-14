@@ -17,6 +17,8 @@ import ir.negahdar.heli.workorder.model.WorkOrderStatus;
 import ir.negahdar.heli.asset.repository.AssetRepository;
 import ir.negahdar.heli.defect.repository.DefectRepository;
 import ir.negahdar.heli.program.repository.InspectionRepository;
+import ir.negahdar.heli.component.model.Part;
+import ir.negahdar.heli.component.repository.PartRepository;
 import ir.negahdar.heli.program.repository.ProgramRepository;
 import ir.negahdar.heli.workorder.repository.WorkOrderRepository;
 import ir.negahdar.heli.report.service.ReportService;
@@ -43,17 +45,20 @@ public class ReportServiceImpl implements ReportService {
     private final WorkOrderRepository workOrderRepository;
     private final InspectionRepository inspectionRepository;
     private final ProgramRepository programRepository;
+    private final PartRepository partRepository;
 
     public ReportServiceImpl(AssetRepository assetRepository,
                              DefectRepository defectRepository,
                              WorkOrderRepository workOrderRepository,
                              InspectionRepository inspectionRepository,
-                             ProgramRepository programRepository) {
+                             ProgramRepository programRepository,
+                             PartRepository partRepository) {
         this.assetRepository = assetRepository;
         this.defectRepository = defectRepository;
         this.workOrderRepository = workOrderRepository;
         this.inspectionRepository = inspectionRepository;
         this.programRepository = programRepository;
+        this.partRepository = partRepository;
     }
 
     @Override
@@ -93,7 +98,8 @@ public class ReportServiceImpl implements ReportService {
                 inspectionsDue,
                 inspectionsOverdue,
                 programRepository.countByStatus(ProgramStatus.DUE_SOON),
-                programRepository.countByStatus(ProgramStatus.OVERDUE));
+                programRepository.countByStatus(ProgramStatus.OVERDUE),
+                partsNearLimit().size());
     }
 
 // ------------------------------------------------------ drill-down
@@ -166,6 +172,10 @@ public class ReportServiceImpl implements ReportService {
 
     private ReportDetailDto kpiDetail(String label) {
         switch (label) {
+            case "totalAssets":
+                return assetDetail("All aircraft", assetRepository.findAll());
+            case "partsNearLimit":
+                return partDetail("Parts near life limit", partsNearLimit());
             case "ready":
                 return assetDetail("Ready aircraft",
                         assetRepository.findByStatus(AssetStatus.AIRWORTHY));
@@ -261,6 +271,51 @@ public class ReportServiceImpl implements ReportService {
         return new ReportDetailDto(title, programs.size(),
                 List.of("Aircraft", "Title", "Status", "Last Done", "Next Due Date",
                         "Next Due (Hours)"), rows);
+    }
+
+    /** Life-limited parts within 10% of their limit or 30 days of it. */
+    private List<Part> partsNearLimit() {
+        LocalDate limit = LocalDate.now().plusDays(30);
+        List<Part> out = new ArrayList<>();
+        for (Part p : partRepository.findByLifeLimited(true)) {
+            boolean near = false;
+            if (p.getLifeLimitHours() != null && p.getTsnHours() != null
+                    && p.getLifeLimitHours().signum() > 0
+                    && p.getLifeLimitHours().subtract(p.getTsnHours())
+                            .divide(p.getLifeLimitHours(), 4, java.math.RoundingMode.HALF_UP)
+                            .doubleValue() <= 0.10) {
+                near = true;
+            }
+            if (p.getLifeLimitCycles() != null && p.getCsnCycles() != null
+                    && p.getLifeLimitCycles() > 0
+                    && (double) (p.getLifeLimitCycles() - p.getCsnCycles())
+                            / p.getLifeLimitCycles() <= 0.10) {
+                near = true;
+            }
+            if (p.getLifeLimitDate() != null && !p.getLifeLimitDate().isAfter(limit)) {
+                near = true;
+            }
+            if (near) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
+    private ReportDetailDto partDetail(String title, List<Part> parts) {
+        List<ReportDetailDto.Row> rows = new ArrayList<>();
+        for (Part p : parts) {
+            Asset asset = p.getAssembly() == null ? null : p.getAssembly().getAsset();
+            rows.add(new ReportDetailDto.Row(
+                    List.of(assetCode(asset), str(p.getPartNumber()), str(p.getSerialNumber()),
+                            str(p.getNomenclature()), str(p.getStatus()),
+                            str(p.getTsnHours()) + " / " + str(p.getLifeLimitHours()),
+                            str(p.getLifeLimitDate())),
+                    asset == null ? null : "/unit-items/" + asset.getId()));
+        }
+        return new ReportDetailDto(title, parts.size(),
+                List.of("Aircraft", "Part Number", "Serial", "Nomenclature", "Status",
+                        "TSN / Life Limit (Hours)", "Life Limit Date"), rows);
     }
 
     /**

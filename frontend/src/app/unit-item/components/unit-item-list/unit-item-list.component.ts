@@ -11,6 +11,8 @@ import { UnitItemService } from '../../service/unit-item.service';
 import { WorkOrderService } from '../../../work-order/service/work-order.service';
 import { ProgramService } from '../../../program/service/program.service';
 import { ComponentService } from '../../../component/service/component.service';
+import { ReportDetail, ReportDetailRow } from '../../../report/model/report.model';
+import { ReportService } from '../../../report/service/report.service';
 import { IRANIAN_HELICOPTER_TYPES, photoForType } from '../../type-photos';
 
 @Component({
@@ -57,7 +59,51 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   kpiDetailAvailable = true;
   private destroy$ = new Subject<void>();
 
-  constructor(private router: Router, private unitItemService: UnitItemService, private workOrderService: WorkOrderService, private programService: ProgramService, private componentService: ComponentService) { }
+  /** Drill-down form opened by clicking a KPI card on the home page. */
+  detail: ReportDetail | null = null;
+  detailLoading = false;
+  detailError = '';
+  detailFilter = '';
+  private detailChart = '';
+  private detailLabel = '';
+  private detailTimer: any = null;
+
+  openKpiDetail(chart: string, label: string): void {
+    this.detailChart = chart;
+    this.detailLabel = label;
+    this.detailFilter = '';
+    this.loadDetail('');
+  }
+
+  onDetailFilter(): void {
+    if (this.detailTimer) { clearTimeout(this.detailTimer); }
+    this.detailTimer = setTimeout(() => this.loadDetail(this.detailFilter.trim()), 300);
+  }
+
+  private loadDetail(q: string): void {
+    this.detailError = '';
+    this.detailLoading = true;
+    this.reportService.getDetail(this.detailChart, this.detailLabel, q).subscribe(
+      d => { this.detail = d; this.detailLoading = false; },
+      () => { this.detailError = 'Failed to load details.'; this.detailLoading = false; }
+    );
+  }
+
+  closeDetail(): void {
+    this.detail = null;
+    this.detailError = '';
+    this.detailLoading = false;
+  }
+
+  get detailOpen(): boolean {
+    return this.detailLoading || !!this.detail || !!this.detailError;
+  }
+
+  get detailRows(): ReportDetailRow[] {
+    return this.detail ? this.detail.rows : [];
+  }
+
+  constructor(private router: Router, private unitItemService: UnitItemService, private workOrderService: WorkOrderService, private programService: ProgramService, private componentService: ComponentService, private reportService: ReportService) { }
 
   ngOnInit(): void {
     this.loadAll();
@@ -244,6 +290,15 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
         () => { this.kpiLoaded = true; }
       );
     }
+    this.reportService.getSummary().pipe(takeUntil(this.destroy$)).subscribe(
+      summary => {
+        this.kpiOverdueInspections = summary.inspectionsOverdue;
+        this.kpiPartsNearLimit = summary.partsNearLimit;
+        this.kpiDetailAvailable = true;
+        this.kpiLoaded = true;
+      },
+      () => { }
+    );
     this.workOrderService.getWorkOrders().pipe(takeUntil(this.destroy$)).subscribe(
       (list: WorkOrder[]) => {
         this.kpiWorkOrdersInProgress = list.filter(w => this.norm(w.status) === 'INPROGRESS').length;
