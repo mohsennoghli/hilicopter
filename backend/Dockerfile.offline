@@ -1,0 +1,19 @@
+# syntax=docker/dockerfile:1
+# Offline backend build using a Maven local repository copied into
+# backend/.m2/repository. The repository is mounted only for the build and
+# is not included in the final runtime image.
+FROM maven:3.9-eclipse-temurin-23 AS build
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN --mount=type=bind,source=.m2/repository,target=/mnt/m2-repository,readonly \
+    mkdir -p /root/.m2/repository && \
+    cp -a /mnt/m2-repository/. /root/.m2/repository/ && \
+    find /root/.m2/repository -name _remote.repositories -delete && \
+    mvn -o clean package -DskipTests
+
+FROM eclipse-temurin:23-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

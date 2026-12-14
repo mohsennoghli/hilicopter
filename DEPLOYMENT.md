@@ -72,6 +72,37 @@ docker load -i heli-images-h2.tar
 docker compose -f docker-compose.h2.yml up -d --no-build
 ```
 
+### بیلد بک‌اند در سیستم داخلی با `.m2` آماده
+
+اگر سورس و مخزن محلی Maven را به سیستم داخلی برده‌اید، پوشهٔ `.m2` باید داخل پوشهٔ `backend` باشد و ساختارش دقیقاً این‌طور باشد:
+
+```text
+backend/
+  .m2/
+    repository/
+      org/
+      com/
+      ...
+```
+
+یعنی فایل‌های وابستگی باید زیر `backend/.m2/repository` باشند، نه مستقیم زیر `backend/.m2`.
+
+برای معرفی این مخزن به بیلد داکری بک‌اند، از فایل override آفلاین استفاده کنید:
+
+```cmd
+docker compose -f docker-compose.h2.yml -f docker-compose.h2.offline.yml build backend
+```
+
+این بیلد از `backend/Dockerfile.offline` استفاده می‌کند، مخزن `.m2/repository` را فقط هنگام بیلد mount می‌کند و Maven را با حالت آفلاین (`-o`) اجرا می‌کند؛ خود `.m2` داخل ایمیج نهایی قرار نمی‌گیرد.
+
+بعد سامانه را اجرا کنید:
+
+```cmd
+docker compose -f docker-compose.h2.yml up -d --no-build
+```
+
+توجه: `.m2` فقط وابستگی‌های Maven بک‌اند را تأمین می‌کند. ایمیج‌های پایهٔ Docker مثل `maven:3.9-eclipse-temurin-23`، `eclipse-temurin:23-jre`، `node:14-alpine` و `nginx:alpine` و همچنین وابستگی‌های npm فرانت‌اند باید از قبل روی سیستم داخلی موجود باشند یا جداگانه منتقل شوند.
+
 توقف بدون حذف داده:
 
 ```cmd

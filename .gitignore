@@ -1,0 +1,4 @@
+.env
+.m2/
+backend/.m2/
+heli-images*.tar
