@@ -37,12 +37,14 @@
 .legend li.clickable:hover, .hbar-row.clickable:hover { background: #f0f7fc; }
 tr.clickable:hover td { background: #f0f7fc; }
 svg .clickable:hover { opacity: 0.82; }
-.detail-dialog { width: min(980px, 94vw); }
+.detail-dialog { width: min(1500px, 97vw); max-width: none; max-height: 96vh; }
 .detail-tools {
   display: flex; align-items: center; justify-content: space-between;
   gap: 12px; margin-bottom: 10px; flex-wrap: wrap;
 }
 .detail-total { font-weight: 700; }
 .detail-tools input { min-width: 240px; }
-.detail-table-wrap { overflow: auto; max-height: 58vh; }
+.detail-table-wrap { overflow: auto; max-height: calc(96vh - 215px); }
+.detail-table-wrap table { font-size: 13px; }
+.detail-table-wrap th, .detail-table-wrap td { padding: 6px 10px; }
 .detail-table-wrap th, .detail-table-wrap td { white-space: nowrap; }

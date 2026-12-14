@@ -3,6 +3,29 @@
    equivalents chosen from the public AHM screenshots (see README "Look & Feel"):
    black top bar, bright cyan-blue accent, pale-grey page, white cards,
    pink "Overdue" / yellow "Update" / green "OK" status language. */
+/* Vazirmatn — Persian UI font, bundled locally so it works offline. */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('assets/fonts/Vazirmatn-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('assets/fonts/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --camp-black: #111417;
   --camp-accent: #0096e6;          /* bright cyan-blue: active tab, primary buttons */
@@ -299,8 +322,21 @@ button.btn-outline:hover { background: #eef7fa; }
    to <html>. Layout flips with the direction; the rules below cover
    the places that hard-code a physical side. */
 body.rtl {
-  font-family: Tahoma, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Vazirmatn', Tahoma, "Segoe UI", system-ui, sans-serif;
+  line-height: 1.9;
 }
+body.rtl button, body.rtl input, body.rtl select, body.rtl textarea {
+  font-family: inherit;
+}
+body.rtl h1, body.rtl h2, body.rtl h3 { line-height: 1.6; }
+body.rtl th, body.rtl td { line-height: 1.8; padding: 9px 12px; }
+body.rtl .detail-table-wrap th, body.rtl .detail-table-wrap td { padding: 7px 12px; }
+body.rtl button { padding: 8px 18px; line-height: 1.7; }
+body.rtl .card { margin-bottom: 24px; padding: 22px; }
+body.rtl .kpi-grid { gap: 16px; margin-bottom: 24px; }
+body.rtl .list-actions { gap: 10px; margin-bottom: 16px; }
+body.rtl .page-head { margin-bottom: 20px; }
+body.rtl .page-head p { line-height: 1.9; }
 body.rtl th, body.rtl td { text-align: right; }
 body.rtl .kv th { text-align: right; }
 body.rtl input, body.rtl select, body.rtl textarea { text-align: right; }
@@ -329,12 +365,19 @@ body.rtl .section-body > .btn-new, body.rtl .section-body > app-help-button {
 
 /* Clickable KPI/chart drill-down (home page + reports). */
 .clickable { cursor: pointer; }
-.detail-dialog { width: min(980px, 94vw); }
+.detail-dialog { width: min(1500px, 97vw); max-width: none; max-height: 96vh; }
 .detail-tools {
   display: flex; align-items: center; justify-content: space-between;
   gap: 12px; margin-bottom: 10px; flex-wrap: wrap;
 }
 .detail-total { font-weight: 700; }
 .detail-tools input { min-width: 240px; }
-.detail-table-wrap { overflow: auto; max-height: 58vh; }
+.detail-table-wrap { overflow: auto; max-height: calc(96vh - 215px); }
+.detail-table-wrap table { font-size: 13px; }
+.detail-table-wrap th, .detail-table-wrap td { padding: 6px 10px; }
 .detail-table-wrap th, .detail-table-wrap td { white-space: nowrap; }
+body.rtl .form-actions, body.rtl .row-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+body.rtl .section { margin-bottom: 24px; }
+body.rtl .section-body { padding: 18px; }
+body.rtl .inline-form label { margin: 0 0 14px 18px; line-height: 1.8; }
+body.rtl .inline-form label input:not([type="checkbox"]), body.rtl .inline-form label select { margin-top: 6px; }
