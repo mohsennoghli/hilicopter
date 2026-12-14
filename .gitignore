@@ -1,4 +1,5 @@
 .env
 .m2/
 backend/.m2/
+backend/data/
 heli-images*.tar
