@@ -294,3 +294,34 @@ button.btn-outline:hover { background: #eef7fa; }
 @media (max-width: 700px) {
   table { display: block; overflow-x: auto; }
 }
+
+/* Persian mode: the language switch adds .rtl to <body> and dir="rtl"
+   to <html>. Layout flips with the direction; the rules below cover
+   the places that hard-code a physical side. */
+body.rtl {
+  font-family: Tahoma, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+body.rtl th, body.rtl td { text-align: right; }
+body.rtl .kv th { text-align: right; }
+body.rtl input, body.rtl select, body.rtl textarea { text-align: right; }
+body.rtl input[type="number"], body.rtl input[type="date"] { direction: ltr; }
+body.rtl tr.attention td:first-child { box-shadow: inset -4px 0 0 var(--camp-overdue-border); }
+body.rtl .kpi-expand { right: auto; left: 10px; }
+body.rtl .kpi-card .pill-overdue, body.rtl .kpi-card .pill-update,
+body.rtl .kpi-card .pill-ok, body.rtl .kpi-card .pill-neutral {
+  right: auto;
+  left: 12px;
+}
+body.rtl .inline-form label { margin: 0 0 10px 16px; }
+body.rtl .tree { padding-right: 0; }
+body.rtl .tree ul {
+  padding-left: 0;
+  padding-right: 24px;
+  border-left: none;
+  border-right: 2px solid #dfe6ec;
+}
+body.rtl .node-meta { margin-left: 0; margin-right: 8px; }
+body.rtl .section-body > .btn-new, body.rtl .section-body > app-help-button {
+  margin-right: 0;
+  margin-left: 8px;
+}

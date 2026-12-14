@@ -6,6 +6,11 @@
         <span class="brand-en"><app-icon name="helicopter"></app-icon>{{ title }}</span>
       </a>
     </div>
+    <button type="button" class="language-toggle" data-no-translate
+            (click)="toggleLanguage()"
+            [attr.aria-label]="language.language === 'fa' ? 'Switch to English' : 'تغییر زبان به فارسی'">
+      {{ language.language === 'fa' ? 'English' : 'فارسی' }}
+    </button>
   </div>
   <div class="view-strip">
     <nav class="section-links" aria-label="Sections">
