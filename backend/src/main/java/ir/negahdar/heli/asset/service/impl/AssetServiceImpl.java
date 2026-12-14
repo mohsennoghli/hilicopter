@@ -24,6 +24,12 @@ import ir.negahdar.heli.asset.repository.HistoricalRecordRepository;
 import ir.negahdar.heli.asset.repository.LogbookEntryRepository;
 import ir.negahdar.heli.asset.service.AssetService;
 import ir.negahdar.heli.asset.service.EngineService;
+import ir.negahdar.heli.program.model.Inspection;
+import ir.negahdar.heli.program.model.InspectionStatus;
+import ir.negahdar.heli.program.model.Program;
+import ir.negahdar.heli.program.model.ProgramStatus;
+import ir.negahdar.heli.program.repository.InspectionRepository;
+import ir.negahdar.heli.program.repository.ProgramRepository;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -67,6 +73,8 @@ public class AssetServiceImpl implements AssetService {
     // asset also creates its engines (CC-02): engine 1 always, engine 2
     // for twin-engine types.
     private final EngineService engineService;
+    private final ProgramRepository programRepository;
+    private final InspectionRepository inspectionRepository;
     // One transaction per imported row (PROPAGATION_REQUIRES_NEW): a failed
     // row rolls back only itself, never the rows already imported. The
     // class-level @Transactional(readOnly = true) does not reach the row
@@ -79,6 +87,8 @@ public class AssetServiceImpl implements AssetService {
                              DefectRepository defectRepository,
                              AssemblyRepository assemblyRepository,
                              EngineService engineService,
+                             ProgramRepository programRepository,
+                             InspectionRepository inspectionRepository,
                              PlatformTransactionManager transactionManager) {
         this.assetRepository = assetRepository;
         this.logbookEntryRepository = logbookEntryRepository;
@@ -86,6 +96,8 @@ public class AssetServiceImpl implements AssetService {
         this.defectRepository = defectRepository;
         this.assemblyRepository = assemblyRepository;
         this.engineService = engineService;
+        this.programRepository = programRepository;
+        this.inspectionRepository = inspectionRepository;
         this.rowTransaction = new TransactionTemplate(transactionManager);
         this.rowTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
@@ -112,7 +124,9 @@ public class AssetServiceImpl implements AssetService {
         asset.setTotalCycles(cycles);
         // Landings track cycles: a new asset has made as many landings as cycles.
         asset.setTotalLandings(cycles);
-        asset.setNextMaintenanceDue(request.nextMaintenanceDue());
+        // Next maintenance due is not entered by hand: it is derived from
+        // the asset's -16 programs and -18 inspections (earliest due date).
+        asset.setNextMaintenanceDue(null);
         asset.setCreatedAt(LocalDateTime.now());
         Asset saved = assetRepository.save(asset);
         // CC-02: a new asset gets its engines at once (engine 1 always,
@@ -413,7 +427,7 @@ public class AssetServiceImpl implements AssetService {
         Asset h = findById(id);
         return new AssetDetailDto(h.getId(), h.getCode(), h.getName(), h.getType(), h.getSerialNumber(),
                 h.getRegistration(), h.getStatus(), h.getTotalHours(), h.getTotalCycles(),
-                h.getTotalLandings(), h.getNextMaintenanceDue(), openDefectCount(h.getId()),
+                h.getTotalLandings(), nextDue(h), openDefectCount(h.getId()),
                 assemblyTree(h.getId()));
     }
 
@@ -506,6 +520,33 @@ public class AssetServiceImpl implements AssetService {
     private AssetDto toDto(Asset h) {
         return new AssetDto(h.getId(), h.getCode(), h.getName(), h.getType(), h.getSerialNumber(),
                 h.getRegistration(), h.getStatus(), h.getTotalHours(), h.getTotalCycles(),
-                h.getTotalLandings(), h.getNextMaintenanceDue(), openDefectCount(h.getId()));
+                h.getTotalLandings(), nextDue(h), openDefectCount(h.getId()));
+    }
+
+    /**
+     * Earliest upcoming maintenance date for the asset: the nearest
+     * next-due date among its open -16 programs and -18 inspections.
+     * There is no single hand-entered "next maintenance" date on an
+     * aircraft — each program/inspection carries its own due date.
+     */
+    private LocalDate nextDue(Asset h) {
+        LocalDate best = null;
+        for (Program p : programRepository.findByAssetId(h.getId())) {
+            if (p.getStatus() != ProgramStatus.COMPLETED
+                    && p.getStatus() != ProgramStatus.SUSPENDED
+                    && p.getNextDueDate() != null
+                    && (best == null || p.getNextDueDate().isBefore(best))) {
+                best = p.getNextDueDate();
+            }
+        }
+        for (Inspection i : inspectionRepository.findByAssetId(h.getId())) {
+            if (i.getStatus() != InspectionStatus.COMPLETED
+                    && i.getStatus() != InspectionStatus.TRANSFERRED
+                    && i.getNextDueDate() != null
+                    && (best == null || i.getNextDueDate().isBefore(best))) {
+                best = i.getNextDueDate();
+            }
+        }
+        return best;
     }
 }

@@ -168,7 +168,6 @@
         </label>
         <label>Total Hours <input type="number" step="0.1" min="0" [(ngModel)]="assetForm.totalHours" name="assetHours"></label>
         <label>Total Cycles <input type="number" min="0" [(ngModel)]="assetForm.totalCycles" name="assetCycles"></label>
-        <label>Next Maintenance Due <input type="date" [(ngModel)]="assetForm.nextMaintenanceDue" name="assetDue"></label>
         <div class="form-actions">
           <button type="submit">Save</button>
           <button type="button" (click)="cancelAsset()">Cancel</button>
