@@ -15,7 +15,7 @@
     <name>heli-maintenance</name>
     <description>Helicopter maintenance (MRO) backend - DA 2408 form series, milestone 1</description>
     <properties>
-        <java.version>23</java.version>
+        <java.version>17</java.version>
     </properties>
     <dependencies>
         <dependency>
