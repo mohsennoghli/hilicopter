@@ -111,18 +111,30 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
 
   plateFilter = '';
 
-  pickForce(f: any): void { this.selForce = f; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
-  pickCategory(c: any): void { this.selCategory = c; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
-  pickSub(su: any): void { this.selSub = su; this.selType = ''; this.plateFilter = ''; }
-  pickType(t: string): void { this.selType = t; this.plateFilter = ''; }
+  pickForce(f: any): void { this.selForce = f; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; this.syncTypeFilter(); }
+  pickCategory(c: any): void { this.selCategory = c; this.selSub = null; this.selType = ''; this.plateFilter = ''; this.syncTypeFilter(); }
+  pickSub(su: any): void { this.selSub = su; this.selType = ''; this.plateFilter = ''; this.syncTypeFilter(); }
+  pickType(t: string): void { this.selType = t; this.plateFilter = ''; this.syncTypeFilter(); }
   hierarchyBack(): void {
     this.plateFilter = '';
     if (this.selType) { this.selType = ''; }
     else if (this.selSub) { this.selSub = null; }
     else if (this.selCategory) { this.selCategory = null; }
     else { this.selForce = null; }
+    this.syncTypeFilter();
   }
-  hierarchyReset(): void { this.selForce = null; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
+  hierarchyReset(): void { this.selForce = null; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; this.syncTypeFilter(); }
+
+  /**
+   * Clicking a type in the hierarchy filters the helicopter list
+   * below to that type only (shown in the Type search field, so it
+   * can be cleared or changed there); leaving the type step clears
+   * the filter again.
+   */
+  private syncTypeFilter(): void {
+    this.filterType = this.selType;
+    this.applyFilter();
+  }
 
   /**
    * Sample organisational assignment of the real fleet: a type that
@@ -264,12 +276,17 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   applyFilter(): void {
     const code = this.filterCode.trim().toLowerCase();
     const type = this.filterType.trim().toLowerCase();
+    // A full type name (e.g. set by clicking a type in the hierarchy)
+    // matches exactly, so Mi-17 does not also bring Mi-171; a partial
+    // entry typed in the search box still matches as a substring.
+    const exactType = this.assetTypes.some(t => t.toLowerCase() === type);
     const serial = this.filterSerial.trim().toLowerCase();
     const reg = this.filterRegistration.trim().toLowerCase();
     const status = this.filterStatus;
     this.items = this.allItems.filter(i =>
       (!code || (i.code || '').toLowerCase().indexOf(code) !== -1) &&
-      (!type || (i.type || '').toLowerCase().indexOf(type) !== -1) &&
+      (!type || (exactType ? (i.type || '').toLowerCase() === type
+                           : (i.type || '').toLowerCase().indexOf(type) !== -1)) &&
       (!serial || (i.serialNumber || '').toLowerCase().indexOf(serial) !== -1) &&
       (!reg || (i.registration || '').toLowerCase().indexOf(reg) !== -1) &&
       (!status || (i.status || '') === status));
