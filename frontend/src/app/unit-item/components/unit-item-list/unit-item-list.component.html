@@ -12,7 +12,6 @@
     <span class="hierarchy-crumb">
       <a *ngIf="selForce" (click)="hierarchyReset()">{{ selForce.name }}</a>
       <span *ngIf="selCategory"> › <a (click)="pickForce(selForce)">{{ selCategory.name }}</a></span>
-      <span *ngIf="selSub"> › <a (click)="pickCategory(selCategory)">{{ selSub.name }}</a></span>
       <span *ngIf="selType"> › {{ selType }}</span>
     </span>
     <button type="button" *ngIf="hierarchyStep > 1" (click)="hierarchyBack()">Back</button>
@@ -29,16 +28,11 @@
     </button>
   </div>
   <div *ngIf="hierarchyStep === 3" class="hierarchy-grid">
-    <button type="button" class="hierarchy-option" *ngFor="let su of selCategory.subs" (click)="pickSub(su)">
-      {{ su.name }}
-    </button>
-  </div>
-  <div *ngIf="hierarchyStep === 4" class="hierarchy-grid">
     <button type="button" class="hierarchy-option" *ngFor="let t of subTypes" (click)="pickType(t)">
       {{ t }}
     </button>
   </div>
-  <div *ngIf="hierarchyStep === 5">
+  <div *ngIf="hierarchyStep === 4">
     <h3><span>Plates</span> — {{ selType }} ({{ typeCount(selType) }})</h3>
     <input type="text" class="plates-search" [(ngModel)]="plateFilter" placeholder="Search plate or code">
     <div class="hierarchy-grid plates-grid">
@@ -49,7 +43,7 @@
   </div>
 </div>
 
-<ng-container *ngIf="hierarchyStep === 5">
+<ng-container *ngIf="hierarchyStep === 4">
 <div class="kpi-grid" *ngIf="!loading && !error">
   <div class="kpi-card clickable" (click)="openKpiDetail('kpi', 'totalAssets')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Aircraft</span><span class="kpi-menu">⋮</span></div>

@@ -74,12 +74,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     name: forceName,
     categories: this.provinces.map((province, pi) => ({
       name: province,
-      subs: ['Provincial Battalion', 'Provincial Base'].map((subName, si) => ({
-        name: subName,
-        types: [0, 1, 2].map(k =>
-          IRANIAN_HELICOPTER_TYPES[(fi * 5 + pi * 2 + si * 7 + k * 3) % IRANIAN_HELICOPTER_TYPES.length])
-          .filter((t, idx, arr) => arr.indexOf(t) === idx)
-      }))
+      subs: [{ name: province, types: IRANIAN_HELICOPTER_TYPES.slice() }]
     }))
   }));
   selForce: any = null;
@@ -90,22 +85,20 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   get hierarchyStep(): number {
     if (!this.selForce) { return 1; }
     if (!this.selCategory) { return 2; }
-    if (!this.selSub) { return 3; }
-    if (!this.selType) { return 4; }
-    return 5;
+    if (!this.selType) { return 3; }
+    return 4;
   }
 
   plateFilter = '';
 
   pickForce(f: any): void { this.selForce = f; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
-  pickCategory(c: any): void { this.selCategory = c; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
+  pickCategory(c: any): void { this.selCategory = c; this.selSub = c.subs[0]; this.selType = ''; this.plateFilter = ''; }
   pickSub(su: any): void { this.selSub = su; this.selType = ''; this.plateFilter = ''; }
   pickType(t: string): void { this.selType = t; this.plateFilter = ''; }
   hierarchyBack(): void {
     this.plateFilter = '';
     if (this.selType) { this.selType = ''; }
-    else if (this.selSub) { this.selSub = null; }
-    else if (this.selCategory) { this.selCategory = null; }
+    else if (this.selCategory) { this.selCategory = null; this.selSub = null; }
     else { this.selForce = null; }
   }
   hierarchyReset(): void { this.selForce = null; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
@@ -165,7 +158,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     return f.categories.reduce((n: number, c: any) => n + this.categoryCount(c), 0);
   }
 
-  get subTypes(): string[] { return this.selSub ? this.selSub.types.filter((t: string) => this.typeCount(t) > 0) : []; }
+  get subTypes(): string[] { return this.selSub ? this.selSub.types : []; }
   typeCount(t: string): number { return this.selSub ? this.subTypePlates(this.selSub, t).length : 0; }
   get plates(): UnitItem[] {
     const all = this.selSub ? this.subTypePlates(this.selSub, this.selType) : [];
