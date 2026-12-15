@@ -158,7 +158,18 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     return f.categories.reduce((n: number, c: any) => n + this.categoryCount(c), 0);
   }
 
-  get subTypes(): string[] { return this.selSub ? this.selSub.types : []; }
+  /**
+   * Types listed after a province: only the types that actually have
+   * plates in that province/force. With 3 forces x 31 provinces, rare
+   * types (e.g. Mi-28NE, 2 aircraft) exist in only a few of the 93
+   * slots; listing them everywhere led to an empty plates page.
+   * Before the fleet loads, list every type so the step is not blank.
+   */
+  get subTypes(): string[] {
+    if (!this.selSub) { return []; }
+    if (!this.allItems.length) { return this.selSub.types; }
+    return this.selSub.types.filter((t: string) => this.typeCount(t) > 0);
+  }
   typeCount(t: string): number { return this.selSub ? this.subTypePlates(this.selSub, t).length : 0; }
   get plates(): UnitItem[] {
     const all = this.selSub ? this.subTypePlates(this.selSub, this.selType) : [];

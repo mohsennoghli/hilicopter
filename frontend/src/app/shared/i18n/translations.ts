@@ -1061,6 +1061,7 @@ export const FA_TRANSLATIONS: { [key: string]: string } = {
   "Search plate or code": "جستجوی پلاک یا کد",
   "← Back to Unit": "← بازگشت به یگان",
   "Plates": "پلاک‌ها",
+  "No plates found.": "پلاکی یافت نشد.",
   "Rescue Unit": "یگان امداد",
   "Helicopter Unit": "یگان بالگردی",
   "Naval Squadron": "اسکادران دریایی",

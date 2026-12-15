@@ -40,6 +40,7 @@
         {{ item.registration || item.serialNumber }} <span class="hierarchy-count">{{ item.code }}</span>
       </button>
     </div>
+    <p *ngIf="plates.length === 0" class="empty">No plates found.</p>
   </div>
 </div>
 
