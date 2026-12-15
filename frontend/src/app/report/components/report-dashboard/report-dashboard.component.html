@@ -56,15 +56,15 @@
         <div class="hierarchy-force-head">
           <img class="force-logo" [src]="f.logo" [alt]="f.name">
           <strong>{{ f.name }}</strong>
-          <span class="hierarchy-total">{{ f.count }}</span>
+          <span class="hierarchy-total clickable" (click)="openHierarchyDetail(f.name, f.items)" title="Click to see the records">{{ f.count }}</span>
         </div>
         <table>
           <thead><tr><th>Branch</th><th>1st Battalion</th><th>2nd Battalion</th><th>Support Base</th><th>Total</th></tr></thead>
           <tbody>
             <tr *ngFor="let b of f.branches">
               <td>{{ b.name }}</td>
-              <td *ngFor="let su of b.subs">{{ su.count }}</td>
-              <td><strong>{{ b.count }}</strong></td>
+              <td *ngFor="let su of b.subs" class="clickable" (click)="openHierarchyDetail(f.name + ' / ' + b.name + ' / ' + su.name, su.items)" title="Click to see the records">{{ su.count }}</td>
+              <td class="clickable" (click)="openHierarchyDetail(f.name + ' / ' + b.name, b.items)" title="Click to see the records"><strong>{{ b.count }}</strong></td>
             </tr>
           </tbody>
         </table>

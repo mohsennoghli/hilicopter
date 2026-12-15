@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 
 import { ReportCount, ReportDetail, ReportDetailRow, ReportSummary } from '../../model/report.model';
 import { ReportService } from '../../service/report.service';
+import { UnitItem } from '../../../unit-item/model/unit-item.model';
+import { UnitItemService } from '../../../unit-item/service/unit-item.service';
 
 interface DonutSlice {
   label: string;
@@ -47,7 +49,10 @@ export class ReportDashboardComponent implements OnInit {
   private detailSearchTimer: any = null;
   private detailRequestSeq = 0;
 
-  constructor(private reportService: ReportService) { }
+  private fleetItems: UnitItem[] = [];
+  private hierarchyDetailRows: ReportDetailRow[] = [];
+
+  constructor(private reportService: ReportService, private unitItemService: UnitItemService) { }
 
   ngOnInit(): void {
     this.load();
@@ -58,6 +63,12 @@ export class ReportDashboardComponent implements OnInit {
     this.reportService.getSummary().subscribe(
       s => { this.summary = s; this.loading = false; },
       () => { this.error = 'Failed to load reports.'; this.loading = false; }
+    );
+    // Actual aircraft behind the hierarchy report numbers, partitioned
+    // exactly as on the Unit page so a clicked cell lists its plates.
+    this.unitItemService.getUnitItems().subscribe(
+      items => { this.fleetItems = items; },
+      () => { this.fleetItems = []; }
     );
   }
 
@@ -82,22 +93,34 @@ export class ReportDashboardComponent implements OnInit {
     const subs = ['1st Battalion', '2nd Battalion', 'Support Base'];
     const slots: { [t: string]: any[] } = {};
     forces.forEach(f => f.branches.forEach(b => subs.forEach(sub => {
-      const node: any = { force: f.name, branch: b.name, sub, count: 0 };
+      const node: any = { force: f.name, branch: b.name, sub, count: 0, items: [] as UnitItem[] };
       b.types.forEach(t => { (slots[t] = slots[t] || []).push(node); });
       (b as any).nodes = ((b as any).nodes || []).concat(node);
     })));
     Object.keys(slots).forEach(t => {
-      const total = typeTotals[t] || 0; const list = slots[t];
+      const list = slots[t];
+      const items = this.fleetItems.filter(i => i.type === t)
+        .sort((a, b) => (a.code || '').localeCompare(b.code || '') || a.id - b.id);
+      const total = items.length || typeTotals[t] || 0;
       const base = Math.floor(total / list.length); let rem = total % list.length;
-      list.forEach(n => { n.count += base + (rem > 0 ? 1 : 0); if (rem > 0) { rem--; } });
+      let start = 0;
+      list.forEach(n => {
+        const size = base + (rem > 0 ? 1 : 0);
+        if (rem > 0) { rem--; }
+        n.count += size;
+        n.items = n.items.concat(items.slice(start, start + size));
+        start += size;
+      });
     });
     return forces.map(f => ({
       name: f.name, logo: f.logo,
       branches: f.branches.map(b => ({
         name: b.name,
-        subs: (b as any).nodes.map((n: any) => ({ name: n.sub, count: n.count })),
+        subs: (b as any).nodes.map((n: any) => ({ name: n.sub, count: n.count, items: n.items })),
+        items: (b as any).nodes.reduce((a: UnitItem[], n: any) => a.concat(n.items), [] as UnitItem[]),
         count: (b as any).nodes.reduce((a: number, n: any) => a + n.count, 0)
       })),
+      items: f.branches.reduce((a: UnitItem[], b) => a.concat((b as any).nodes.reduce((x: UnitItem[], n: any) => x.concat(n.items), [] as UnitItem[])), [] as UnitItem[]),
       count: f.branches.reduce((a, b) => a + (b as any).nodes.reduce((x: number, n: any) => x + n.count, 0), 0)
     }));
   }
@@ -123,7 +146,38 @@ export class ReportDashboardComponent implements OnInit {
    * locally made records past 500 look missing). Debounced; the current
    * list stays visible while typing so the search box keeps focus.
    */
+  /** Click on a hierarchy report number: plates behind that exact cell. */
+  openHierarchyDetail(title: string, items: UnitItem[]): void {
+    if (!items || !items.length) { return; }
+    this.detailError = '';
+    this.detailFilter = '';
+    this.detailChart = 'hierarchy';
+    this.detailLabel = title;
+    this.detailLoading = false;
+    this.hierarchyDetailRows = items.slice()
+      .sort((a, b) => (a.code || '').localeCompare(b.code || '') || a.id - b.id)
+      .map(i => ({
+        cells: [i.code || '', i.registration || '', i.type || '', i.serialNumber || '', i.status || ''],
+        link: '/unit-items/' + i.id
+      }));
+    this.detail = {
+      title, total: this.hierarchyDetailRows.length,
+      columns: ['Code', 'Registration', 'Type', 'Serial Number', 'Status'],
+      rows: this.hierarchyDetailRows.slice(0, 500)
+    };
+  }
+
   onDetailFilterChange(): void {
+    if (this.detailChart === 'hierarchy') {
+      const q = this.detailFilter.trim().toLowerCase();
+      const rows = q
+        ? this.hierarchyDetailRows.filter(r => r.cells.join(' ').toLowerCase().indexOf(q) >= 0)
+        : this.hierarchyDetailRows;
+      if (this.detail) {
+        this.detail = { title: this.detail.title, total: rows.length, columns: this.detail.columns, rows: rows.slice(0, 500) };
+      }
+      return;
+    }
     if (this.detailSearchTimer) { clearTimeout(this.detailSearchTimer); }
     this.detailSearchTimer = setTimeout(() => {
       const seq = ++this.detailRequestSeq;
