@@ -6,7 +6,7 @@ import { Defect, DefectRequest, Form13Record, MostSerious, RecurringDefect } fro
 import { TestRecord, WorkOrder } from '../../../work-order/model/work-order.model';
 import { ActivityCard, AdSbRecord, Inspection, InspectionCompleteRequest, InspectionItem, InspectionUpdateRequest, MaintenanceProgram, Modification, ProgramRequest, Reference } from '../../../program/model/program.model';
 import { DueTransferResult, EndDayResult, FlightRecord, FlightRecordRequest, FlightRecordUpdateRequest } from '../../../flight/model/flight.model';
-import { Cannibalization, CannibalizationRequest, CarryForward, LifeExtension, PartItem, PartRequest } from '../../../component/model/component.model';
+import { AssemblyRequest, Cannibalization, CannibalizationRequest, CarryForward, LifeExtension, PartItem, PartRequest } from '../../../component/model/component.model';
 import { UnitItemService } from '../../service/unit-item.service';
 import { DefectService } from '../../../defect/service/defect.service';
 import { WorkOrderService } from '../../../work-order/service/work-order.service';
@@ -102,6 +102,16 @@ export class UnitItemDetailComponent implements OnInit {
   /** Save error of the register-part form; shown inside the modal only. */
   partError = '';
   partForm: Partial<PartRequest> = this.emptyPartForm();
+  /** Id of the part being edited; null while registering a new part. */
+  editingPartId: number | null = null;
+  /** True while the assembly form is open as a modal dialog. */
+  assemblyModalOpen = false;
+  /** Save error of the assembly form; shown inside the modal only. */
+  assemblyError = '';
+  assemblyForm: Partial<AssemblyRequest> = this.emptyAssemblyForm();
+  /** Id of the assembly being edited; null while adding a new one. */
+  editingAssemblyId: number | null = null;
+  assemblyTypes = ['MAJOR_ASSEMBLY', 'SUB_ASSEMBLY'];
   /** All aircraft, for the donor/receiving dropdowns of the new-cannibalization form. */
   allAssets: UnitItem[] = [];
   /** Parts of the chosen donor aircraft, for the part dropdown. */
@@ -798,14 +808,129 @@ export class UnitItemDetailComponent implements OnInit {
   }
 
   startCreatePart(): void {
+    this.editingPartId = null;
     this.partForm = this.emptyPartForm();
     this.partError = '';
     this.partModalOpen = true;
   }
 
+  startEditPart(p: PartItem): void {
+    this.editingPartId = p.id;
+    this.partForm = {
+      assemblyId: p.assemblyId != null ? p.assemblyId : null,
+      partNumber: p.partNumber, serialNumber: p.serialNumber,
+      nomenclature: p.nomenclature, manufacturer: p.manufacturer || '',
+      status: p.status, tsnHours: p.tsnHours, csnCycles: p.csnCycles,
+      tsoHours: p.tsoHours != null ? p.tsoHours : 0,
+      lifeLimitHours: p.lifeLimitHours, lifeLimitCycles: p.lifeLimitCycles,
+      lifeLimitDate: p.lifeLimitDate || '',
+      releaseCertNumber: p.releaseCertNumber || '',
+      installedDate: p.installedDate || ''
+    };
+    this.partError = '';
+    this.partModalOpen = true;
+  }
+
+  deletePart(p: PartItem): void {
+    if (!this.language.confirm('Delete part "' + p.nomenclature + '" (' + p.serialNumber + ')?')) { return; }
+    this.componentService.deletePart(p.id).subscribe(
+      () => this.reloadParts(),
+      err => { this.partError = (err && err.error && err.error.message) || 'Failed to delete part.'; }
+    );
+  }
+
   cancelPart(): void {
+    this.editingPartId = null;
     this.partForm = this.emptyPartForm();
     this.partModalOpen = false;
+  }
+
+  emptyAssemblyForm(): Partial<AssemblyRequest> {
+    return { assetId: null, parentAssemblyId: null, name: '', assemblyType: 'SUB_ASSEMBLY', position: '', code: '' };
+  }
+
+  startCreateAssembly(parent: Assembly | null): void {
+    this.editingAssemblyId = null;
+    this.assemblyForm = this.emptyAssemblyForm();
+    if (this.item != null) { this.assemblyForm.assetId = this.item.id; }
+    this.assemblyForm.parentAssemblyId = parent != null ? parent.id : null;
+    this.assemblyForm.assemblyType = parent != null ? 'SUB_ASSEMBLY' : 'MAJOR_ASSEMBLY';
+    this.assemblyError = '';
+    this.assemblyModalOpen = true;
+  }
+
+  startEditAssembly(a: Assembly): void {
+    this.editingAssemblyId = a.id;
+    this.assemblyForm = {
+      assetId: this.item != null ? this.item.id : null,
+      parentAssemblyId: this.parentAssemblyIdOf(a.id),
+      name: a.name, assemblyType: a.assemblyType, position: a.position || '', code: a.code
+    };
+    this.assemblyError = '';
+    this.assemblyModalOpen = true;
+  }
+
+  cancelAssembly(): void {
+    this.editingAssemblyId = null;
+    this.assemblyForm = this.emptyAssemblyForm();
+    this.assemblyModalOpen = false;
+  }
+
+  saveAssembly(): void {
+    this.assemblyError = '';
+    const payload = { ...this.assemblyForm, position: this.assemblyForm.position || null };
+    const request = this.editingAssemblyId != null
+      ? this.componentService.updateAssembly(this.editingAssemblyId, payload)
+      : this.componentService.createAssembly(payload);
+    request.subscribe(
+      () => { this.cancelAssembly(); this.reloadItem(); },
+      err => { this.assemblyError = (err && err.error && err.error.message) || 'Failed to save assembly.'; }
+    );
+  }
+
+  deleteAssembly(a: Assembly): void {
+    if (!this.language.confirm('Delete assembly "' + a.name + '" (' + a.code + ')?')) { return; }
+    this.componentService.deleteAssembly(a.id).subscribe(
+      () => this.reloadItem(),
+      err => { this.assemblyError = (err && err.error && err.error.message) || 'Failed to delete assembly.'; }
+    );
+  }
+
+  /** Parent assembly id of a tree node, or null for a top-level assembly. */
+  private parentAssemblyIdOf(id: number): number | null {
+    let found: number | null = null;
+    const walk = (list: Assembly[], parentId: number | null): void => {
+      for (const a of list || []) {
+        if (a.id === id) { found = parentId; }
+        walk(a.children || [], a.id);
+      }
+    };
+    walk(this.item ? this.item.assemblies : [], null);
+    return found;
+  }
+
+  /** Parent choices for the assembly form: every assembly except the
+   *  one being edited and its descendants (no cycles). */
+  get assemblyParentOptions(): { id: number; label: string }[] {
+    const excluded = new Set<number>();
+    if (this.editingAssemblyId != null) {
+      const collect = (list: Assembly[]): void => {
+        for (const a of list || []) {
+          if (a.id === this.editingAssemblyId || excluded.has(this.parentAssemblyIdOf(a.id) as number)) {
+            excluded.add(a.id);
+          }
+          collect(a.children || []);
+        }
+      };
+      collect(this.item ? this.item.assemblies : []);
+    }
+    return this.flatAssemblies.filter(o => !excluded.has(o.id));
+  }
+
+  /** Reload the asset detail (assembly tree) after an assembly change. */
+  private reloadItem(): void {
+    if (this.item == null) { return; }
+    this.unitItemService.getUnitItem(this.item.id).subscribe(item => this.item = item);
   }
 
   /** Activity cards that do not yet have a program for this aircraft. */
@@ -1134,9 +1259,12 @@ export class UnitItemDetailComponent implements OnInit {
       releaseCertNumber: this.partForm.releaseCertNumber || null,
       installedDate: this.partForm.installedDate || null
     };
-    this.componentService.createPart(payload).subscribe(
+    const request = this.editingPartId != null
+      ? this.componentService.updatePart(this.editingPartId, payload)
+      : this.componentService.createPart(payload);
+    request.subscribe(
       () => { this.cancelPart(); this.reloadParts(); },
-      err => { this.partError = (err && err.error && err.error.message) || 'Failed to register part.'; }
+      err => { this.partError = (err && err.error && err.error.message) || 'Failed to save part.'; }
     );
   }
 

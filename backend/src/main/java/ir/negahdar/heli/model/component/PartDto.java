@@ -19,5 +19,10 @@ public record PartDto(
         String assemblyName,
         String assemblyPosition,
         /** Aircraft the part is installed on (via its assembly); null in store. */
-        Long assetId) {
+        Long assetId,
+        /** Assembly the part is installed on; null in store. Used to prefill the edit form. */
+        Long assemblyId,
+        BigDecimal tsoHours,
+        String releaseCertNumber,
+        LocalDate installedDate) {
 }

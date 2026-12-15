@@ -12,4 +12,6 @@ public interface AssemblyRepository extends JpaRepository<Assembly, Long> {
     List<Assembly> findByAssetId(Long assetId);
 
     Optional<Assembly> findByCode(String code);
+
+    boolean existsByParentAssemblyId(Long parentAssemblyId);
 }

@@ -19,6 +19,20 @@ export interface PartItem {
   assemblyPosition?: string;
   /** Aircraft the part is installed on (via its assembly); null in store. */
   assetId?: number;
+  /** Assembly the part is installed on; null in store. Prefills the edit form. */
+  assemblyId?: number;
+  tsoHours?: number;
+  releaseCertNumber?: string;
+  installedDate?: string;
+}
+
+export interface AssemblyRequest {
+  assetId: number;
+  parentAssemblyId?: number;
+  name: string;
+  assemblyType?: string;
+  position?: string;
+  code: string;
 }
 
 export interface LifeExtension {

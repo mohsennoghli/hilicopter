@@ -1,5 +1,7 @@
 package ir.negahdar.heli.service.component;
 
+import ir.negahdar.heli.model.component.AssemblyDto;
+import ir.negahdar.heli.model.component.AssemblyRequest;
 import ir.negahdar.heli.model.component.CannibalizationDto;
 import ir.negahdar.heli.model.component.CannibalizationRequest;
 import ir.negahdar.heli.model.component.CannibalizationStatusRequest;
@@ -20,6 +22,35 @@ public interface ComponentService {
 
     /** Register a serialized sub-assembly part (serial number must be unique). */
     PartDto createPart(PartRequest request);
+
+    /**
+     * Edit a registered part, including moving it to another assembly.
+     * The serial number must stay unique across all other parts.
+     */
+    PartDto updatePart(Long id, PartRequest request);
+
+    /**
+     * Delete a part. Rejected with InvalidStateException when other
+     * records (cannibalization, life extension, modification, work
+     * order, ...) still reference it.
+     */
+    void deletePart(Long id);
+
+    /** Add an assembly or sub-assembly to an asset (code must be unique). */
+    AssemblyDto createAssembly(AssemblyRequest request);
+
+    /**
+     * Edit an assembly, including moving it under another parent of the
+     * same asset. The code must stay unique; a parent that is the
+     * assembly itself or one of its descendants is rejected.
+     */
+    AssemblyDto updateAssembly(Long id, AssemblyRequest request);
+
+    /**
+     * Delete an assembly. Rejected while it still has sub-assemblies
+     * or registered parts.
+     */
+    void deleteAssembly(Long id);
 
     /** All parts; only life-limited ones when lifeLimited is true. */
     List<PartDto> listParts(Boolean lifeLimited);

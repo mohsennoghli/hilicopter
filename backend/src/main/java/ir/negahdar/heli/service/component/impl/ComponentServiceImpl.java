@@ -20,6 +20,9 @@ import ir.negahdar.heli.repository.component.PartRepository;
 import ir.negahdar.heli.service.component.ComponentService;
 import ir.negahdar.heli.model.defect.Defect;
 import ir.negahdar.heli.model.component.Assembly;
+import ir.negahdar.heli.model.component.AssemblyDto;
+import ir.negahdar.heli.model.component.AssemblyRequest;
+import ir.negahdar.heli.model.component.AssemblyType;
 import ir.negahdar.heli.model.asset.Asset;
 import ir.negahdar.heli.model.asset.HistoricalRecord;
 import ir.negahdar.heli.model.asset.HistoricalRecordType;
@@ -37,6 +40,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -77,9 +81,43 @@ public class ComponentServiceImpl implements ComponentService {
         if (partRepository.findBySerialNumber(request.serialNumber()).isPresent()) {
             throw new InvalidStateException("Serial number already exists: " + request.serialNumber());
         }
+        Part part = new Part();
+        applyPartRequest(part, request);
+        part.setCreatedAt(LocalDateTime.now());
+        return toPartDto(partRepository.save(part));
+    }
+
+    @Override
+    @Transactional
+    public PartDto updatePart(Long id, PartRequest request) {
+        Part part = findPartById(id);
+        partRepository.findBySerialNumber(request.serialNumber())
+                .filter(other -> !other.getId().equals(id))
+                .ifPresent(other -> {
+                    throw new InvalidStateException(
+                            "Serial number already exists: " + request.serialNumber());
+                });
+        applyPartRequest(part, request);
+        return toPartDto(partRepository.save(part));
+    }
+
+    @Override
+    @Transactional
+    public void deletePart(Long id) {
+        Part part = findPartById(id);
+        try {
+            partRepository.delete(part);
+            partRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidStateException("Part " + part.getSerialNumber()
+                    + " is referenced by other records and cannot be deleted.");
+        }
+    }
+
+    /** Copy the editable part fields from the request onto the entity. */
+    private void applyPartRequest(Part part, PartRequest request) {
         Assembly assembly = assemblyRepository.findById(request.assemblyId())
                 .orElseThrow(() -> new ResourceNotFoundException("Assembly not found: " + request.assemblyId()));
-        Part part = new Part();
         part.setAssembly(assembly);
         part.setPartNumber(request.partNumber());
         part.setSerialNumber(request.serialNumber());
@@ -98,8 +136,84 @@ public class ComponentServiceImpl implements ComponentService {
                 || request.lifeLimitDate() != null);
         part.setReleaseCertNumber(request.releaseCertNumber());
         part.setInstalledDate(request.installedDate());
-        part.setCreatedAt(LocalDateTime.now());
-        return toPartDto(partRepository.save(part));
+    }
+
+    @Override
+    @Transactional
+    public AssemblyDto createAssembly(AssemblyRequest request) {
+        if (assemblyRepository.findByCode(request.code()).isPresent()) {
+            throw new InvalidStateException("Assembly code already exists: " + request.code());
+        }
+        Asset asset = assetService.findById(request.assetId());
+        Assembly assembly = new Assembly();
+        assembly.setAsset(asset);
+        assembly.setCreatedAt(LocalDateTime.now());
+        applyAssemblyRequest(assembly, request);
+        return toAssemblyDto(assemblyRepository.save(assembly));
+    }
+
+    @Override
+    @Transactional
+    public AssemblyDto updateAssembly(Long id, AssemblyRequest request) {
+        Assembly assembly = assemblyRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Assembly not found: " + id));
+        assemblyRepository.findByCode(request.code())
+                .filter(other -> !other.getId().equals(id))
+                .ifPresent(other -> {
+                    throw new InvalidStateException("Assembly code already exists: " + request.code());
+                });
+        applyAssemblyRequest(assembly, request);
+        return toAssemblyDto(assemblyRepository.save(assembly));
+    }
+
+    @Override
+    @Transactional
+    public void deleteAssembly(Long id) {
+        Assembly assembly = assemblyRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Assembly not found: " + id));
+        if (assemblyRepository.existsByParentAssemblyId(id)) {
+            throw new InvalidStateException("Assembly " + assembly.getCode()
+                    + " still has sub-assemblies and cannot be deleted.");
+        }
+        if (!partRepository.findByAssemblyId(id).isEmpty()) {
+            throw new InvalidStateException("Assembly " + assembly.getCode()
+                    + " still has registered parts and cannot be deleted.");
+        }
+        assemblyRepository.delete(assembly);
+    }
+
+    /** Copy the editable assembly fields, validating the parent link. */
+    private void applyAssemblyRequest(Assembly assembly, AssemblyRequest request) {
+        Assembly parent = null;
+        if (request.parentAssemblyId() != null) {
+            parent = assemblyRepository.findById(request.parentAssemblyId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Assembly not found: " + request.parentAssemblyId()));
+            if (parent.getAsset() == null || assembly.getAsset() == null
+                    || !parent.getAsset().getId().equals(assembly.getAsset().getId())) {
+                throw new InvalidStateException(
+                        "Parent assembly belongs to another aircraft.");
+            }
+            // The parent must not be the assembly itself or its descendant.
+            for (Assembly p = parent; p != null; p = p.getParentAssembly()) {
+                if (assembly.getId() != null && assembly.getId().equals(p.getId())) {
+                    throw new InvalidStateException(
+                            "An assembly cannot be placed under itself or its sub-assembly.");
+                }
+            }
+        }
+        assembly.setParentAssembly(parent);
+        assembly.setName(request.name());
+        assembly.setAssemblyType(request.assemblyType() == null
+                ? (parent == null ? AssemblyType.MAJOR_ASSEMBLY : AssemblyType.SUB_ASSEMBLY)
+                : request.assemblyType());
+        assembly.setPosition(request.position());
+        assembly.setCode(request.code());
+    }
+
+    private AssemblyDto toAssemblyDto(Assembly a) {
+        return new AssemblyDto(a.getId(), a.getName(), a.getAssemblyType(),
+                a.getPosition(), a.getCode(), List.of());
     }
 
     @Override
@@ -123,7 +237,9 @@ public class ComponentServiceImpl implements ComponentService {
                 p.getAssembly() == null ? null : p.getAssembly().getName(),
                 p.getAssembly() == null ? null : p.getAssembly().getPosition(),
                 p.getAssembly() == null || p.getAssembly().getAsset() == null
-                        ? null : p.getAssembly().getAsset().getId());
+                        ? null : p.getAssembly().getAsset().getId(),
+                p.getAssembly() == null ? null : p.getAssembly().getId(),
+                p.getTsoHours(), p.getReleaseCertNumber(), p.getInstalledDate());
     }
 
     @Override

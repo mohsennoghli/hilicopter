@@ -80,7 +80,12 @@
 
 <div *ngIf="item" class="card">
   <h2 class="icon-title"><app-icon name="box"></app-icon>Assemblies and Sub-assembly Parts</h2>
-  <div class="list-actions"><button type="button" (click)="startCreatePart()">+ Register Sub-assembly Part</button></div>
+  <div class="list-actions">
+    <button type="button" (click)="startCreateAssembly(null)">+ New Assembly</button>
+    <button type="button" (click)="startCreatePart()">+ Register Sub-assembly Part</button>
+  </div>
+  <div *ngIf="assemblyError && !assemblyModalOpen" class="error">{{ assemblyError }}</div>
+  <div *ngIf="partError && !partModalOpen" class="error">{{ partError }}</div>
   <ul class="tree">
     <ng-container *ngFor="let a of item.assemblies">
       <ng-container *ngTemplateOutlet="node; context: { $implicit: a }"></ng-container>
@@ -90,6 +95,11 @@
     <li>
       <span class="node-name">{{ a.name }}</span>
       <span class="node-meta">{{ a.assemblyType }} · {{ a.position }} · {{ a.code }}</span>
+      <span class="node-actions">
+        <button type="button" class="btn-ops" (click)="startEditAssembly(a)">Edit</button>
+        <button type="button" class="btn-ops" (click)="startCreateAssembly(a)">+ Sub-assembly</button>
+        <button type="button" class="btn-ops" (click)="deleteAssembly(a)">Delete</button>
+      </span>
       <ul *ngIf="a.children && a.children.length">
         <ng-container *ngFor="let c of a.children">
           <ng-container *ngTemplateOutlet="node; context: { $implicit: c }"></ng-container>
@@ -485,7 +495,7 @@
         <button type="button" (click)="startCreatePart()">+ Register Part</button>
         <table *ngIf="parts.length">
           <thead>
-            <tr><th>Part</th><th>Serial</th><th>TSN (h)</th><th>CSN</th><th>Limit (h)</th><th>Limit (cycles)</th><th>Limit Date</th><th>Remaining</th><th></th></tr>
+            <tr><th>Part</th><th>Serial</th><th>TSN (h)</th><th>CSN</th><th>Limit (h)</th><th>Limit (cycles)</th><th>Limit Date</th><th>Remaining</th><th></th><th>Operations</th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let p of parts">
@@ -498,6 +508,10 @@
               <td>{{ p.lifeLimitDate }}</td>
               <td>{{ lifeRemainingText(p) }}</td>
               <td><span *ngIf="lifeWarning(p)" class="badge badge-danger">Near life limit!</span></td>
+              <td>
+                <button type="button" class="btn-ops" (click)="startEditPart(p)">Edit</button>
+                <button type="button" class="btn-ops" (click)="deletePart(p)">Delete</button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -624,7 +638,8 @@
 <div class="modal-overlay" *ngIf="partModalOpen" (click)="cancelPart()">
   <div class="modal-dialog" (click)="$event.stopPropagation()">
     <div class="modal-head">
-      <h2>Register Part</h2>
+      <h2 *ngIf="editingPartId == null">Register Part</h2>
+      <h2 *ngIf="editingPartId != null">Edit Part</h2>
       <button type="button" class="modal-close" (click)="cancelPart()" aria-label="Close">×</button>
     </div>
     <div class="modal-body">
@@ -662,6 +677,43 @@
         <div class="form-actions">
           <button type="submit">Save</button>
           <button type="button" (click)="cancelPart()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="assemblyModalOpen" (click)="cancelAssembly()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2 *ngIf="editingAssemblyId == null">New Assembly</h2>
+      <h2 *ngIf="editingAssemblyId != null">Edit Assembly</h2>
+      <button type="button" class="modal-close" (click)="cancelAssembly()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="assemblyError" class="error">{{ assemblyError }}</div>
+      <form (ngSubmit)="saveAssembly()">
+        <label>Parent Assembly
+          <select [(ngModel)]="assemblyForm.parentAssemblyId" name="assemblyParent">
+            <option [ngValue]="null">— Top level —</option>
+            <option *ngFor="let a of assemblyParentOptions" [ngValue]="a.id">{{ a.label }}</option>
+          </select>
+        </label>
+        <label>Name *
+          <input type="text" [(ngModel)]="assemblyForm.name" name="assemblyName" required>
+        </label>
+        <label>Assembly Type
+          <select [(ngModel)]="assemblyForm.assemblyType" name="assemblyType">
+            <option *ngFor="let t of assemblyTypes" [value]="t">{{ t }}</option>
+          </select>
+        </label>
+        <label>Position <input type="text" [(ngModel)]="assemblyForm.position" name="assemblyPosition"></label>
+        <label>Code *
+          <input type="text" [(ngModel)]="assemblyForm.code" name="assemblyCode" required>
+        </label>
+        <div class="form-actions">
+          <button type="submit">Save</button>
+          <button type="button" (click)="cancelAssembly()">Cancel</button>
         </div>
       </form>
     </div>

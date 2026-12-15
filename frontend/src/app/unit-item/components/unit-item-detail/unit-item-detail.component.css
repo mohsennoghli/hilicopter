@@ -85,6 +85,7 @@
 .tree li { margin: 6px 0; }
 .node-name { font-weight: 600; color: #1f2d3d; }
 .node-meta { color: #5b6b7a; font-size: 13px; margin-left: 8px; }
+.node-actions { margin-inline-start: 10px; display: inline-flex; gap: 4px; vertical-align: middle; }
 
 /* Accordion sections inside the Log Book / Historical tabs. */
 .section { border: 1px solid #dfe6ec; border-radius: 6px; margin-bottom: 8px; overflow: hidden; }
