@@ -287,6 +287,8 @@ export const FA_TRANSLATIONS: { [key: string]: string } = {
   "End Day": "پایان روز",
   "EndDay failed.": "پایان روز (EndDay) ناموفق بود.",
   "Engine": "موتور",
+  "Engine 1": "موتور 1",
+  "Engine 2": "موتور 2",
   "Engine *": "موتور *",
   "Engine 1 Hours": "ساعات موتور 1",
   "Engine 1 Serial": "سریال موتور 1",
