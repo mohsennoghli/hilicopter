@@ -64,17 +64,20 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
    * Type -> Plates (aircraft). Structure is organisational sample data;
    * types and plates come from the real fleet list.
    */
-  /** Iran provinces — level 2 under each force. */
-  provinces = ['Tehran', 'Alborz', 'Qom', 'Qazvin', 'Semnan', 'Markazi', 'Isfahan', 'Yazd',
-    'Fars', 'Kerman', 'Hormozgan', 'Bushehr', 'Khuzestan', 'Lorestan', 'Ilam', 'Kermanshah',
-    'Kurdistan', 'Hamadan', 'Zanjan', 'Ardabil', 'East Azerbaijan', 'West Azerbaijan',
-    'Gilan', 'Mazandaran', 'Golestan', 'North Khorasan', 'Razavi Khorasan', 'South Khorasan',
-    'Sistan and Baluchestan', 'Chaharmahal and Bakhtiari', 'Kohgiluyeh and Boyer-Ahmad'];
-  forces = ['First Force', 'Second Force', 'Third Force'].map((forceName, fi) => ({
-    name: forceName,
-    categories: this.provinces.map((province, pi) => ({
-      name: province,
-      subs: [{ name: province, types: IRANIAN_HELICOPTER_TYPES.slice() }]
+  /** Helicopter branches (رده‌های بالگردی) under each force. */
+  forces = [
+    { name: 'Sepah', logo: 'assets/logos/sepah.jpg',
+      branches: ['Sepah Army Aviation', 'Sepah Aerospace Force', 'Sepah Navy Aviation'] },
+    { name: 'Artesh', logo: 'assets/logos/artesh.jpg',
+      branches: ['Artesh Army Aviation', 'Artesh Air Force', 'Artesh Naval Aviation'] },
+    { name: 'Faraja', logo: 'assets/logos/faraja.png',
+      branches: ['Faraja Helicopter Unit', 'Faraja Air Police'] }
+  ].map(force => ({
+    name: force.name,
+    logo: force.logo,
+    categories: force.branches.map(branch => ({
+      name: branch,
+      subs: [{ name: branch, types: IRANIAN_HELICOPTER_TYPES.slice() }]
     }))
   }));
   selForce: any = null;

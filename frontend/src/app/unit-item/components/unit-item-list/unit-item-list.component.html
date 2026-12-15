@@ -19,7 +19,8 @@
 
   <div *ngIf="hierarchyStep === 1" class="hierarchy-grid">
     <button type="button" class="hierarchy-option" *ngFor="let f of forces" (click)="pickForce(f)">
-      {{ f.name }}
+      <img class="force-logo" [src]="f.logo" [alt]="f.name">
+      <span>{{ f.name }}</span>
     </button>
   </div>
   <div *ngIf="hierarchyStep === 2" class="hierarchy-grid">
