@@ -51,6 +51,7 @@
   padding: 18px 16px; font-size: 15px; font-weight: 600; justify-content: center; text-align: center;
 }
 .hierarchy-option:hover { background: #f0f7fc; border-color: #0096e6; }
+.type-photo { height: 120px; width: 100%; object-fit: cover; border-radius: 6px; display: block; margin: 0 auto 10px; }
 .hierarchy-count { color: #5b6b7a; font-weight: 400; margin-inline-start: 8px; }
 .plates-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .hierarchy-option.plate { flex-direction: column; gap: 2px; white-space: nowrap; padding: 12px 8px; }

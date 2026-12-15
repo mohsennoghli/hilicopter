@@ -64,21 +64,36 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
    * Type -> Plates (aircraft). Structure is organisational sample data;
    * types and plates come from the real fleet list.
    */
-  /** Helicopter branches (رده‌های بالگردی) under each force. */
+  /**
+   * Helicopter branches (رده‌های بالگردی) under each force, with the
+   * sample types of that branch by role: sea types (SH-3D, RH-53D)
+   * only under Artesh Naval Aviation, Shahed/Mi-24/Mi-28NE only under
+   * Sepah, AH-1J/CH-47C/AB-205 only under Artesh, and no attack or
+   * heavy types under Faraja. Sample assignment until the real unit
+   * of each aircraft is given.
+   */
   forces = [
-    { name: 'Sepah', logo: 'assets/logos/sepah.jpg',
-      branches: ['Sepah Army Aviation', 'Sepah Aerospace Force', 'Sepah Navy Aviation'] },
-    { name: 'Artesh', logo: 'assets/logos/artesh.jpg',
-      branches: ['Artesh Army Aviation', 'Artesh Air Force', 'Artesh Naval Aviation'] },
-    { name: 'Faraja', logo: 'assets/logos/faraja.png',
-      branches: ['Faraja Helicopter Unit', 'Faraja Air Police'] }
+    { name: 'Sepah', logo: 'assets/logos/sepah.jpg', branches: [
+      { name: 'Sepah Army Aviation', types: ['Mi-17', 'Mi-171', 'Shahed 285', 'Shahed 278', 'Mi-24', 'Mi-28NE', 'Bell 212', 'AB-206'] },
+      { name: 'Sepah Aerospace Force', types: ['Mi-17', 'Shahed 285', 'Shahed 278', 'AB-206'] },
+      { name: 'Sepah Navy Aviation', types: ['Mi-17', 'Bell 212', 'AB-206'] }
+    ] },
+    { name: 'Artesh', logo: 'assets/logos/artesh.jpg', branches: [
+      { name: 'Artesh Army Aviation', types: ['Bell 214A', 'AH-1J', 'CH-47C', 'AB-206', 'Bell 212', 'AB-205'] },
+      { name: 'Artesh Air Force', types: ['Bell 214A', 'CH-47C', 'AB-206', 'Bell 212'] },
+      { name: 'Artesh Naval Aviation', types: ['SH-3D', 'RH-53D', 'AB-206', 'Bell 212'] }
+    ] },
+    { name: 'Faraja', logo: 'assets/logos/faraja.png', branches: [
+      { name: 'Faraja Helicopter Unit', types: ['Mi-17', 'AB-206', 'Bell 212'] },
+      { name: 'Faraja Air Police', types: ['Mi-17', 'AB-206', 'Bell 212'] }
+    ] }
   ].map(force => ({
     name: force.name,
     logo: force.logo,
     categories: force.branches.map(branch => ({
-      name: branch,
+      name: branch.name,
       logo: force.logo,
-      subs: ['1st Battalion', '2nd Battalion', 'Support Base'].map(sub => ({ name: sub, logo: force.logo, types: IRANIAN_HELICOPTER_TYPES.slice() }))
+      subs: ['1st Battalion', '2nd Battalion', 'Support Base'].map(sub => ({ name: sub, logo: force.logo, types: branch.types.slice() }))
     }))
   }));
   selForce: any = null;
@@ -165,17 +180,20 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Types listed after a province: only the types that actually have
-   * plates in that province/force. With 3 forces x 31 provinces, rare
-   * types (e.g. Mi-28NE, 2 aircraft) exist in only a few of the 93
-   * slots; listing them everywhere led to an empty plates page.
-   * Before the fleet loads, list every type so the step is not blank.
+   * Types listed after a subcategory: only the branch types that
+   * actually have plates in that subcategory. Rare types (e.g.
+   * Mi-28NE, 2 aircraft over 3 subcategories) are missing from some
+   * subcategories; listing them there led to an empty plates page.
+   * Before the fleet loads, list every branch type so the step is
+   * not blank.
    */
   get subTypes(): string[] {
     if (!this.selSub) { return []; }
     if (!this.allItems.length) { return this.selSub.types; }
     return this.selSub.types.filter((t: string) => this.typeCount(t) > 0);
   }
+  /** Photo shown on the type card, centred like the force logos. */
+  typePhoto(t: string): string { return photoForType(t); }
   typeCount(t: string): number { return this.selSub ? this.subTypePlates(this.selSub, t).length : 0; }
   get plates(): UnitItem[] {
     const all = this.selSub ? this.subTypePlates(this.selSub, this.selType) : [];

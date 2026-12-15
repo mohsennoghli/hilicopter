@@ -12,6 +12,7 @@
     <span class="hierarchy-crumb">
       <a *ngIf="selForce" (click)="hierarchyReset()">{{ selForce.name }}</a>
       <span *ngIf="selCategory"> › <a (click)="pickForce(selForce)">{{ selCategory.name }}</a></span>
+      <span *ngIf="selSub"> › <a (click)="pickCategory(selCategory)">{{ selSub.name }}</a></span>
       <span *ngIf="selType"> › {{ selType }}</span>
     </span>
     <button type="button" *ngIf="hierarchyStep > 1" (click)="hierarchyBack()">Back</button>
@@ -37,7 +38,8 @@
   </div>
   <div *ngIf="hierarchyStep === 4" class="hierarchy-grid">
     <button type="button" class="hierarchy-option" *ngFor="let t of subTypes" (click)="pickType(t)">
-      {{ t }}
+      <img class="type-photo" [src]="typePhoto(t)" [alt]="t">
+      <span>{{ t }}</span>
     </button>
   </div>
   <div *ngIf="hierarchyStep === 5">
