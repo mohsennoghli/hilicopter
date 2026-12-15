@@ -12,6 +12,7 @@ public record AssetDetailDto(
         String type,
         String serialNumber,
         String registration,
+        String location,
         AssetStatus status,
         BigDecimal totalHours,
         Integer totalCycles,

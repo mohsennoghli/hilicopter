@@ -8,6 +8,7 @@ export interface UnitItem {
   type: string;
   serialNumber: string;
   registration: string;
+  location: string;
   status: string;
   totalHours: number;
   totalCycles: number;
@@ -66,6 +67,7 @@ export interface AssetRequest {
   type: string;
   serialNumber: string;
   registration?: string;
+  location?: string;
   status?: string;
   totalHours?: number;
   totalCycles?: number;

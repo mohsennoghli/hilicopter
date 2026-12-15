@@ -118,6 +118,7 @@ public class AssetServiceImpl implements AssetService {
         asset.setType(request.type());
         asset.setSerialNumber(request.serialNumber());
         asset.setRegistration(request.registration());
+        asset.setLocation(request.location());
         asset.setStatus(request.status() == null ? AssetStatus.AIRWORTHY : request.status());
         asset.setTotalHours(request.totalHours() == null ? BigDecimal.ZERO : request.totalHours());
         int cycles = request.totalCycles() == null ? 0 : request.totalCycles();
@@ -138,8 +139,8 @@ public class AssetServiceImpl implements AssetService {
 
     // Excel import (POST /api/unit-items/import). Expected columns, first
     // row is the header (matched case-insensitively, surrounding spaces
-    // ignored): code, name, type, serial (required); registration, status,
-    // totalHours, totalCycles, nextMaintenanceDue (optional). "serialNumber"
+    // ignored): code, name, type, serial (required); registration, location,
+    // status, totalHours, totalCycles, nextMaintenanceDue (optional). "serialNumber"
     // is accepted as an alias of "serial". Status values are the AssetStatus
     // names (AIRWORTHY, GROUNDED, IN_MAINTENANCE, RETIRED); blank means
     // AIRWORTHY. nextMaintenanceDue is yyyy-MM-dd or an Excel date cell.
@@ -247,6 +248,7 @@ public class AssetServiceImpl implements AssetService {
         String type = textCell(row, columns, "type");
         String serial = textCell(row, columns, "serial");
         String registration = textCell(row, columns, "registration");
+        String location = textCell(row, columns, "location");
         if (code.isBlank()) {
             errors.add(new UnitItemImportError(excelRow, "Code is required."));
             return null;
@@ -283,6 +285,10 @@ public class AssetServiceImpl implements AssetService {
             errors.add(new UnitItemImportError(excelRow, "Registration is longer than 20 characters."));
             return null;
         }
+        if (location.length() > 100) {
+            errors.add(new UnitItemImportError(excelRow, "Location is longer than 100 characters."));
+            return null;
+        }
         AssetStatus status = null;
         String statusText = textCell(row, columns, "status");
         if (!statusText.isBlank()) {
@@ -310,6 +316,7 @@ public class AssetServiceImpl implements AssetService {
         }
         return new AssetRequest(code, name, type, serial,
                 registration.isBlank() ? null : registration,
+                location.isBlank() ? null : location,
                 status, totalHours, totalCycles, nextMaintenanceDue);
     }
 
@@ -426,7 +433,7 @@ public class AssetServiceImpl implements AssetService {
     public AssetDetailDto getDetailById(Long id) {
         Asset h = findById(id);
         return new AssetDetailDto(h.getId(), h.getCode(), h.getName(), h.getType(), h.getSerialNumber(),
-                h.getRegistration(), h.getStatus(), h.getTotalHours(), h.getTotalCycles(),
+                h.getRegistration(), h.getLocation(), h.getStatus(), h.getTotalHours(), h.getTotalCycles(),
                 h.getTotalLandings(), nextDue(h), openDefectCount(h.getId()),
                 assemblyTree(h.getId()));
     }
@@ -519,7 +526,7 @@ public class AssetServiceImpl implements AssetService {
 
     private AssetDto toDto(Asset h) {
         return new AssetDto(h.getId(), h.getCode(), h.getName(), h.getType(), h.getSerialNumber(),
-                h.getRegistration(), h.getStatus(), h.getTotalHours(), h.getTotalCycles(),
+                h.getRegistration(), h.getLocation(), h.getStatus(), h.getTotalHours(), h.getTotalCycles(),
                 h.getTotalLandings(), nextDue(h), openDefectCount(h.getId()));
     }
 

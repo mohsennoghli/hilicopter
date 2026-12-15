@@ -93,6 +93,9 @@
   <label>Unit
     <input [(ngModel)]="filterUnit" (ngModelChange)="applyFilter()" placeholder="Sepah">
   </label>
+  <label>Location
+    <input [(ngModel)]="filterLocation" (ngModelChange)="applyFilter()" placeholder="Isfahan">
+  </label>
   <label>Code
     <input [(ngModel)]="filterCode" (ngModelChange)="applyFilter()" placeholder="HELI-001">
   </label>
@@ -156,6 +159,7 @@
       <th></th>
       <th>Code</th>
       <th>Type</th>
+      <th>Location</th>
       <th>Serial</th>
       <th>Registration</th>
       <th>Status</th>
@@ -170,6 +174,7 @@
       <td><img [src]="imageFor(item)" [alt]="item.type" class="thumb"></td>
       <td>{{ item.code }}</td>
       <td>{{ item.type }}</td>
+      <td>{{ item.location }}</td>
       <td>{{ item.serialNumber }}</td>
       <td>{{ item.registration }}</td>
       <td><span class="badge" [ngClass]="statusClass(item.status)">{{ item.status }}</span></td>
@@ -212,6 +217,7 @@
           <input type="text" [(ngModel)]="assetForm.serialNumber" name="assetSerial" required>
         </label>
         <label>Registration <input type="text" [(ngModel)]="assetForm.registration" name="assetRegistration"></label>
+        <label>Location <input type="text" [(ngModel)]="assetForm.location" name="assetLocation" placeholder="Isfahan"></label>
         <label>Status
           <select [(ngModel)]="assetForm.status" name="assetStatus">
             <option *ngFor="let s of assetStatuses" [value]="s">{{ s }}</option>

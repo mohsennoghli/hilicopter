@@ -12,6 +12,7 @@ public record AssetRequest(
         @NotBlank @Size(max = 100) String type,
         @NotBlank @Size(max = 100) String serialNumber,
         @Size(max = 20) String registration,
+        @Size(max = 100) String location,
         AssetStatus status,
         BigDecimal totalHours,
         Integer totalCycles,

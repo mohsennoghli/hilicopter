@@ -33,6 +33,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   error = '';
   /** Search criteria of the main form: one field per value. */
   filterUnit = '';
+  filterLocation = '';
   filterCode = '';
   filterType = '';
   filterSerial = '';
@@ -151,6 +152,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   private syncTypeFilter(): void {
     this.filterType = this.selType;
     this.filterUnit = '';
+    this.filterLocation = '';
     this.applyFilter();
   }
 
@@ -215,6 +217,17 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     return path.some(name =>
       this.normFa(name).indexOf(q) !== -1 ||
       this.normFa(FA_TRANSLATIONS[name] || '').indexOf(q) !== -1);
+  }
+
+  /**
+   * Location search: the query matches the helicopter's home base
+   * in English or Persian — e.g. "Isfahan", «اصفهان»,
+   * «مسجدسلیمان», «فرودگاه مهراباد».
+   */
+  private matchesLocation(item: UnitItem, q: string): boolean {
+    const loc = item.location || '';
+    return this.normFa(loc).indexOf(q) !== -1 ||
+      this.normFa(FA_TRANSLATIONS[loc] || '').indexOf(q) !== -1;
   }
 
   private subTypePlates(su: any, t: string): UnitItem[] {
@@ -368,15 +381,17 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     const reg = this.filterRegistration.trim().toLowerCase();
     const status = this.filterStatus;
     const unit = this.normFa(this.filterUnit);
+    const location = this.normFa(this.filterLocation);
     if (unit) { this.ensureHierarchyPlates(); }
     // The list reads the hierarchy scope (after a type click: the
     // selected sub-unit and type) and the search fields narrow that
-    // set further. A unit search instead looks across the whole
-    // fleet by organisational level; navigating the hierarchy
-    // clears it (see syncTypeFilter).
-    const base = unit ? this.allItems : this.scopedItems;
+    // set further. A unit or location search instead looks across
+    // the whole fleet; navigating the hierarchy clears both (see
+    // syncTypeFilter).
+    const base = (unit || location) ? this.allItems : this.scopedItems;
     this.items = base.filter(i =>
       (!unit || this.matchesUnit(i, unit)) &&
+      (!location || this.matchesLocation(i, location)) &&
       (!code || (i.code || '').toLowerCase().indexOf(code) !== -1) &&
       (!type || (exactType ? (i.type || '').toLowerCase() === type
                            : (i.type || '').toLowerCase().indexOf(type) !== -1)) &&
@@ -388,6 +403,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
 
   clearFilter(): void {
     this.filterUnit = '';
+    this.filterLocation = '';
     this.filterCode = '';
     this.filterType = '';
     this.filterSerial = '';
@@ -415,7 +431,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
 
   emptyAssetForm(): Partial<AssetRequest> {
     return {
-      code: '', name: '', type: 'Bell 214A', serialNumber: '', registration: '',
+      code: '', name: '', type: 'Bell 214A', serialNumber: '', registration: '', location: '',
       status: 'AIRWORTHY', totalHours: 0, totalCycles: 0, nextMaintenanceDue: ''
     };
   }
@@ -436,6 +452,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     const payload = {
       ...this.assetForm,
       registration: this.assetForm.registration || null,
+      location: this.assetForm.location || null,
       nextMaintenanceDue: this.assetForm.nextMaintenanceDue || null
     };
     this.unitItemService.createAsset(payload).subscribe(

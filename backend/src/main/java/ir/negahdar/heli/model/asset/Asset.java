@@ -39,6 +39,10 @@ public class Asset {
     @Column(length = 20)
     private String registration;
 
+    /** Home base / station where the helicopter is based (e.g. Isfahan, Mehrabad Airport). */
+    @Column(length = 100)
+    private String location;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = true)
@@ -108,6 +112,14 @@ public class Asset {
 
     public void setRegistration(String registration) {
         this.registration = registration;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
     }
 
     public AssetStatus getStatus() {
