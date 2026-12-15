@@ -20,22 +20,22 @@
 
   <div *ngIf="hierarchyStep === 1" class="hierarchy-grid">
     <button type="button" class="hierarchy-option" *ngFor="let f of forces" (click)="pickForce(f)">
-      {{ f.name }} <span class="hierarchy-count">{{ forceCount(f) }}</span>
+      {{ f.name }}
     </button>
   </div>
   <div *ngIf="hierarchyStep === 2" class="hierarchy-grid">
     <button type="button" class="hierarchy-option" *ngFor="let c of selForce.categories" (click)="pickCategory(c)">
-      {{ c.name }} <span class="hierarchy-count">{{ categoryCount(c) }}</span>
+      {{ c.name }}
     </button>
   </div>
   <div *ngIf="hierarchyStep === 3" class="hierarchy-grid">
     <button type="button" class="hierarchy-option" *ngFor="let su of selCategory.subs" (click)="pickSub(su)">
-      {{ su.name }} <span class="hierarchy-count">{{ subCount(su) }}</span>
+      {{ su.name }}
     </button>
   </div>
   <div *ngIf="hierarchyStep === 4" class="hierarchy-grid">
     <button type="button" class="hierarchy-option" *ngFor="let t of selSub.types" (click)="pickType(t)">
-      {{ t }} <span class="hierarchy-count">{{ typeCount(t) }}</span>
+      {{ t }}
     </button>
   </div>
   <div *ngIf="hierarchyStep === 5">
@@ -49,6 +49,7 @@
   </div>
 </div>
 
+<ng-container *ngIf="hierarchyStep === 5">
 <div class="kpi-grid" *ngIf="!loading && !error">
   <div class="kpi-card clickable" (click)="openKpiDetail('kpi', 'totalAssets')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Aircraft</span><span class="kpi-menu">⋮</span></div>
@@ -177,6 +178,7 @@
 <app-pagination *ngIf="!loading && !error && items.length > 0"
   [totalItems]="items.length" [pageSize]="pageSize" [currentPage]="page"
   (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+</ng-container>
 
 <p *ngIf="!loading && !error && items.length === 0" class="empty">No assets found.</p>
 
