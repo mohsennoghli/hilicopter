@@ -1025,6 +1025,7 @@ export const FA_TRANSLATIONS: { [key: string]: string } = {
   "VIEWER": "مشاهده‌گر",
   "Yes": "بله",
   "Yes — aircraft grounded": "بله — بالگرد زمین‌گیر است",
+  "Support Base": "پایگاه پشتیبانی",
   "Faraja Air Police": "پلیس هوایی فراجا",
   "Faraja Helicopter Unit": "یگان بالگردی فراجا",
   "Artesh Naval Aviation": "هوادریای ارتش",

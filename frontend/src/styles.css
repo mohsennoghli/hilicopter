@@ -457,4 +457,5 @@ body.rtl .inline-form label input:not([type="checkbox"]), body.rtl .inline-form 
   .modal-body form, .modal-body form > .defect-row-block { grid-template-columns: 1fr; }
 }
 
-.force-logo { height: 72px; width: auto; max-width: 90px; object-fit: contain; display: block; margin: 0 auto 8px; }
+.force-logo { height: 130px; width: auto; max-width: 170px; object-fit: contain; display: block; margin: 0 auto 10px; }
+.hierarchy-option { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }

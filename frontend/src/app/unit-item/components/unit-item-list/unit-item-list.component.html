@@ -25,15 +25,22 @@
   </div>
   <div *ngIf="hierarchyStep === 2" class="hierarchy-grid">
     <button type="button" class="hierarchy-option" *ngFor="let c of selForce.categories" (click)="pickCategory(c)">
-      {{ c.name }}
+      <img class="force-logo" [src]="c.logo" [alt]="c.name">
+      <span>{{ c.name }}</span>
     </button>
   </div>
   <div *ngIf="hierarchyStep === 3" class="hierarchy-grid">
+    <button type="button" class="hierarchy-option" *ngFor="let su of selCategory.subs" (click)="pickSub(su)">
+      <img class="force-logo" [src]="su.logo" [alt]="su.name">
+      <span>{{ su.name }}</span>
+    </button>
+  </div>
+  <div *ngIf="hierarchyStep === 4" class="hierarchy-grid">
     <button type="button" class="hierarchy-option" *ngFor="let t of subTypes" (click)="pickType(t)">
       {{ t }}
     </button>
   </div>
-  <div *ngIf="hierarchyStep === 4">
+  <div *ngIf="hierarchyStep === 5">
     <h3><span>Plates</span> — {{ selType }} ({{ typeCount(selType) }})</h3>
     <input type="text" class="plates-search" [(ngModel)]="plateFilter" placeholder="Search plate or code">
     <div class="hierarchy-grid plates-grid">
@@ -45,7 +52,7 @@
   </div>
 </div>
 
-<ng-container *ngIf="hierarchyStep === 4">
+<ng-container *ngIf="hierarchyStep === 5">
 <div class="kpi-grid" *ngIf="!loading && !error">
   <div class="kpi-card clickable" (click)="openKpiDetail('kpi', 'totalAssets')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Aircraft</span><span class="kpi-menu">⋮</span></div>

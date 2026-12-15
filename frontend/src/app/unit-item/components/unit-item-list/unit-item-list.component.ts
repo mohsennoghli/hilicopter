@@ -77,7 +77,8 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     logo: force.logo,
     categories: force.branches.map(branch => ({
       name: branch,
-      subs: [{ name: branch, types: IRANIAN_HELICOPTER_TYPES.slice() }]
+      logo: force.logo,
+      subs: ['1st Battalion', '2nd Battalion', 'Support Base'].map(sub => ({ name: sub, logo: force.logo, types: IRANIAN_HELICOPTER_TYPES.slice() }))
     }))
   }));
   selForce: any = null;
@@ -88,20 +89,22 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   get hierarchyStep(): number {
     if (!this.selForce) { return 1; }
     if (!this.selCategory) { return 2; }
-    if (!this.selType) { return 3; }
-    return 4;
+    if (!this.selSub) { return 3; }
+    if (!this.selType) { return 4; }
+    return 5;
   }
 
   plateFilter = '';
 
   pickForce(f: any): void { this.selForce = f; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
-  pickCategory(c: any): void { this.selCategory = c; this.selSub = c.subs[0]; this.selType = ''; this.plateFilter = ''; }
+  pickCategory(c: any): void { this.selCategory = c; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
   pickSub(su: any): void { this.selSub = su; this.selType = ''; this.plateFilter = ''; }
   pickType(t: string): void { this.selType = t; this.plateFilter = ''; }
   hierarchyBack(): void {
     this.plateFilter = '';
     if (this.selType) { this.selType = ''; }
-    else if (this.selCategory) { this.selCategory = null; this.selSub = null; }
+    else if (this.selSub) { this.selSub = null; }
+    else if (this.selCategory) { this.selCategory = null; }
     else { this.selForce = null; }
   }
   hierarchyReset(): void { this.selForce = null; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
