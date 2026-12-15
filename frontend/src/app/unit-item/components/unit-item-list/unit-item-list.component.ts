@@ -64,28 +64,24 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
    * Type -> Plates (aircraft). Structure is organisational sample data;
    * types and plates come from the real fleet list.
    */
-  forces = [
-    { name: 'First Force', categories: [
-      { name: 'Army Aviation', subs: [
-        { name: '1st Battalion', types: ['Bell 214A', 'AB-206', 'AB-205'] },
-        { name: '2nd Battalion', types: ['AH-1J', 'CH-47C', 'Bell 212'] } ] },
-      { name: 'Air Force', subs: [
-        { name: '1st Base', types: ['Mi-17', 'Mi-171'] },
-        { name: '2nd Base', types: ['Shahed 285', 'Shahed 278'] } ] },
-      { name: 'Naval Aviation', subs: [
-        { name: 'Naval Squadron', types: ['SH-3D', 'RH-53D'] } ] } ] },
-    { name: 'Second Force', categories: [
-      { name: 'Ground Aviation', subs: [
-        { name: '1st Battalion', types: ['Mi-17', 'Mi-171', 'Bell 214A'] },
-        { name: '2nd Battalion', types: ['Shahed 285', 'Shahed 278'] } ] },
-      { name: 'Air Force', subs: [
-        { name: '1st Base', types: ['Mi-24', 'Mi-28NE'] } ] } ] },
-    { name: 'Third Force', categories: [
-      { name: 'Police Aviation', subs: [
-        { name: 'Helicopter Unit', types: ['AB-206', 'Bell 212', 'Mi-17'] } ] },
-      { name: 'Rescue Aviation', subs: [
-        { name: 'Rescue Unit', types: ['Bell 214A', 'AB-205'] } ] } ] }
-  ];
+  /** Iran provinces — level 2 under each force. */
+  provinces = ['Tehran', 'Alborz', 'Qom', 'Qazvin', 'Semnan', 'Markazi', 'Isfahan', 'Yazd',
+    'Fars', 'Kerman', 'Hormozgan', 'Bushehr', 'Khuzestan', 'Lorestan', 'Ilam', 'Kermanshah',
+    'Kurdistan', 'Hamadan', 'Zanjan', 'Ardabil', 'East Azerbaijan', 'West Azerbaijan',
+    'Gilan', 'Mazandaran', 'Golestan', 'North Khorasan', 'Razavi Khorasan', 'South Khorasan',
+    'Sistan and Baluchestan', 'Chaharmahal and Bakhtiari', 'Kohgiluyeh and Boyer-Ahmad'];
+  forces = ['First Force', 'Second Force', 'Third Force'].map((forceName, fi) => ({
+    name: forceName,
+    categories: this.provinces.map((province, pi) => ({
+      name: province,
+      subs: ['Provincial Battalion', 'Provincial Base'].map((subName, si) => ({
+        name: subName,
+        types: [0, 1, 2].map(k =>
+          IRANIAN_HELICOPTER_TYPES[(fi * 5 + pi * 2 + si * 7 + k * 3) % IRANIAN_HELICOPTER_TYPES.length])
+          .filter((t, idx, arr) => arr.indexOf(t) === idx)
+      }))
+    }))
+  }));
   selForce: any = null;
   selCategory: any = null;
   selSub: any = null;
@@ -169,6 +165,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     return f.categories.reduce((n: number, c: any) => n + this.categoryCount(c), 0);
   }
 
+  get subTypes(): string[] { return this.selSub ? this.selSub.types.filter((t: string) => this.typeCount(t) > 0) : []; }
   typeCount(t: string): number { return this.selSub ? this.subTypePlates(this.selSub, t).length : 0; }
   get plates(): UnitItem[] {
     const all = this.selSub ? this.subTypePlates(this.selSub, this.selType) : [];

@@ -34,7 +34,7 @@
     </button>
   </div>
   <div *ngIf="hierarchyStep === 4" class="hierarchy-grid">
-    <button type="button" class="hierarchy-option" *ngFor="let t of selSub.types" (click)="pickType(t)">
+    <button type="button" class="hierarchy-option" *ngFor="let t of subTypes" (click)="pickType(t)">
       {{ t }}
     </button>
   </div>
