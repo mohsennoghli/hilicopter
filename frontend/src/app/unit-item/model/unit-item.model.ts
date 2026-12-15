@@ -61,6 +61,15 @@ export interface Engine {
   totalCycles: number;
 }
 
+/** Edit of a helicopter's identity data; code, type and totals stay fixed. */
+export interface AssetUpdateRequest {
+  name: string;
+  serialNumber: string;
+  registration?: string | null;
+  location?: string | null;
+  status?: string;
+}
+
 export interface AssetRequest {
   code: string;
   name: string;

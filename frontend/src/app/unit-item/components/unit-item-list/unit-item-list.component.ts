@@ -47,6 +47,8 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   /** Save error of the new-asset form; shown inside the modal only. */
   assetError = '';
   assetForm: Partial<AssetRequest> = this.emptyAssetForm();
+  /** Id of the helicopter being edited; null while registering a new one. */
+  editingAssetId: number | null = null;
   /** Excel import: the last import result, shown in the results panel. */
   importResult: UnitItemImportResult | null = null;
   importLoading = false;
@@ -204,7 +206,9 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
 
   /** Lowercase + Arabic/Persian letter normalisation for unit search. */
   private normFa(s: string): string {
-    return s.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').trim();
+    // Spaces and ZWNJ are dropped so «مسجد سلیمان» finds «مسجدسلیمان».
+    return s.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک')
+      .replace(/[\s\u200c]+/g, '');
   }
 
   /**
@@ -437,12 +441,27 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   }
 
   startCreateAsset(): void {
+    this.editingAssetId = null;
     this.assetForm = this.emptyAssetForm();
     this.assetError = '';
     this.assetModalOpen = true;
   }
 
+  startEditAsset(item: UnitItem): void {
+    this.editingAssetId = item.id;
+    this.assetForm = {
+      code: item.code, name: item.name, type: item.type,
+      serialNumber: item.serialNumber, registration: item.registration || '',
+      location: item.location || '', status: item.status,
+      totalHours: item.totalHours, totalCycles: item.totalCycles,
+      nextMaintenanceDue: ''
+    };
+    this.assetError = '';
+    this.assetModalOpen = true;
+  }
+
   cancelAsset(): void {
+    this.editingAssetId = null;
     this.assetForm = this.emptyAssetForm();
     this.assetModalOpen = false;
   }
@@ -455,9 +474,18 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
       location: this.assetForm.location || null,
       nextMaintenanceDue: this.assetForm.nextMaintenanceDue || null
     };
-    this.unitItemService.createAsset(payload).subscribe(
+    const request = this.editingAssetId != null
+      ? this.unitItemService.updateAsset(this.editingAssetId, {
+          name: this.assetForm.name || '',
+          serialNumber: this.assetForm.serialNumber || '',
+          registration: this.assetForm.registration || null,
+          location: this.assetForm.location || null,
+          status: this.assetForm.status
+        })
+      : this.unitItemService.createAsset(payload);
+    request.subscribe(
       () => { this.cancelAsset(); this.loadAll(); },
-      err => { this.assetError = (err && err.error && err.error.message) || 'Failed to register asset.'; }
+      err => { this.assetError = (err && err.error && err.error.message) || 'Failed to save asset.'; }
     );
   }
 

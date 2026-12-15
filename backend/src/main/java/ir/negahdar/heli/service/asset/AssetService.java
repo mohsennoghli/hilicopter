@@ -4,6 +4,7 @@ import ir.negahdar.heli.model.asset.Asset;
 import ir.negahdar.heli.model.asset.AssetDetailDto;
 import ir.negahdar.heli.model.asset.AssetDto;
 import ir.negahdar.heli.model.asset.AssetRequest;
+import ir.negahdar.heli.model.asset.AssetUpdateRequest;
 import ir.negahdar.heli.model.asset.HistoricalRecordDto;
 import ir.negahdar.heli.model.asset.LogbookEntryDto;
 import ir.negahdar.heli.model.asset.LogbookEntryType;
@@ -18,6 +19,13 @@ import java.util.List;
 public interface AssetService {
 
     AssetDto create(AssetRequest request);
+
+    /**
+     * Edit a helicopter's identity data (name, serial, registration,
+     * location, status). Code, type and flown totals stay untouched;
+     * the serial number must stay unique across the fleet.
+     */
+    AssetDto update(Long id, AssetUpdateRequest request);
 
     /**
      * Import unit items from an .xlsx workbook (POST /api/unit-items/import).

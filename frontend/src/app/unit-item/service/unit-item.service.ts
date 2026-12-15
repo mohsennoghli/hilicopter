@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AssetRequest, Engine, HistoryRecord, LogbookEntry, UnitItem, UnitItemDetail, UnitItemImportResult } from '../model/unit-item.model';
+import { AssetRequest, AssetUpdateRequest, Engine, HistoryRecord, LogbookEntry, UnitItem, UnitItemDetail, UnitItemImportResult } from '../model/unit-item.model';
 
 /**
  * UnitItem service: backend calls for unit items.
@@ -18,6 +18,10 @@ export class UnitItemService {
 
   createAsset(a: Partial<AssetRequest>): Observable<UnitItem> {
     return this.http.post<UnitItem>(`${this.base}/unit-items`, a);
+  }
+
+  updateAsset(id: number, a: AssetUpdateRequest): Observable<UnitItem> {
+    return this.http.put<UnitItem>(`${this.base}/unit-items/${id}`, a);
   }
 
   /** Import unit items from an .xlsx file; returns imported count + per-row errors. */

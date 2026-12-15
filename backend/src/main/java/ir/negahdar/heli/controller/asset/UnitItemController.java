@@ -3,6 +3,7 @@ package ir.negahdar.heli.controller.asset;
 import ir.negahdar.heli.model.asset.AssetDetailDto;
 import ir.negahdar.heli.model.asset.AssetDto;
 import ir.negahdar.heli.model.asset.AssetRequest;
+import ir.negahdar.heli.model.asset.AssetUpdateRequest;
 import ir.negahdar.heli.model.asset.HistoricalRecordDto;
 import ir.negahdar.heli.model.asset.LogbookEntryDto;
 import ir.negahdar.heli.model.asset.UnitItemImportResult;
@@ -15,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -41,6 +43,11 @@ public class UnitItemController {
     @ResponseStatus(HttpStatus.CREATED)
     public AssetDto create(@Valid @RequestBody AssetRequest request) {
         return assetService.create(request);
+    }
+
+    @PutMapping("/{id}")
+    public AssetDto update(@PathVariable Long id, @Valid @RequestBody AssetUpdateRequest request) {
+        return assetService.update(id, request);
     }
 
     /**

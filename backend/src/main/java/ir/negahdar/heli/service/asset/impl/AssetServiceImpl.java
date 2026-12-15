@@ -11,6 +11,7 @@ import ir.negahdar.heli.model.asset.Asset;
 import ir.negahdar.heli.model.asset.AssetDetailDto;
 import ir.negahdar.heli.model.asset.AssetDto;
 import ir.negahdar.heli.model.asset.AssetRequest;
+import ir.negahdar.heli.model.asset.AssetUpdateRequest;
 import ir.negahdar.heli.model.asset.AssetStatus;
 import ir.negahdar.heli.model.asset.HistoricalRecordDto;
 import ir.negahdar.heli.model.asset.LogbookEntry;
@@ -135,6 +136,26 @@ public class AssetServiceImpl implements AssetService {
         // inspection/flight forms can rely on the engines list.
         engineService.createEnginesForAsset(saved);
         return toDto(saved);
+    }
+
+    @Override
+    @Transactional
+    public AssetDto update(Long id, AssetUpdateRequest request) {
+        Asset asset = findById(id);
+        assetRepository.findBySerialNumber(request.serialNumber())
+                .filter(other -> !other.getId().equals(id))
+                .ifPresent(other -> {
+                    throw new InvalidStateException(
+                            "Serial number already exists: " + request.serialNumber());
+                });
+        asset.setName(request.name());
+        asset.setSerialNumber(request.serialNumber());
+        asset.setRegistration(request.registration());
+        asset.setLocation(request.location());
+        if (request.status() != null) {
+            asset.setStatus(request.status());
+        }
+        return toDto(assetRepository.save(asset));
     }
 
     // Excel import (POST /api/unit-items/import). Expected columns, first

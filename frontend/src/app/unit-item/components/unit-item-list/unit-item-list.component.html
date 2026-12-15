@@ -181,7 +181,10 @@
       <td>{{ item.totalHours }}</td>
       <td>{{ item.nextMaintenanceDue }}</td>
       <td><span *ngIf="item.openDefects > 0" class="pill-overdue">{{ item.openDefects }}</span><span *ngIf="!item.openDefects">{{ item.openDefects }}</span></td>
-      <td><button class="btn-ops" (click)="$event.stopPropagation(); openDetail(item)">Log Book & History</button></td>
+      <td>
+        <button class="btn-ops" (click)="$event.stopPropagation(); startEditAsset(item)">Edit</button>
+        <button class="btn-ops" (click)="$event.stopPropagation(); openDetail(item)">Log Book & History</button>
+      </td>
     </tr>
   </tbody>
 </table>
@@ -196,19 +199,19 @@
 <div class="modal-overlay" *ngIf="assetModalOpen" (click)="cancelAsset()">
   <div class="modal-dialog" (click)="$event.stopPropagation()">
     <div class="modal-head">
-      <h2>New Asset</h2>
+      <h2>{{ editingAssetId != null ? 'Edit Asset' : 'New Asset' }}</h2>
       <button type="button" class="modal-close" (click)="cancelAsset()" aria-label="Close">×</button>
     </div>
     <div class="modal-body">
       <div *ngIf="assetError" class="error">{{ assetError }}</div>
       <form (ngSubmit)="saveAsset()">
-        <label>Code *
+        <label *ngIf="editingAssetId == null">Code *
           <input type="text" [(ngModel)]="assetForm.code" name="assetCode" required placeholder="HELI-801">
         </label>
         <label>Name *
           <input type="text" [(ngModel)]="assetForm.name" name="assetName" required placeholder="Bell 214A Isfahan">
         </label>
-        <label>Type *
+        <label *ngIf="editingAssetId == null">Type *
           <select [(ngModel)]="assetForm.type" name="assetType" required>
             <option *ngFor="let t of assetTypes" [value]="t">{{ t }}</option>
           </select>
@@ -223,8 +226,8 @@
             <option *ngFor="let s of assetStatuses" [value]="s">{{ s }}</option>
           </select>
         </label>
-        <label>Total Hours <input type="number" step="0.1" min="0" [(ngModel)]="assetForm.totalHours" name="assetHours"></label>
-        <label>Total Cycles <input type="number" min="0" [(ngModel)]="assetForm.totalCycles" name="assetCycles"></label>
+        <label *ngIf="editingAssetId == null">Total Hours <input type="number" step="0.1" min="0" [(ngModel)]="assetForm.totalHours" name="assetHours"></label>
+        <label *ngIf="editingAssetId == null">Total Cycles <input type="number" min="0" [(ngModel)]="assetForm.totalCycles" name="assetCycles"></label>
         <div class="form-actions">
           <button type="submit">Save</button>
           <button type="button" (click)="cancelAsset()">Cancel</button>
