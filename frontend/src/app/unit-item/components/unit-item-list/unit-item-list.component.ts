@@ -59,6 +59,61 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   kpiDetailAvailable = true;
   private destroy$ = new Subject<void>();
 
+  /**
+   * Unit hierarchy drill-down: Force -> Category -> Subcategory ->
+   * Type -> Plates (aircraft). Structure is organisational sample data;
+   * types and plates come from the real fleet list.
+   */
+  forces = [
+    { name: 'First Force', categories: [
+      { name: 'Army Aviation', subs: [
+        { name: '1st Battalion', types: ['Bell 214A', 'AB-206', 'AB-205'] },
+        { name: '2nd Battalion', types: ['AH-1J', 'CH-47C', 'Bell 212'] } ] },
+      { name: 'Air Force', subs: [
+        { name: '1st Base', types: ['Mi-17', 'Mi-171'] },
+        { name: '2nd Base', types: ['Shahed 285', 'Shahed 278'] } ] },
+      { name: 'Naval Aviation', subs: [
+        { name: 'Naval Squadron', types: ['SH-3D', 'RH-53D'] } ] } ] },
+    { name: 'Second Force', categories: [
+      { name: 'Ground Aviation', subs: [
+        { name: '1st Battalion', types: ['Mi-17', 'Mi-171', 'Bell 214A'] },
+        { name: '2nd Battalion', types: ['Shahed 285', 'Shahed 278'] } ] },
+      { name: 'Air Force', subs: [
+        { name: '1st Base', types: ['Mi-24', 'Mi-28NE'] } ] } ] },
+    { name: 'Third Force', categories: [
+      { name: 'Police Aviation', subs: [
+        { name: 'Helicopter Unit', types: ['AB-206', 'Bell 212', 'Mi-17'] } ] },
+      { name: 'Rescue Aviation', subs: [
+        { name: 'Rescue Unit', types: ['Bell 214A', 'AB-205'] } ] } ] }
+  ];
+  selForce: any = null;
+  selCategory: any = null;
+  selSub: any = null;
+  selType = '';
+
+  get hierarchyStep(): number {
+    if (!this.selForce) { return 1; }
+    if (!this.selCategory) { return 2; }
+    if (!this.selSub) { return 3; }
+    if (!this.selType) { return 4; }
+    return 5;
+  }
+
+  pickForce(f: any): void { this.selForce = f; this.selCategory = null; this.selSub = null; this.selType = ''; }
+  pickCategory(c: any): void { this.selCategory = c; this.selSub = null; this.selType = ''; }
+  pickSub(su: any): void { this.selSub = su; this.selType = ''; }
+  pickType(t: string): void { this.selType = t; }
+  hierarchyBack(): void {
+    if (this.selType) { this.selType = ''; }
+    else if (this.selSub) { this.selSub = null; }
+    else if (this.selCategory) { this.selCategory = null; }
+    else { this.selForce = null; }
+  }
+  hierarchyReset(): void { this.selForce = null; this.selCategory = null; this.selSub = null; this.selType = ''; }
+
+  typeCount(t: string): number { return this.allItems.filter(i => i.type === t).length; }
+  get plates(): UnitItem[] { return this.allItems.filter(i => i.type === this.selType); }
+
   /** Drill-down form opened by clicking a KPI card on the home page. */
   detail: ReportDetail | null = null;
   detailLoading = false;

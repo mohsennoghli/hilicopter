@@ -39,3 +39,19 @@
 .modal-body form label { display: block; margin-bottom: 10px; }
 .modal-body form input, .modal-body form select { display: block; width: 100%; max-width: 480px; margin-top: 4px; }
 .modal-body .form-actions { margin-top: 12px; display: flex; gap: 8px; }
+
+.hierarchy-card { margin-bottom: 20px; }
+.hierarchy-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.hierarchy-head h2 { margin: 0; }
+.hierarchy-crumb { color: #5b6b7a; }
+.hierarchy-crumb a { cursor: pointer; }
+.hierarchy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.hierarchy-option {
+  background: #fff; color: #1f2d3d; border: 1px solid #c4ced6; border-radius: 8px;
+  padding: 18px 16px; font-size: 15px; font-weight: 600; justify-content: center; text-align: center;
+}
+.hierarchy-option:hover { background: #f0f7fc; border-color: #0096e6; }
+.hierarchy-count { color: #5b6b7a; font-weight: 400; margin-inline-start: 8px; }
+.plates-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.hierarchy-option.plate { flex-direction: column; gap: 2px; white-space: nowrap; padding: 12px 8px; }
+.hierarchy-option.plate .hierarchy-count { margin: 0; font-size: 12px; }

@@ -1,9 +1,45 @@
 <div class="page-head">
-  <h1 class="icon-title"><app-icon name="helicopter"></app-icon>Unit Items — Fleet Dashboard</h1>
+  <h1 class="icon-title"><app-icon name="helicopter"></app-icon>Unit — Fleet Dashboard</h1>
   <p>Helicopter fleet — the health of every aircraft at a glance, like the CAMP AHM dashboard.</p>
 </div>
 <div class="list-actions">
   <app-help-button [formCode]="'UNIT_ITEM'"></app-help-button>
+</div>
+
+<div class="card hierarchy-card">
+  <div class="hierarchy-head">
+    <h2>Unit Hierarchy</h2>
+    <span class="hierarchy-crumb">
+      <a *ngIf="selForce" (click)="hierarchyReset()">{{ selForce.name }}</a>
+      <span *ngIf="selCategory"> › <a (click)="pickForce(selForce)">{{ selCategory.name }}</a></span>
+      <span *ngIf="selSub"> › <a (click)="pickCategory(selCategory)">{{ selSub.name }}</a></span>
+      <span *ngIf="selType"> › {{ selType }}</span>
+    </span>
+    <button type="button" *ngIf="hierarchyStep > 1" (click)="hierarchyBack()">Back</button>
+  </div>
+
+  <div *ngIf="hierarchyStep === 1" class="hierarchy-grid">
+    <button type="button" class="hierarchy-option" *ngFor="let f of forces" (click)="pickForce(f)">{{ f.name }}</button>
+  </div>
+  <div *ngIf="hierarchyStep === 2" class="hierarchy-grid">
+    <button type="button" class="hierarchy-option" *ngFor="let c of selForce.categories" (click)="pickCategory(c)">{{ c.name }}</button>
+  </div>
+  <div *ngIf="hierarchyStep === 3" class="hierarchy-grid">
+    <button type="button" class="hierarchy-option" *ngFor="let su of selCategory.subs" (click)="pickSub(su)">{{ su.name }}</button>
+  </div>
+  <div *ngIf="hierarchyStep === 4" class="hierarchy-grid">
+    <button type="button" class="hierarchy-option" *ngFor="let t of selSub.types" (click)="pickType(t)">
+      {{ t }} <span class="hierarchy-count">{{ typeCount(t) }}</span>
+    </button>
+  </div>
+  <div *ngIf="hierarchyStep === 5">
+    <h3><span>Plates</span> — {{ selType }} ({{ plates.length }})</h3>
+    <div class="hierarchy-grid plates-grid">
+      <button type="button" class="hierarchy-option plate" *ngFor="let item of plates" (click)="openDetail(item)">
+        {{ item.registration || item.serialNumber }} <span class="hierarchy-count">{{ item.code }}</span>
+      </button>
+    </div>
+  </div>
 </div>
 
 <div class="kpi-grid" *ngIf="!loading && !error">
