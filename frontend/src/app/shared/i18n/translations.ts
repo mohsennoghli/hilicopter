@@ -1025,6 +1025,8 @@ export const FA_TRANSLATIONS: { [key: string]: string } = {
   "VIEWER": "مشاهده‌گر",
   "Yes": "بله",
   "Yes — aircraft grounded": "بله — بالگرد زمین‌گیر است",
+  "Search plate or code": "جستجوی پلاک یا کد",
+  "← Back to Unit": "← بازگشت به یگان",
   "Plates": "پلاک‌ها",
   "Rescue Unit": "یگان امداد",
   "Helicopter Unit": "یگان بالگردی",

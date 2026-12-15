@@ -99,20 +99,86 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     return 5;
   }
 
-  pickForce(f: any): void { this.selForce = f; this.selCategory = null; this.selSub = null; this.selType = ''; }
-  pickCategory(c: any): void { this.selCategory = c; this.selSub = null; this.selType = ''; }
-  pickSub(su: any): void { this.selSub = su; this.selType = ''; }
-  pickType(t: string): void { this.selType = t; }
+  plateFilter = '';
+
+  pickForce(f: any): void { this.selForce = f; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
+  pickCategory(c: any): void { this.selCategory = c; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
+  pickSub(su: any): void { this.selSub = su; this.selType = ''; this.plateFilter = ''; }
+  pickType(t: string): void { this.selType = t; this.plateFilter = ''; }
   hierarchyBack(): void {
+    this.plateFilter = '';
     if (this.selType) { this.selType = ''; }
     else if (this.selSub) { this.selSub = null; }
     else if (this.selCategory) { this.selCategory = null; }
     else { this.selForce = null; }
   }
-  hierarchyReset(): void { this.selForce = null; this.selCategory = null; this.selSub = null; this.selType = ''; }
+  hierarchyReset(): void { this.selForce = null; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; }
 
-  typeCount(t: string): number { return this.allItems.filter(i => i.type === t).length; }
-  get plates(): UnitItem[] { return this.allItems.filter(i => i.type === this.selType); }
+  /**
+   * Sample organisational assignment of the real fleet: a type that
+   * appears under several subcategories has its aircraft divided
+   * between them (contiguous code ranges, as evenly as possible), so
+   * every aircraft sits under exactly one subcategory and the counts
+   * at every level add up to the fleet total. Replaced by a real
+   * unit assignment in the database once the organisation names and
+   * each aircraft's unit are given.
+   */
+  private hierarchyCacheItems: UnitItem[] | null = null;
+  private hierarchyPlates = new Map<any, { [type: string]: UnitItem[] }>();
+
+  private ensureHierarchyPlates(): void {
+    if (this.hierarchyCacheItems === this.allItems) { return; }
+    this.hierarchyCacheItems = this.allItems;
+    this.hierarchyPlates.clear();
+    const slotsByType = new Map<string, any[]>();
+    this.forces.forEach(f => f.categories.forEach(c => c.subs.forEach(su => {
+      this.hierarchyPlates.set(su, {});
+      su.types.forEach(t => {
+        if (!slotsByType.has(t)) { slotsByType.set(t, []); }
+        slotsByType.get(t).push(su);
+      });
+    })));
+    slotsByType.forEach((subs, type) => {
+      const items = this.allItems.filter(i => i.type === type)
+        .sort((a, b) => (a.code || '').localeCompare(b.code || '') || a.id - b.id);
+      const base = Math.floor(items.length / subs.length);
+      let remainder = items.length % subs.length;
+      let start = 0;
+      subs.forEach(su => {
+        const size = base + (remainder > 0 ? 1 : 0);
+        if (remainder > 0) { remainder--; }
+        this.hierarchyPlates.get(su)[type] = items.slice(start, start + size);
+        start += size;
+      });
+    });
+  }
+
+  private subTypePlates(su: any, t: string): UnitItem[] {
+    this.ensureHierarchyPlates();
+    const byType = this.hierarchyPlates.get(su);
+    return (byType && byType[t]) || [];
+  }
+
+  subCount(su: any): number {
+    return su.types.reduce((n: number, t: string) => n + this.subTypePlates(su, t).length, 0);
+  }
+  categoryCount(c: any): number {
+    return c.subs.reduce((n: number, su: any) => n + this.subCount(su), 0);
+  }
+  forceCount(f: any): number {
+    return f.categories.reduce((n: number, c: any) => n + this.categoryCount(c), 0);
+  }
+
+  typeCount(t: string): number { return this.selSub ? this.subTypePlates(this.selSub, t).length : 0; }
+  get plates(): UnitItem[] {
+    const all = this.selSub ? this.subTypePlates(this.selSub, this.selType) : [];
+    const q = this.plateFilter.trim().toLowerCase();
+    if (!q) { return all; }
+    return all.filter(i =>
+      (i.registration || '').toLowerCase().indexOf(q) >= 0 ||
+      (i.serialNumber || '').toLowerCase().indexOf(q) >= 0 ||
+      (i.code || '').toLowerCase().indexOf(q) >= 0);
+  }
 
   /** Drill-down form opened by clicking a KPI card on the home page. */
   detail: ReportDetail | null = null;

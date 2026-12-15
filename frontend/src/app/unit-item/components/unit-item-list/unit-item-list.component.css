@@ -55,3 +55,4 @@
 .plates-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .hierarchy-option.plate { flex-direction: column; gap: 2px; white-space: nowrap; padding: 12px 8px; }
 .hierarchy-option.plate .hierarchy-count { margin: 0; font-size: 12px; }
+.plates-search { display: block; width: 100%; max-width: 360px; margin-bottom: 12px; }

@@ -19,13 +19,19 @@
   </div>
 
   <div *ngIf="hierarchyStep === 1" class="hierarchy-grid">
-    <button type="button" class="hierarchy-option" *ngFor="let f of forces" (click)="pickForce(f)">{{ f.name }}</button>
+    <button type="button" class="hierarchy-option" *ngFor="let f of forces" (click)="pickForce(f)">
+      {{ f.name }} <span class="hierarchy-count">{{ forceCount(f) }}</span>
+    </button>
   </div>
   <div *ngIf="hierarchyStep === 2" class="hierarchy-grid">
-    <button type="button" class="hierarchy-option" *ngFor="let c of selForce.categories" (click)="pickCategory(c)">{{ c.name }}</button>
+    <button type="button" class="hierarchy-option" *ngFor="let c of selForce.categories" (click)="pickCategory(c)">
+      {{ c.name }} <span class="hierarchy-count">{{ categoryCount(c) }}</span>
+    </button>
   </div>
   <div *ngIf="hierarchyStep === 3" class="hierarchy-grid">
-    <button type="button" class="hierarchy-option" *ngFor="let su of selCategory.subs" (click)="pickSub(su)">{{ su.name }}</button>
+    <button type="button" class="hierarchy-option" *ngFor="let su of selCategory.subs" (click)="pickSub(su)">
+      {{ su.name }} <span class="hierarchy-count">{{ subCount(su) }}</span>
+    </button>
   </div>
   <div *ngIf="hierarchyStep === 4" class="hierarchy-grid">
     <button type="button" class="hierarchy-option" *ngFor="let t of selSub.types" (click)="pickType(t)">
@@ -33,7 +39,8 @@
     </button>
   </div>
   <div *ngIf="hierarchyStep === 5">
-    <h3><span>Plates</span> — {{ selType }} ({{ plates.length }})</h3>
+    <h3><span>Plates</span> — {{ selType }} ({{ typeCount(selType) }})</h3>
+    <input type="text" class="plates-search" [(ngModel)]="plateFilter" placeholder="Search plate or code">
     <div class="hierarchy-grid plates-grid">
       <button type="button" class="hierarchy-option plate" *ngFor="let item of plates" (click)="openDetail(item)">
         {{ item.registration || item.serialNumber }} <span class="hierarchy-count">{{ item.code }}</span>

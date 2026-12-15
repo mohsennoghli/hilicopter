@@ -21,7 +21,7 @@ export interface FormHelpRequest {
  * for the admin page (there is no backend codes endpoint).
  */
 export const FORM_CODES: { code: string; label: string }[] = [
-  { code: 'UNIT_ITEM', label: 'Unit Items' },
+  { code: 'UNIT_ITEM', label: 'Unit' },
   { code: 'DEFECT', label: 'Defects' },
   { code: 'WORK_ORDER', label: 'Work Orders' },
   { code: 'FORM_12', label: 'Form 12-2408 — Flight Record' },
