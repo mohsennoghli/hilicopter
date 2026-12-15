@@ -459,3 +459,7 @@ body.rtl .inline-form label input:not([type="checkbox"]), body.rtl .inline-form 
 
 .force-logo { height: 130px; width: auto; max-width: 170px; object-fit: contain; display: block; margin: 0 auto 10px; }
 .hierarchy-option { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+.hierarchy-report { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+.hierarchy-force-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin-bottom: 10px; }
+.hierarchy-total { font-size: 22px; font-weight: 700; }

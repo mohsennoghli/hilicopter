@@ -61,6 +61,47 @@ export class ReportDashboardComponent implements OnInit {
     );
   }
 
+  /** Fleet report by the same division as the Unit page: force -> branch -> sub-unit. */
+  get hierarchyReport(): any[] {
+    if (!this.summary) { return []; }
+    const typeTotals: { [t: string]: number } = {};
+    this.summary.fleetByType.forEach(c => { typeTotals[c.label] = c.count; });
+    const forces = [
+      { name: 'Sepah', logo: 'assets/logos/sepah.jpg', branches: [
+        { name: 'Sepah Army Aviation', types: ['Mi-17', 'Mi-171', 'Shahed 285', 'Shahed 278', 'Mi-24', 'Mi-28NE', 'Bell 212', 'AB-206'] },
+        { name: 'Sepah Aerospace Force', types: ['Mi-17', 'Shahed 285', 'Shahed 278', 'AB-206'] },
+        { name: 'Sepah Navy Aviation', types: ['Mi-17', 'Bell 212', 'AB-206'] } ] },
+      { name: 'Artesh', logo: 'assets/logos/artesh.jpg', branches: [
+        { name: 'Artesh Army Aviation', types: ['Bell 214A', 'AH-1J', 'CH-47C', 'AB-206', 'Bell 212', 'AB-205'] },
+        { name: 'Artesh Air Force', types: ['Bell 214A', 'CH-47C', 'AB-206', 'Bell 212'] },
+        { name: 'Artesh Naval Aviation', types: ['SH-3D', 'RH-53D', 'AB-206', 'Bell 212'] } ] },
+      { name: 'Faraja', logo: 'assets/logos/faraja.png', branches: [
+        { name: 'Faraja Helicopter Unit', types: ['Mi-17', 'AB-206', 'Bell 212'] },
+        { name: 'Faraja Air Police', types: ['Mi-17', 'AB-206', 'Bell 212'] } ] }
+    ];
+    const subs = ['1st Battalion', '2nd Battalion', 'Support Base'];
+    const slots: { [t: string]: any[] } = {};
+    forces.forEach(f => f.branches.forEach(b => subs.forEach(sub => {
+      const node: any = { force: f.name, branch: b.name, sub, count: 0 };
+      b.types.forEach(t => { (slots[t] = slots[t] || []).push(node); });
+      (b as any).nodes = ((b as any).nodes || []).concat(node);
+    })));
+    Object.keys(slots).forEach(t => {
+      const total = typeTotals[t] || 0; const list = slots[t];
+      const base = Math.floor(total / list.length); let rem = total % list.length;
+      list.forEach(n => { n.count += base + (rem > 0 ? 1 : 0); if (rem > 0) { rem--; } });
+    });
+    return forces.map(f => ({
+      name: f.name, logo: f.logo,
+      branches: f.branches.map(b => ({
+        name: b.name,
+        subs: (b as any).nodes.map((n: any) => ({ name: n.sub, count: n.count })),
+        count: (b as any).nodes.reduce((a: number, n: any) => a + n.count, 0)
+      })),
+      count: f.branches.reduce((a, b) => a + (b as any).nodes.reduce((x: number, n: any) => x + n.count, 0), 0)
+    }));
+  }
+
   /** Click on a chart slice/bar, legend row, due row or KPI card. */
   openDetail(chart: string, label: string): void {
     this.detail = null;

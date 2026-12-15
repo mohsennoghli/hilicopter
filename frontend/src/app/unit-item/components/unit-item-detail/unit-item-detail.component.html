@@ -78,7 +78,8 @@
 </div>
 
 <div *ngIf="item" class="card">
-  <h2 class="icon-title"><app-icon name="box"></app-icon>Assemblies</h2>
+  <h2 class="icon-title"><app-icon name="box"></app-icon>Assemblies and Sub-assembly Parts</h2>
+  <div class="list-actions"><button type="button" (click)="startCreatePart()">+ Register Sub-assembly Part</button></div>
   <ul class="tree">
     <ng-container *ngFor="let a of item.assemblies">
       <ng-container *ngTemplateOutlet="node; context: { $implicit: a }"></ng-container>

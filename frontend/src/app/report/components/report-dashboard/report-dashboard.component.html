@@ -49,6 +49,29 @@
     </div>
   </div>
 
+  <div class="card">
+    <h2>Fleet by Force, Branch and Sub-unit</h2>
+    <div class="hierarchy-report">
+      <div class="hierarchy-force" *ngFor="let f of hierarchyReport">
+        <div class="hierarchy-force-head">
+          <img class="force-logo" [src]="f.logo" [alt]="f.name">
+          <strong>{{ f.name }}</strong>
+          <span class="hierarchy-total">{{ f.count }}</span>
+        </div>
+        <table>
+          <thead><tr><th>Branch</th><th>1st Battalion</th><th>2nd Battalion</th><th>Support Base</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let b of f.branches">
+              <td>{{ b.name }}</td>
+              <td *ngFor="let su of b.subs">{{ su.count }}</td>
+              <td><strong>{{ b.count }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="charts-grid">
     <div class="card chart-card">
       <h2>Fleet by Status</h2>
