@@ -283,7 +283,14 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     const serial = this.filterSerial.trim().toLowerCase();
     const reg = this.filterRegistration.trim().toLowerCase();
     const status = this.filterStatus;
-    this.items = this.allItems.filter(i =>
+    // At the plates step of the hierarchy the list is scoped to the
+    // selected sub-unit and type — the same aircraft as the plates
+    // above — and the search fields narrow that set further. Leaving
+    // the type step (Back / breadcrumb) returns to the full fleet.
+    const base = (this.selSub && this.selType)
+      ? this.subTypePlates(this.selSub, this.selType)
+      : this.allItems;
+    this.items = base.filter(i =>
       (!code || (i.code || '').toLowerCase().indexOf(code) !== -1) &&
       (!type || (exactType ? (i.type || '').toLowerCase() === type
                            : (i.type || '').toLowerCase().indexOf(type) !== -1)) &&
