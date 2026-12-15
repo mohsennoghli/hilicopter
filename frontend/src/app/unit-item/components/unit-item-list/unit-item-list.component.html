@@ -42,16 +42,6 @@
       <span>{{ t }}</span>
     </button>
   </div>
-  <div *ngIf="hierarchyStep === 5">
-    <h3><span>Plates</span> — {{ selType }} ({{ typeCount(selType) }})</h3>
-    <input type="text" class="plates-search" [(ngModel)]="plateFilter" placeholder="Search plate or code">
-    <div class="hierarchy-grid plates-grid">
-      <button type="button" class="hierarchy-option plate" *ngFor="let item of plates" (click)="openDetail(item)">
-        {{ item.registration || item.serialNumber }} <span class="hierarchy-count">{{ item.code }}</span>
-      </button>
-    </div>
-    <p *ngIf="plates.length === 0" class="empty">No plates found.</p>
-  </div>
 </div>
 
 <ng-container *ngIf="hierarchyStep >= 2 && !loading && !error">
@@ -100,6 +90,9 @@
 
 <ng-container *ngIf="hierarchyStep === 5">
 <div class="search-form">
+  <label>Unit
+    <input [(ngModel)]="filterUnit" (ngModelChange)="applyFilter()" placeholder="Sepah">
+  </label>
   <label>Code
     <input [(ngModel)]="filterCode" (ngModelChange)="applyFilter()" placeholder="HELI-001">
   </label>

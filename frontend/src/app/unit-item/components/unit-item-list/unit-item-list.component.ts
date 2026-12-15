@@ -14,6 +14,7 @@ import { ComponentService } from '../../../component/service/component.service';
 import { ReportDetail, ReportDetailRow } from '../../../report/model/report.model';
 import { ReportService } from '../../../report/service/report.service';
 import { IRANIAN_HELICOPTER_TYPES, photoForType } from '../../type-photos';
+import { FA_TRANSLATIONS } from '../../../shared/i18n/translations';
 
 @Component({
   selector: 'app-unit-item-list',
@@ -31,6 +32,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   loading = false;
   error = '';
   /** Search criteria of the main form: one field per value. */
+  filterUnit = '';
   filterCode = '';
   filterType = '';
   filterSerial = '';
@@ -127,21 +129,18 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     return 5;
   }
 
-  plateFilter = '';
-
-  pickForce(f: any): void { this.selForce = f; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; this.syncTypeFilter(); }
-  pickCategory(c: any): void { this.selCategory = c; this.selSub = null; this.selType = ''; this.plateFilter = ''; this.syncTypeFilter(); }
-  pickSub(su: any): void { this.selSub = su; this.selType = ''; this.plateFilter = ''; this.syncTypeFilter(); }
-  pickType(t: string): void { this.selType = t; this.plateFilter = ''; this.syncTypeFilter(); }
+  pickForce(f: any): void { this.selForce = f; this.selCategory = null; this.selSub = null; this.selType = ''; this.syncTypeFilter(); }
+  pickCategory(c: any): void { this.selCategory = c; this.selSub = null; this.selType = ''; this.syncTypeFilter(); }
+  pickSub(su: any): void { this.selSub = su; this.selType = ''; this.syncTypeFilter(); }
+  pickType(t: string): void { this.selType = t; this.syncTypeFilter(); }
   hierarchyBack(): void {
-    this.plateFilter = '';
     if (this.selType) { this.selType = ''; }
     else if (this.selSub) { this.selSub = null; }
     else if (this.selCategory) { this.selCategory = null; }
     else { this.selForce = null; }
     this.syncTypeFilter();
   }
-  hierarchyReset(): void { this.selForce = null; this.selCategory = null; this.selSub = null; this.selType = ''; this.plateFilter = ''; this.syncTypeFilter(); }
+  hierarchyReset(): void { this.selForce = null; this.selCategory = null; this.selSub = null; this.selType = ''; this.syncTypeFilter(); }
 
   /**
    * Clicking a type in the hierarchy filters the helicopter list
@@ -151,6 +150,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
    */
   private syncTypeFilter(): void {
     this.filterType = this.selType;
+    this.filterUnit = '';
     this.applyFilter();
   }
 
@@ -165,6 +165,8 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
    */
   private hierarchyCacheItems: UnitItem[] | null = null;
   private hierarchyPlates = new Map<any, { [type: string]: UnitItem[] }>();
+  /** Organisational path (force, branch, sub-unit) of each aircraft. */
+  private unitPathByAssetId = new Map<number, string[]>();
 
   private ensureHierarchyPlates(): void {
     if (this.hierarchyCacheItems === this.allItems) { return; }
@@ -191,6 +193,28 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
         start += size;
       });
     });
+    this.unitPathByAssetId.clear();
+    this.forces.forEach(f => f.categories.forEach(c => c.subs.forEach(su => {
+      su.types.forEach(t => (this.hierarchyPlates.get(su)[t] || []).forEach(i =>
+        this.unitPathByAssetId.set(i.id, [f.name, c.name, su.name])));
+    })));
+  }
+
+  /** Lowercase + Arabic/Persian letter normalisation for unit search. */
+  private normFa(s: string): string {
+    return s.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').trim();
+  }
+
+  /**
+   * Unit search: the query matches any level of the aircraft's
+   * organisational path (force, branch or sub-unit), in English or
+   * Persian — e.g. "Sepah", «سپاه», «هوانیروز ارتش», «گردان یکم».
+   */
+  private matchesUnit(item: UnitItem, q: string): boolean {
+    const path = this.unitPathByAssetId.get(item.id) || [];
+    return path.some(name =>
+      this.normFa(name).indexOf(q) !== -1 ||
+      this.normFa(FA_TRANSLATIONS[name] || '').indexOf(q) !== -1);
   }
 
   private subTypePlates(su: any, t: string): UnitItem[] {
@@ -225,15 +249,6 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   /** Photo shown on the type card, centred like the force logos. */
   typePhoto(t: string): string { return photoForType(t); }
   typeCount(t: string): number { return this.selSub ? this.subTypePlates(this.selSub, t).length : 0; }
-  get plates(): UnitItem[] {
-    const all = this.selSub ? this.subTypePlates(this.selSub, this.selType) : [];
-    const q = this.plateFilter.trim().toLowerCase();
-    if (!q) { return all; }
-    return all.filter(i =>
-      (i.registration || '').toLowerCase().indexOf(q) >= 0 ||
-      (i.serialNumber || '').toLowerCase().indexOf(q) >= 0 ||
-      (i.code || '').toLowerCase().indexOf(q) >= 0);
-  }
 
   private subItems(su: any): UnitItem[] {
     return su.types.reduce((acc: UnitItem[], t: string) => acc.concat(this.subTypePlates(su, t)), []);
@@ -248,9 +263,9 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   /**
    * Aircraft in the current hierarchy selection: the whole fleet
    * before any selection, then the force / branch / sub-unit, and
-   * at the plates step the sub-unit's aircraft of the chosen type.
+   * after a type click the sub-unit's aircraft of the chosen type.
    * The KPI cards read this scope at every level; the list below
-   * reads it at the plates step.
+   * reads it after the type click.
    */
   get scopedItems(): UnitItem[] {
     if (!this.selForce) { return this.allItems; }
@@ -352,10 +367,16 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     const serial = this.filterSerial.trim().toLowerCase();
     const reg = this.filterRegistration.trim().toLowerCase();
     const status = this.filterStatus;
-    // The list reads the hierarchy scope (at the plates step: the
-    // selected sub-unit and type — the same aircraft as the plates
-    // above) and the search fields narrow that set further.
-    this.items = this.scopedItems.filter(i =>
+    const unit = this.normFa(this.filterUnit);
+    if (unit) { this.ensureHierarchyPlates(); }
+    // The list reads the hierarchy scope (after a type click: the
+    // selected sub-unit and type) and the search fields narrow that
+    // set further. A unit search instead looks across the whole
+    // fleet by organisational level; navigating the hierarchy
+    // clears it (see syncTypeFilter).
+    const base = unit ? this.allItems : this.scopedItems;
+    this.items = base.filter(i =>
+      (!unit || this.matchesUnit(i, unit)) &&
       (!code || (i.code || '').toLowerCase().indexOf(code) !== -1) &&
       (!type || (exactType ? (i.type || '').toLowerCase() === type
                            : (i.type || '').toLowerCase().indexOf(type) !== -1)) &&
@@ -366,6 +387,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   }
 
   clearFilter(): void {
+    this.filterUnit = '';
     this.filterCode = '';
     this.filterType = '';
     this.filterSerial = '';
