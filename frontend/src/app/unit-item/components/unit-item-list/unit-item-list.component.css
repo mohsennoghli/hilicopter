@@ -57,3 +57,4 @@
 .hierarchy-option.plate { flex-direction: column; gap: 2px; white-space: nowrap; padding: 12px 8px; }
 .hierarchy-option.plate .hierarchy-count { margin: 0; font-size: 12px; }
 .plates-search { display: block; width: 100%; max-width: 360px; margin-bottom: 12px; }
+.kpi-scope { margin: 4px 0 12px; color: #1f2d3d; }

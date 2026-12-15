@@ -17,5 +17,7 @@ public record PartDto(
         BigDecimal tsnHours,
         Integer csnCycles,
         String assemblyName,
-        String assemblyPosition) {
+        String assemblyPosition,
+        /** Aircraft the part is installed on (via its assembly); null in store. */
+        Long assetId) {
 }

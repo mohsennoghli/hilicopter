@@ -121,7 +121,9 @@ public class ComponentServiceImpl implements ComponentService {
                 p.getManufacturer(), p.getStatus(), p.getLifeLimitHours(), p.getLifeLimitCycles(),
                 p.getLifeLimitDate(), p.getLifeLimited(), p.getTsnHours(), p.getCsnCycles(),
                 p.getAssembly() == null ? null : p.getAssembly().getName(),
-                p.getAssembly() == null ? null : p.getAssembly().getPosition());
+                p.getAssembly() == null ? null : p.getAssembly().getPosition(),
+                p.getAssembly() == null || p.getAssembly().getAsset() == null
+                        ? null : p.getAssembly().getAsset().getId());
     }
 
     @Override

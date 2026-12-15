@@ -17,6 +17,8 @@ export interface PartItem {
   /** Assembly the part is installed on, if any (name and position). */
   assemblyName?: string;
   assemblyPosition?: string;
+  /** Aircraft the part is installed on (via its assembly); null in store. */
+  assetId?: number;
 }
 
 export interface LifeExtension {

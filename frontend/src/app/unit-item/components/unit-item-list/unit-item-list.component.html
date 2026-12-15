@@ -54,12 +54,18 @@
   </div>
 </div>
 
-<ng-container *ngIf="hierarchyStep === 5">
-<div class="kpi-grid" *ngIf="!loading && !error">
+<ng-container *ngIf="hierarchyStep >= 2 && !loading && !error">
+<h3 class="kpi-scope">
+  <span>{{ selForce.name }}</span>
+  <span *ngIf="selCategory"> › {{ selCategory.name }}</span>
+  <span *ngIf="selSub"> › {{ selSub.name }}</span>
+  <span *ngIf="selType"> › {{ selType }}</span>
+</h3>
+<div class="kpi-grid">
   <div class="kpi-card clickable" (click)="openKpiDetail('kpi', 'totalAssets')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Aircraft</span><span class="kpi-menu">⋮</span></div>
     <div class="kpi-num">{{ kpiTotal }}</div>
-    <div class="kpi-cap">Total in fleet</div>
+    <div class="kpi-cap">In selected scope</div>
     <span class="kpi-expand">›</span>
   </div>
   <div class="kpi-card clickable" [class.attention]="kpiOpenDefects > 0" (click)="openKpiDetail('kpi', 'openDefects')" title="Click to see the records">
@@ -71,7 +77,7 @@
   </div>
   <div class="kpi-card clickable" [class.attention]="kpiOverdueInspections > 0" (click)="openKpiDetail('due', 'inspectionsOverdue')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Due List</span><span class="kpi-menu">⋮</span></div>
-    <div class="kpi-num" [class.kpi-num--bad]="kpiOverdueInspections > 0">{{ kpiLoaded ? (kpiDetailAvailable ? kpiOverdueInspections : '—') : '…' }}</div>
+    <div class="kpi-num" [class.kpi-num--bad]="kpiOverdueInspections > 0">{{ kpiLoaded ? kpiOverdueInspections : '…' }}</div>
     <div class="kpi-cap">Overdue inspections</div>
     <span class="pill-overdue" *ngIf="kpiOverdueInspections > 0">Overdue</span>
     <span class="kpi-expand">›</span>
@@ -84,13 +90,15 @@
   </div>
   <div class="kpi-card clickable" [class.attention]="kpiPartsNearLimit > 0" (click)="openKpiDetail('kpi', 'partsNearLimit')" title="Click to see the records">
     <div class="kpi-head"><span class="kpi-title">Parts</span><span class="kpi-menu">⋮</span></div>
-    <div class="kpi-num" [class.kpi-num--bad]="kpiPartsNearLimit > 0">{{ kpiLoaded ? (kpiDetailAvailable ? kpiPartsNearLimit : '—') : '…' }}</div>
+    <div class="kpi-num" [class.kpi-num--bad]="kpiPartsNearLimit > 0">{{ kpiLoaded ? kpiPartsNearLimit : '…' }}</div>
     <div class="kpi-cap">Near life limit (≤10% / 30 days)</div>
     <span class="pill-update" *ngIf="kpiPartsNearLimit > 0">Update</span>
     <span class="kpi-expand">›</span>
   </div>
 </div>
+</ng-container>
 
+<ng-container *ngIf="hierarchyStep === 5">
 <div class="search-form">
   <label>Code
     <input [(ngModel)]="filterCode" (ngModelChange)="applyFilter()" placeholder="HELI-001">

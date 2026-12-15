@@ -5,7 +5,7 @@ import { catchError, takeUntil } from 'rxjs/operators';
 
 import { AssetRequest, UnitItem, UnitItemImportResult } from '../../model/unit-item.model';
 import { WorkOrder } from '../../../work-order/model/work-order.model';
-import { Inspection, MaintenanceProgram } from '../../../program/model/program.model';
+import { Inspection } from '../../../program/model/program.model';
 import { PartItem } from '../../../component/model/component.model';
 import { UnitItemService } from '../../service/unit-item.service';
 import { WorkOrderService } from '../../../work-order/service/work-order.service';
@@ -48,15 +48,33 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   importResult: UnitItemImportResult | null = null;
   importLoading = false;
   importError = '';
-  /** Fleet KPI strip (CAMP AHM dashboard cards), computed from real API data. */
-  kpiTotal = 0;
-  kpiOpenDefects = 0;
-  kpiOverdueInspections = 0;
-  kpiWorkOrdersInProgress = 0;
-  kpiPartsNearLimit = 0;
+  /**
+   * KPI cards (CAMP AHM strip): counts over the selected hierarchy
+   * scope, from raw fleet-wide lists loaded once per refresh and
+   * counted client-side, so drilling the hierarchy never fires
+   * per-aircraft requests.
+   */
+  private allInspections: Inspection[] = [];
+  private lifeLimitedParts: PartItem[] = [];
+  private allWorkOrders: WorkOrder[] = [];
   kpiLoaded = false;
-  /** False when the fleet is too large for per-asset detail calls. */
-  kpiDetailAvailable = true;
+
+  get kpiTotal(): number { return this.scopedItems.length; }
+  get kpiOpenDefects(): number {
+    return this.scopedItems.reduce((n, i) => n + (i.openDefects || 0), 0);
+  }
+  get kpiOverdueInspections(): number {
+    const ids = new Set(this.scopedItems.map(i => i.id));
+    return this.allInspections.filter(i => ids.has(i.assetId) && this.norm(i.status) === 'OVERDUE').length;
+  }
+  get kpiWorkOrdersInProgress(): number {
+    const codes = new Set(this.scopedItems.map(i => i.code));
+    return this.allWorkOrders.filter(w => codes.has(w.assetCode) && this.norm(w.status) === 'INPROGRESS').length;
+  }
+  get kpiPartsNearLimit(): number {
+    const ids = new Set(this.scopedItems.map(i => i.id));
+    return this.lifeLimitedParts.filter(p => p.assetId != null && ids.has(p.assetId) && this.partNearLimit(p)).length;
+  }
   private destroy$ = new Subject<void>();
 
   /**
@@ -217,6 +235,40 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
       (i.code || '').toLowerCase().indexOf(q) >= 0);
   }
 
+  private subItems(su: any): UnitItem[] {
+    return su.types.reduce((acc: UnitItem[], t: string) => acc.concat(this.subTypePlates(su, t)), []);
+  }
+  private categoryItems(c: any): UnitItem[] {
+    return c.subs.reduce((acc: UnitItem[], su: any) => acc.concat(this.subItems(su)), []);
+  }
+  private forceItems(f: any): UnitItem[] {
+    return f.categories.reduce((acc: UnitItem[], c: any) => acc.concat(this.categoryItems(c)), []);
+  }
+
+  /**
+   * Aircraft in the current hierarchy selection: the whole fleet
+   * before any selection, then the force / branch / sub-unit, and
+   * at the plates step the sub-unit's aircraft of the chosen type.
+   * The KPI cards read this scope at every level; the list below
+   * reads it at the plates step.
+   */
+  get scopedItems(): UnitItem[] {
+    if (!this.selForce) { return this.allItems; }
+    if (!this.selCategory) { return this.forceItems(this.selForce); }
+    if (!this.selSub) { return this.categoryItems(this.selCategory); }
+    if (!this.selType) { return this.subItems(this.selSub); }
+    return this.subTypePlates(this.selSub, this.selType);
+  }
+
+  /** Selected hierarchy path, e.g. "Sepah › Sepah Army Aviation › 1st Battalion › Mi-17". */
+  get scopeLabel(): string {
+    const parts = [this.selForce && this.selForce.name,
+      this.selCategory && this.selCategory.name,
+      this.selSub && this.selSub.name,
+      this.selType].filter(p => !!p);
+    return parts.length ? parts.join(' › ') : 'All fleet';
+  }
+
   /** Drill-down form opened by clicking a KPI card on the home page. */
   detail: ReportDetail | null = null;
   detailLoading = false;
@@ -242,9 +294,26 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     this.detailError = '';
     this.detailLoading = true;
     this.reportService.getDetail(this.detailChart, this.detailLabel, q).subscribe(
-      d => { this.detail = d; this.detailLoading = false; },
+      d => { this.detail = this.scopeDetail(d); this.detailLoading = false; },
       () => { this.detailError = 'Failed to load details.'; this.detailLoading = false; }
     );
+  }
+
+  /**
+   * KPI drill-down rows limited to the selected hierarchy scope:
+   * a row belongs to the scope when its aircraft link or its
+   * aircraft-code cell names an aircraft in the scope.
+   */
+  private scopeDetail(d: ReportDetail): ReportDetail {
+    if (!this.selForce) { return d; }
+    const ids = new Set(this.scopedItems.map(i => i.id));
+    const codes = new Set(this.scopedItems.map(i => i.code));
+    const rows = d.rows.filter(r => {
+      const m = r.link ? r.link.match(/^\/unit-items\/(\d+)$/) : null;
+      if (m) { return ids.has(Number(m[1])); }
+      return r.cells.some(c => codes.has(c));
+    });
+    return { ...d, title: d.title + ' — ' + this.scopeLabel, total: rows.length, rows };
   }
 
   closeDetail(): void {
@@ -283,14 +352,10 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     const serial = this.filterSerial.trim().toLowerCase();
     const reg = this.filterRegistration.trim().toLowerCase();
     const status = this.filterStatus;
-    // At the plates step of the hierarchy the list is scoped to the
+    // The list reads the hierarchy scope (at the plates step: the
     // selected sub-unit and type — the same aircraft as the plates
-    // above — and the search fields narrow that set further. Leaving
-    // the type step (Back / breadcrumb) returns to the full fleet.
-    const base = (this.selSub && this.selType)
-      ? this.subTypePlates(this.selSub, this.selType)
-      : this.allItems;
-    this.items = base.filter(i =>
+    // above) and the search fields narrow that set further.
+    this.items = this.scopedItems.filter(i =>
       (!code || (i.code || '').toLowerCase().indexOf(code) !== -1) &&
       (!type || (exactType ? (i.type || '').toLowerCase() === type
                            : (i.type || '').toLowerCase().indexOf(type) !== -1)) &&
@@ -312,7 +377,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   loadAll(): void {
     this.loading = true;
     this.unitItemService.getUnitItems().subscribe(
-      items => { this.allItems = items; this.applyFilter(); this.loading = false; this.computeKpis(); },
+      items => { this.allItems = items; this.applyFilter(); this.loading = false; this.loadKpiData(); },
       () => { this.error = 'Failed to load unit items.'; this.loading = false; }
     );
   }
@@ -427,53 +492,17 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     return false;
   }
 
-  private computeKpis(): void {
-    this.kpiTotal = this.allItems.length;
-    this.kpiOpenDefects = this.allItems.reduce((n, i) => n + (i.openDefects || 0), 0);
-    this.kpiLoaded = false;
-    this.kpiOverdueInspections = 0;
-    this.kpiWorkOrdersInProgress = 0;
-    this.kpiPartsNearLimit = 0;
-    if (!this.allItems.length) { this.kpiLoaded = true; return; }
-
-    // Per-asset detail calls (3 per asset) were written for a small fleet.
-    // With hundreds of assets they would fire thousands of requests at once,
-    // so above the threshold only the fleet-wide KPIs are computed and the
-    // two per-asset cards show '—' instead of a misleading number.
-    this.kpiDetailAvailable = this.allItems.length <= 50;
-    if (!this.kpiDetailAvailable) { this.kpiLoaded = true; }
-
-    if (this.kpiDetailAvailable) {
-      const perAsset = this.allItems.map(item => forkJoin({
-        inspections: this.programService.getInspections(item.id).pipe(catchError(() => of([] as Inspection[]))),
-        programs: this.programService.getPrograms(item.id).pipe(catchError(() => of([] as MaintenanceProgram[]))),
-        parts: this.componentService.getParts(item.id).pipe(catchError(() => of([] as PartItem[])))
-      }));
-      forkJoin(perAsset).pipe(takeUntil(this.destroy$)).subscribe(
-        results => {
-          this.kpiOverdueInspections = results.reduce((n, r) =>
-            n + r.inspections.filter(i => this.norm(i.status) === 'OVERDUE').length, 0);
-          this.kpiPartsNearLimit = results.reduce((n, r) =>
-            n + r.parts.filter(p => this.partNearLimit(p)).length, 0);
-          this.kpiLoaded = true;
-        },
-        () => { this.kpiLoaded = true; }
-      );
-    }
-    this.reportService.getSummary().pipe(takeUntil(this.destroy$)).subscribe(
-      summary => {
-        this.kpiOverdueInspections = summary.inspectionsOverdue;
-        this.kpiPartsNearLimit = summary.partsNearLimit;
-        this.kpiDetailAvailable = true;
-        this.kpiLoaded = true;
-      },
-      () => { }
-    );
-    this.workOrderService.getWorkOrders().pipe(takeUntil(this.destroy$)).subscribe(
-      (list: WorkOrder[]) => {
-        this.kpiWorkOrdersInProgress = list.filter(w => this.norm(w.status) === 'INPROGRESS').length;
-      },
-      () => { this.kpiWorkOrdersInProgress = 0; }
-    );
+  /** Raw fleet-wide lists behind the KPI cards (counted over the scope). */
+  private loadKpiData(): void {
+    forkJoin({
+      inspections: this.programService.getAllInspections().pipe(catchError(() => of([] as Inspection[]))),
+      parts: this.componentService.getLifeLimitedParts().pipe(catchError(() => of([] as PartItem[]))),
+      workOrders: this.workOrderService.getWorkOrders().pipe(catchError(() => of([] as WorkOrder[])))
+    }).pipe(takeUntil(this.destroy$)).subscribe(r => {
+      this.allInspections = r.inspections;
+      this.lifeLimitedParts = r.parts;
+      this.allWorkOrders = r.workOrders;
+      this.kpiLoaded = true;
+    });
   }
 }

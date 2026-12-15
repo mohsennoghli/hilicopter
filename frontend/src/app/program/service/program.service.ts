@@ -30,6 +30,11 @@ export class ProgramService {
     return this.http.get<Inspection[]>(`${this.base}/inspections`, { params });
   }
 
+  /** Every inspection in the fleet (for scoped KPI counts). */
+  getAllInspections(): Observable<Inspection[]> {
+    return this.http.get<Inspection[]>(`${this.base}/inspections`);
+  }
+
 /** Phase F (CH-11): complete a form -18 inspection and recompute its next due. */
 
   completeInspection(id: number, c: InspectionCompleteRequest): Observable<Inspection> {
