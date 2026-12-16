@@ -1,6 +1,5 @@
 <div class="page-head">
   <h1 class="icon-title"><app-icon name="gauge"></app-icon>Management Dashboard — Fleet Readiness</h1>
-  <p>Charts computed live from the fleet, defects, work orders, inspections and programs. Click a chart, a bar or a card to see its records.</p>
 </div>
 <div class="list-actions">
   <app-help-button [formCode]="'REPORTS'"></app-help-button>
@@ -9,248 +8,50 @@
 <div *ngIf="loading" class="loading">Loading...</div>
 <div *ngIf="error" class="error">{{ error }}</div>
 
-<div *ngIf="summary && !loading && !error">
-  <div class="kpi-grid">
-    <div class="kpi-card clickable" (click)="openDetail('kpi', 'ready')" title="Click to see the records">
-      <div class="kpi-head"><span class="kpi-title">Ready</span><span class="kpi-menu">⋮</span></div>
-      <div class="kpi-num kpi-num--good">{{ summary.readyAssets }}</div>
-      <div class="kpi-cap">Airworthy of {{ summary.totalAssets }} aircraft</div>
-      <span class="kpi-expand">›</span>
-    </div>
-    <div class="kpi-card clickable" [class.attention]="summary.groundedAssets > 0" (click)="openDetail('kpi', 'grounded')" title="Click to see the records">
-      <div class="kpi-head"><span class="kpi-title">Grounded</span><span class="kpi-menu">⋮</span></div>
-      <div class="kpi-num" [class.kpi-num--bad]="summary.groundedAssets > 0">{{ summary.groundedAssets }}</div>
-      <div class="kpi-cap">Aircraft grounded</div>
-      <span class="kpi-expand">›</span>
-    </div>
-    <div class="kpi-card clickable" [class.attention]="summary.inMaintenanceAssets > 0" (click)="openDetail('kpi', 'inMaintenance')" title="Click to see the records">
-      <div class="kpi-head"><span class="kpi-title">In Maintenance</span><span class="kpi-menu">⋮</span></div>
-      <div class="kpi-num">{{ summary.inMaintenanceAssets }}</div>
-      <div class="kpi-cap">Aircraft in maintenance</div>
-      <span class="kpi-expand">›</span>
-    </div>
-    <div class="kpi-card clickable" [class.attention]="summary.openDefects > 0" (click)="openDetail('kpi', 'openDefects')" title="Click to see the records">
-      <div class="kpi-head"><span class="kpi-title">Open Defects</span><span class="kpi-menu">⋮</span></div>
-      <div class="kpi-num" [class.kpi-num--bad]="summary.openDefects > 0">{{ summary.openDefects }}</div>
-      <div class="kpi-cap">OPEN + IN_PROGRESS defects</div>
-      <span class="kpi-expand">›</span>
-    </div>
-    <div class="kpi-card clickable" [class.attention]="summary.dueInspections > 0" (click)="openDetail('kpi', 'dueInspections')" title="Click to see the records">
-      <div class="kpi-head"><span class="kpi-title">Due Inspections</span><span class="kpi-menu">⋮</span></div>
-      <div class="kpi-num" [class.kpi-num--bad]="summary.dueInspections > 0">{{ summary.dueInspections }}</div>
-      <div class="kpi-cap">DUE + OVERDUE inspections</div>
-      <span class="kpi-expand">›</span>
-    </div>
-    <div class="kpi-card clickable" [class.attention]="summary.openWorkOrders > 0" (click)="openDetail('kpi', 'openWorkOrders')" title="Click to see the records">
-      <div class="kpi-head"><span class="kpi-title">Open Work Orders</span><span class="kpi-menu">⋮</span></div>
-      <div class="kpi-num">{{ summary.openWorkOrders }}</div>
-      <div class="kpi-cap">Work orders not yet closed</div>
-      <span class="kpi-expand">›</span>
-    </div>
+<div *ngIf="summary && !loading && !error" class="card">
+  <div class="list-actions" *ngIf="dashForce">
+    <button type="button" (click)="dashBack()">Back</button>
+    <span>{{ dashForce.name }}<span *ngIf="dashBranch"> › {{ dashBranch.name }}</span><span *ngIf="dashProvince"> › {{ dashProvince.name }}</span></span>
   </div>
 
-  <div class="card">
-    <h2>Readiness Chart — Ready / Grounded</h2>
-    <div class="drill-bar clickable" (click)="openDetail('fleetStatus', 'AIRWORTHY')">
-      <span class="drill-label">Ready</span>
-      <span class="drill-track"><span class="drill-fill" [style.width.%]="barWidth(summary.readyAssets, summary.totalAssets)"></span></span>
-      <strong>{{ summary.readyAssets }}</strong>
-    </div>
-    <div class="drill-bar clickable" (click)="openDetail('fleetStatus', 'GROUNDED')">
-      <span class="drill-label">Grounded</span>
-      <span class="drill-track"><span class="drill-fill drill-fill-bad" [style.width.%]="barWidth(summary.groundedAssets, summary.totalAssets)"></span></span>
-      <strong>{{ summary.groundedAssets }}</strong>
-    </div>
-    <div class="drill-bar clickable" (click)="openDetail('fleetStatus', 'IN_MAINTENANCE')">
-      <span class="drill-label">In Maintenance</span>
-      <span class="drill-track"><span class="drill-fill drill-fill-warn" [style.width.%]="barWidth(summary.inMaintenanceAssets, summary.totalAssets)"></span></span>
-      <strong>{{ summary.inMaintenanceAssets }}</strong>
-    </div>
-    <div class="drill-bar clickable" (click)="openDetail('fleetStatus', 'RETIRED')">
-      <span class="drill-label">Retired</span>
-      <span class="drill-track"><span class="drill-fill drill-fill-muted" [style.width.%]="barWidth(summary.retiredAssets, summary.totalAssets)"></span></span>
-      <strong>{{ summary.retiredAssets }}</strong>
-    </div>
+  <div *ngIf="!dashForce" class="hierarchy-grid">
+    <button type="button" class="hierarchy-option" *ngFor="let f of hierarchyReport" (click)="pickDashForce(f)">
+      <img class="force-logo" [src]="f.logo" [alt]="f.name">
+      <span>{{ f.name }}</span>
+      <strong>{{ f.count }}</strong>
+    </button>
   </div>
 
-  <div class="card">
-    <h2>Fleet Chart by Force</h2>
-    <div class="list-actions" *ngIf="chartForce">
-      <button type="button" (click)="chartBack()">Back</button>
-      <span>{{ chartForce.name }}<span *ngIf="chartType"> › {{ chartType.name }}</span></span>
-    </div>
-    <div *ngIf="!chartForce">
-      <div class="drill-bar clickable" *ngFor="let f of hierarchyReport" (click)="pickChartForce(f)">
-        <img class="drill-logo" [src]="f.logo" [alt]="f.name">
-        <span class="drill-label">{{ f.name }}</span>
-        <span class="drill-track"><span class="drill-fill" [style.width.%]="barWidth(f.count, chartMax)"></span></span>
-        <strong>{{ f.count }}</strong>
-      </div>
-    </div>
-    <div *ngIf="chartForce && !chartType">
-      <div class="drill-bar clickable" *ngFor="let t of chartForce.types" (click)="pickChartType(t)">
-        <span class="drill-label">{{ t.name }}</span>
-        <span class="drill-track"><span class="drill-fill" [style.width.%]="barWidth(t.count, chartMax)"></span></span>
-        <strong>{{ t.count }}</strong>
-      </div>
-    </div>
-    <div *ngIf="chartForce && chartType">
-      <div *ngFor="let b of chartType.branches">
-        <div class="drill-bar clickable" (click)="openHierarchyDetail(chartForce.name + ' — ' + b.name + ' — ' + chartType.name, b.items)">
-          <span class="drill-label">{{ b.name }}</span>
-          <span class="drill-track"><span class="drill-fill" [style.width.%]="barWidth(b.count, chartMax)"></span></span>
-          <strong>{{ b.count }}</strong>
-        </div>
-        <div class="drill-bar drill-sub clickable" *ngFor="let su of b.subs" (click)="openHierarchyDetail(chartForce.name + ' — ' + b.name + ' — ' + su.name + ' — ' + chartType.name, su.items)">
-          <span class="drill-label">{{ su.name }}</span>
-          <span class="drill-track"><span class="drill-fill drill-fill-sub" [style.width.%]="barWidth(su.count, chartMax)"></span></span>
-          <strong>{{ su.count }}</strong>
-        </div>
-      </div>
-    </div>
+  <div *ngIf="dashForce && !dashBranch" class="hierarchy-grid">
+    <button type="button" class="hierarchy-option" *ngFor="let b of dashForce.branches" (click)="pickDashBranch(b)">
+      <img class="force-logo" [src]="dashForce.logo" [alt]="b.name">
+      <span>{{ b.name }}</span>
+      <strong>{{ b.count }}</strong>
+    </button>
   </div>
 
-  <div class="card">
-    <h2>Fleet by Force, Branch and Sub-unit</h2>
-    <div class="hierarchy-report">
-      <div class="hierarchy-force" *ngFor="let f of hierarchyReport">
-        <div class="hierarchy-force-head">
-          <img class="force-logo" [src]="f.logo" [alt]="f.name">
-          <strong>{{ f.name }}</strong>
-          <span class="hierarchy-total clickable" (click)="openHierarchyDetail(f.name, f.items)" title="Click to see the records">{{ f.count }}</span>
-        </div>
-        <table>
-          <thead><tr><th>Branch</th><th>1st Battalion</th><th>2nd Battalion</th><th>Support Base</th><th>Total</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let b of f.branches">
-              <td>{{ b.name }}</td>
-              <td *ngFor="let su of b.subs" class="clickable" (click)="openHierarchyDetail(f.name + ' / ' + b.name + ' / ' + su.name, su.items)" title="Click to see the records">{{ su.count }}</td>
-              <td class="clickable" (click)="openHierarchyDetail(f.name + ' / ' + b.name, b.items)" title="Click to see the records"><strong>{{ b.count }}</strong></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <div *ngIf="dashBranch && !dashProvince" class="hierarchy-grid">
+    <button type="button" class="hierarchy-option" *ngFor="let p of dashProvinces" (click)="pickDashProvince(p)">
+      <span>{{ p.name }}</span>
+      <strong>{{ p.count }}</strong>
+    </button>
   </div>
 
-  <div class="charts-grid">
-    <div class="card chart-card">
-      <h2>Fleet by Status</h2>
-      <div *ngIf="hasData(summary.fleetByStatus); else noFleetStatus" class="donut-wrap">
-        <svg viewBox="0 0 200 200" width="180" height="180" role="img" aria-label="Fleet by status">
-          <g transform="rotate(-90 100 100)">
-            <circle cx="100" cy="100" r="70" fill="none" stroke="#eef2f5" stroke-width="28"></circle>
-            <circle *ngFor="let s of donutSlices(summary.fleetByStatus, fleetStatusColor)" cx="100" cy="100" r="70" fill="none" [attr.stroke]="s.color" stroke-width="28" [attr.stroke-dasharray]="s.dasharray" [attr.stroke-dashoffset]="s.dashoffset" class="clickable" (click)="openDetail('fleetStatus', s.label)"><title>{{ displayLabel(s.label) }} — {{ s.count }}</title></circle>
-          </g>
-          <text x="100" y="98" text-anchor="middle" class="donut-total">{{ summary.totalAssets }}</text>
-          <text x="100" y="118" text-anchor="middle" class="donut-caption">aircraft</text>
-        </svg>
-        <ul class="legend">
-          <li *ngFor="let s of donutSlices(summary.fleetByStatus, fleetStatusColor)" class="clickable" (click)="openDetail('fleetStatus', s.label)">
-            <span class="swatch" [style.background]="s.color"></span>
-            {{ displayLabel(s.label) }} — {{ s.count }} ({{ s.pct }}%)
-          </li>
-        </ul>
-      </div>
-      <ng-template #noFleetStatus><p class="empty">No data yet.</p></ng-template>
-    </div>
-
-    <div class="card chart-card">
-      <h2>Fleet by Type</h2>
-      <div *ngIf="hasData(summary.fleetByType); else noFleetType">
-        <svg viewBox="0 0 560 240" class="vbars" role="img" aria-label="Fleet by type">
-          <line x1="30" y1="200" x2="550" y2="200" stroke="#dfe6ec"></line>
-          <g *ngFor="let b of barItems(summary.fleetByType, typeColor)" class="clickable" (click)="openDetail('fleetType', b.label)"><title>{{ displayLabel(b.label) }} — {{ b.count }}</title>
-            <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [attr.fill]="b.color" rx="2"></rect>
-            <text [attr.x]="b.x + b.w / 2" [attr.y]="b.y - 6" text-anchor="middle" class="bar-value">{{ b.count }}</text>
-            <text [attr.x]="b.x + b.w / 2" y="216" text-anchor="end" class="bar-label" [attr.transform]="'rotate(-45 ' + (b.x + b.w / 2) + ' 216)'">{{ b.label }}</text>
-          </g>
-        </svg>
-      </div>
-      <ng-template #noFleetType><p class="empty">No data yet.</p></ng-template>
-    </div>
-
-    <div class="card chart-card">
-      <h2>Defects by Status</h2>
-      <div *ngIf="hasData(summary.defectsByStatus); else noDefectStatus" class="donut-wrap">
-        <svg viewBox="0 0 200 200" width="180" height="180" role="img" aria-label="Defects by status">
-          <g transform="rotate(-90 100 100)">
-            <circle cx="100" cy="100" r="70" fill="none" stroke="#eef2f5" stroke-width="28"></circle>
-            <circle *ngFor="let s of donutSlices(summary.defectsByStatus, defectStatusColor)" cx="100" cy="100" r="70" fill="none" [attr.stroke]="s.color" stroke-width="28" [attr.stroke-dasharray]="s.dasharray" [attr.stroke-dashoffset]="s.dashoffset" class="clickable" (click)="openDetail('defectStatus', s.label)"><title>{{ displayLabel(s.label) }} — {{ s.count }}</title></circle>
-          </g>
-          <text x="100" y="98" text-anchor="middle" class="donut-total">{{ totalOf(summary.defectsByStatus) }}</text>
-          <text x="100" y="118" text-anchor="middle" class="donut-caption">defects</text>
-        </svg>
-        <ul class="legend">
-          <li *ngFor="let s of donutSlices(summary.defectsByStatus, defectStatusColor)" class="clickable" (click)="openDetail('defectStatus', s.label)">
-            <span class="swatch" [style.background]="s.color"></span>
-            {{ displayLabel(s.label) }} — {{ s.count }} ({{ s.pct }}%)
-          </li>
-        </ul>
-      </div>
-      <ng-template #noDefectStatus><p class="empty">No data yet.</p></ng-template>
-    </div>
-
-    <div class="card chart-card">
-      <h2>Defects by Status Symbol</h2>
-      <div *ngIf="hasData(summary.defectsBySymbol); else noDefectSymbol">
-        <svg viewBox="0 0 560 240" class="vbars" role="img" aria-label="Defects by status symbol">
-          <line x1="30" y1="200" x2="550" y2="200" stroke="#dfe6ec"></line>
-          <g *ngFor="let b of barItems(summary.defectsBySymbol, symbolColor)" class="clickable" (click)="openDetail('defectSymbol', b.label)"><title>{{ displayLabel(b.label) }} — {{ b.count }}</title>
-            <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [attr.fill]="b.color" rx="2"></rect>
-            <text [attr.x]="b.x + b.w / 2" [attr.y]="b.y - 6" text-anchor="middle" class="bar-value">{{ b.count }}</text>
-            <text [attr.x]="b.x + b.w / 2" y="216" text-anchor="end" class="bar-label" [attr.transform]="'rotate(-45 ' + (b.x + b.w / 2) + ' 216)'">{{ displayLabel(b.label) }}</text>
-          </g>
-        </svg>
-        <p class="hint">X grounds the aircraft; Circled X flies with limits; Dash needs inspection; Diagonal is a known non-urgent fault.</p>
-      </div>
-      <ng-template #noDefectSymbol><p class="empty">No data yet.</p></ng-template>
-    </div>
-
-    <div class="card chart-card">
-      <h2>Top Fault Systems (ATA)</h2>
-      <div *ngIf="hasData(summary.topFaultSystems); else noFaultSystems">
-        <div class="hbar-row clickable" *ngFor="let c of summary.topFaultSystems" (click)="openDetail('faultSystem', c.label)" title="Click to see the records">
-          <span class="hbar-label">{{ c.label }}</span>
-          <span class="hbar-track"><span class="hbar-fill" [style.width.%]="c.count / maxOf(summary.topFaultSystems) * 100" style="background:#0e7490"></span></span>
-          <span class="hbar-count">{{ c.count }}</span>
-        </div>
-      </div>
-      <ng-template #noFaultSystems><p class="empty">No data yet.</p></ng-template>
-    </div>
-
-    <div class="card chart-card">
-      <h2>Work Orders by Status</h2>
-      <div *ngIf="hasData(summary.workOrdersByStatus); else noWorkOrders">
-        <svg viewBox="0 0 560 240" class="vbars" role="img" aria-label="Work orders by status">
-          <line x1="30" y1="200" x2="550" y2="200" stroke="#dfe6ec"></line>
-          <g *ngFor="let b of barItems(summary.workOrdersByStatus, workOrderColor)" class="clickable" (click)="openDetail('workOrderStatus', b.label)"><title>{{ displayLabel(b.label) }} — {{ b.count }}</title>
-            <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [attr.fill]="b.color" rx="2"></rect>
-            <text [attr.x]="b.x + b.w / 2" [attr.y]="b.y - 6" text-anchor="middle" class="bar-value">{{ b.count }}</text>
-            <text [attr.x]="b.x + b.w / 2" y="216" text-anchor="end" class="bar-label" [attr.transform]="'rotate(-45 ' + (b.x + b.w / 2) + ' 216)'">{{ displayLabel(b.label) }}</text>
-          </g>
-        </svg>
-      </div>
-      <ng-template #noWorkOrders><p class="empty">No data yet.</p></ng-template>
-    </div>
-
-    <div class="card chart-card">
-      <h2>Due — Inspections &amp; Programs</h2>
-      <table>
-        <tbody>
-          <tr class="clickable" (click)="openDetail('due', 'inspectionsDueSoon')" title="Click to see the records"><td>Inspections due soon (within 2 days)</td><td [class.due-bad]="summary.inspectionsDueSoon > 0">{{ summary.inspectionsDueSoon }}</td></tr>
-          <tr class="clickable" (click)="openDetail('due', 'inspectionsDue')" title="Click to see the records"><td>Inspections due</td><td [class.due-bad]="summary.inspectionsDue > 0">{{ summary.inspectionsDue }}</td></tr>
-          <tr class="clickable" (click)="openDetail('due', 'inspectionsOverdue')" title="Click to see the records"><td>Inspections overdue</td><td [class.due-bad]="summary.inspectionsOverdue > 0">{{ summary.inspectionsOverdue }}</td></tr>
-          <tr class="clickable" (click)="openDetail('due', 'programsDueSoon')" title="Click to see the records"><td>Programs due soon</td><td [class.due-bad]="summary.programsDueSoon > 0">{{ summary.programsDueSoon }}</td></tr>
-          <tr class="clickable" (click)="openDetail('due', 'programsOverdue')" title="Click to see the records"><td>Programs overdue</td><td [class.due-bad]="summary.programsOverdue > 0">{{ summary.programsOverdue }}</td></tr>
-        </tbody>
-      </table>
-      <p class="hint">Due inspections and programs transfer to Form 13 as Red X defects when the aircraft is opened.</p>
-    </div>
-  </div>
+  <table *ngIf="dashProvince">
+    <thead><tr><th>Type</th><th>Ready</th><th>Grounded</th><th>In Maintenance</th><th>Retired</th><th>Total</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let t of dashTypeStatus">
+        <td>{{ t.name }}</td>
+        <td class="clickable" (click)="openHierarchyDetail(dashProvince.name + ' — ' + t.name + ' — Ready', t.ready)">{{ t.ready.length }}</td>
+        <td class="clickable" (click)="openHierarchyDetail(dashProvince.name + ' — ' + t.name + ' — Grounded', t.grounded)">{{ t.grounded.length }}</td>
+        <td class="clickable" (click)="openHierarchyDetail(dashProvince.name + ' — ' + t.name + ' — In Maintenance', t.maintenance)">{{ t.maintenance.length }}</td>
+        <td class="clickable" (click)="openHierarchyDetail(dashProvince.name + ' — ' + t.name + ' — Retired', t.retired)">{{ t.retired.length }}</td>
+        <td><strong>{{ t.total }}</strong></td>
+      </tr>
+    </tbody>
+  </table>
 </div>
 
-<!-- Drill-down form: records behind the clicked chart number. -->
 <div *ngIf="detailOpen" class="modal-overlay" (click)="closeDetail()">
   <div class="modal-dialog detail-dialog" (click)="$event.stopPropagation()">
     <div class="modal-head">

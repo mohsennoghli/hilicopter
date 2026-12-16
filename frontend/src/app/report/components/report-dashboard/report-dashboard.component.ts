@@ -142,6 +142,51 @@ export class ReportDashboardComponent implements OnInit {
     }));
   }
 
+  /** Management dashboard drill: force logo -> branch logos -> provinces -> type status -> plates. */
+  dashForce: any = null;
+  dashBranch: any = null;
+  dashProvince: any = null;
+  private cityProvince: { [city: string]: string } = {
+    'Mehrabad Airport': 'Tehran', 'Isfahan': 'Isfahan', 'Kermanshah': 'Kermanshah',
+    'Shiraz': 'Fars', 'Masjed Soleyman': 'Khuzestan', 'Kerman': 'Kerman',
+    'Mashhad': 'Razavi Khorasan', 'Bandar Abbas': 'Hormozgan', 'Bushehr': 'Bushehr',
+    'Zahedan': 'Sistan and Baluchestan'
+  };
+  pickDashForce(f: any): void { this.dashForce = f; this.dashBranch = null; this.dashProvince = null; }
+  pickDashBranch(b: any): void { this.dashBranch = b; this.dashProvince = null; }
+  pickDashProvince(p: any): void { this.dashProvince = p; }
+  dashBack(): void {
+    if (this.dashProvince) { this.dashProvince = null; }
+    else if (this.dashBranch) { this.dashBranch = null; }
+    else { this.dashForce = null; }
+  }
+  get dashProvinces(): any[] {
+    if (!this.dashBranch) { return []; }
+    const byProv: { [k: string]: any } = {};
+    this.dashBranch.items.forEach((i: UnitItem) => {
+      const prov = this.cityProvince[i.location || ''] || i.location || '—';
+      const e = byProv[prov] = byProv[prov] || { name: prov, count: 0, items: [] as UnitItem[] };
+      e.count++; e.items.push(i);
+    });
+    return Object.keys(byProv).map(k => byProv[k]).sort((a, b) => b.count - a.count);
+  }
+  get dashTypeStatus(): any[] {
+    if (!this.dashProvince) { return []; }
+    const byType: { [k: string]: any } = {};
+    this.dashProvince.items.forEach((i: UnitItem) => {
+      const e = byType[i.type] = byType[i.type] || {
+        name: i.type, total: 0,
+        ready: [] as UnitItem[], grounded: [] as UnitItem[],
+        maintenance: [] as UnitItem[], retired: [] as UnitItem[] };
+      e.total++;
+      if (i.status === 'AIRWORTHY') { e.ready.push(i); }
+      else if (i.status === 'GROUNDED') { e.grounded.push(i); }
+      else if (i.status === 'IN_MAINTENANCE') { e.maintenance.push(i); }
+      else { e.retired.push(i); }
+    });
+    return Object.keys(byType).map(k => byType[k]).sort((a, b) => b.total - a.total);
+  }
+
   /** Overall chart drill-down: forces -> types -> branches/sub-units. */
   chartForce: any = null;
   chartType: any = null;
