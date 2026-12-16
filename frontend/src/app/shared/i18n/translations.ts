@@ -1034,6 +1034,7 @@ export const FA_TRANSLATIONS: { [key: string]: string } = {
   "Management Dashboard \u2014 Fleet Readiness": "داشبورد مدیریتی — آمادگی ناوگان",
   "Management Dashboard": "داشبورد مدیریتی",
   "Cause": "علت",
+  "Retired": "از رده خارج",
   "Readiness Chart \u2014 Ready / Grounded": "نمودار آمادگی — آماده / زمین‌گیر",
   "Fleet Chart by Force": "نمودار کلی ناوگان بر اساس نیرو",
   "Register Sub-assembly Part": "ثبت قطعه زیرمجموعه",

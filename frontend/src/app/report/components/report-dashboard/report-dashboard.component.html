@@ -66,6 +66,11 @@
       <span class="drill-track"><span class="drill-fill drill-fill-warn" [style.width.%]="barWidth(summary.inMaintenanceAssets, summary.totalAssets)"></span></span>
       <strong>{{ summary.inMaintenanceAssets }}</strong>
     </div>
+    <div class="drill-bar clickable" (click)="openDetail('fleetStatus', 'RETIRED')">
+      <span class="drill-label">Retired</span>
+      <span class="drill-track"><span class="drill-fill drill-fill-muted" [style.width.%]="barWidth(summary.retiredAssets, summary.totalAssets)"></span></span>
+      <strong>{{ summary.retiredAssets }}</strong>
+    </div>
   </div>
 
   <div class="card">

@@ -218,15 +218,14 @@ public class ReportServiceImpl implements ReportService {
                         "Next Maintenance Due"), rows);
     }
 
-    /** Why this aircraft is grounded: open grounding faults first. */
+    /** Why this aircraft is grounded: only its open grounding faults. */
     private String groundingCause(Asset a) {
-        List<Defect> open = defectRepository.findByAssetId(a.getId()).stream()
+        if (a.getStatus() != AssetStatus.GROUNDED) { return "—"; }
+        List<Defect> cause = defectRepository.findByAssetId(a.getId()).stream()
                 .filter(d -> d.getStatus() == DefectStatus.OPEN
                         || d.getStatus() == DefectStatus.IN_PROGRESS)
+                .filter(d -> Boolean.TRUE.equals(d.getGrounding()))
                 .toList();
-        List<Defect> grounding = open.stream()
-                .filter(d -> Boolean.TRUE.equals(d.getGrounding())).toList();
-        List<Defect> cause = grounding.isEmpty() ? open : grounding;
         if (cause.isEmpty()) { return "—"; }
         String titles = cause.stream().limit(3)
                 .map(d -> str(d.getTitle()) + " (ATA " + str(d.getAtaChapter()) + ")")

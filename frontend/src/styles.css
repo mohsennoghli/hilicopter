@@ -474,3 +474,4 @@ body.rtl .inline-form label input:not([type="checkbox"]), body.rtl .inline-form 
 
 .drill-fill-bad { background: #c0392b; }
 .drill-fill-warn { background: #e67e22; }
+.drill-fill-muted { background: #95a5a6; }
