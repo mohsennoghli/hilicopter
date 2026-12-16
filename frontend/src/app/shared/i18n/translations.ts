@@ -1031,6 +1031,7 @@ export const FA_TRANSLATIONS: { [key: string]: string } = {
   "VIEWER": "مشاهده‌گر",
   "Yes": "بله",
   "Yes — aircraft grounded": "بله — بالگرد زمین‌گیر است",
+  "Fleet Chart by Force": "نمودار کلی ناوگان بر اساس نیرو",
   "Register Sub-assembly Part": "ثبت قطعه زیرمجموعه",
   "Assemblies and Sub-assembly Parts": "مجموعه‌ها و قطعات زیرمجموعه",
   "Edit Part": "ویرایش قطعه",

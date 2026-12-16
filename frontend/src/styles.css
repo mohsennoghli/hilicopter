@@ -463,3 +463,11 @@ body.rtl .inline-form label input:not([type="checkbox"]), body.rtl .inline-form 
 .hierarchy-report { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
 .hierarchy-force-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin-bottom: 10px; }
 .hierarchy-total { font-size: 22px; font-weight: 700; }
+
+.drill-bar { display: flex; align-items: center; gap: 12px; padding: 8px 4px; }
+.drill-logo { height: 44px; width: auto; max-width: 56px; object-fit: contain; }
+.drill-label { min-width: 190px; font-weight: 600; }
+.drill-track { flex: 1; height: 22px; background: #eef2f5; border-radius: 6px; overflow: hidden; }
+.drill-fill { display: block; height: 100%; background: #1f7a4d; }
+.drill-fill-sub { background: #7fb069; }
+.drill-sub { margin-inline-start: 36px; }

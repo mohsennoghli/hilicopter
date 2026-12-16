@@ -121,8 +121,38 @@ export class ReportDashboardComponent implements OnInit {
         count: (b as any).nodes.reduce((a: number, n: any) => a + n.count, 0)
       })),
       items: f.branches.reduce((a: UnitItem[], b) => a.concat((b as any).nodes.reduce((x: UnitItem[], n: any) => x.concat(n.items), [] as UnitItem[])), [] as UnitItem[]),
+      types: (() => {
+        const byType: { [t: string]: any } = {};
+        f.branches.forEach(b => (b as any).nodes.forEach((n: any) => n.items.forEach((i: UnitItem) => {
+          const e = byType[i.type] = byType[i.type] || { name: i.type, count: 0, items: [] as UnitItem[], branches: {} as { [k: string]: any } };
+          e.count++; e.items.push(i);
+          const br = e.branches[b.name] = e.branches[b.name] || { name: b.name, count: 0, items: [] as UnitItem[], subs: {} as { [k: string]: any } };
+          br.count++; br.items.push(i);
+          const su = br.subs[n.sub] = br.subs[n.sub] || { name: n.sub, count: 0, items: [] as UnitItem[] };
+          su.count++; su.items.push(i);
+        })));
+        return Object.keys(byType).map(t => byType[t])
+          .map(e => ({ name: e.name, count: e.count, items: e.items,
+            branches: Object.keys(e.branches).map(k => e.branches[k])
+              .map(br => ({ name: br.name, count: br.count, items: br.items,
+                subs: Object.keys(br.subs).map(k => br.subs[k]) })) }))
+          .sort((a, b) => b.count - a.count);
+      })(),
       count: f.branches.reduce((a, b) => a + (b as any).nodes.reduce((x: number, n: any) => x + n.count, 0), 0)
     }));
+  }
+
+  /** Overall chart drill-down: forces -> types -> branches/sub-units. */
+  chartForce: any = null;
+  chartType: any = null;
+  pickChartForce(f: any): void { this.chartForce = f; this.chartType = null; }
+  pickChartType(t: any): void { this.chartType = t; }
+  chartBack(): void { if (this.chartType) { this.chartType = null; } else { this.chartForce = null; } }
+  barWidth(count: number, max: number): number { return max > 0 ? Math.max(2, Math.round(count * 100 / max)) : 0; }
+  get chartMax(): number {
+    const rows = !this.chartForce ? this.hierarchyReport
+      : !this.chartType ? this.chartForce.types : this.chartType.branches;
+    return rows.reduce((m: number, r: any) => Math.max(m, r.count), 0);
   }
 
   /** Click on a chart slice/bar, legend row, due row or KPI card. */

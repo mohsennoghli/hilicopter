@@ -50,6 +50,43 @@
   </div>
 
   <div class="card">
+    <h2>Fleet Chart by Force</h2>
+    <div class="list-actions" *ngIf="chartForce">
+      <button type="button" (click)="chartBack()">Back</button>
+      <span>{{ chartForce.name }}<span *ngIf="chartType"> › {{ chartType.name }}</span></span>
+    </div>
+    <div *ngIf="!chartForce">
+      <div class="drill-bar clickable" *ngFor="let f of hierarchyReport" (click)="pickChartForce(f)">
+        <img class="drill-logo" [src]="f.logo" [alt]="f.name">
+        <span class="drill-label">{{ f.name }}</span>
+        <span class="drill-track"><span class="drill-fill" [style.width.%]="barWidth(f.count, chartMax)"></span></span>
+        <strong>{{ f.count }}</strong>
+      </div>
+    </div>
+    <div *ngIf="chartForce && !chartType">
+      <div class="drill-bar clickable" *ngFor="let t of chartForce.types" (click)="pickChartType(t)">
+        <span class="drill-label">{{ t.name }}</span>
+        <span class="drill-track"><span class="drill-fill" [style.width.%]="barWidth(t.count, chartMax)"></span></span>
+        <strong>{{ t.count }}</strong>
+      </div>
+    </div>
+    <div *ngIf="chartForce && chartType">
+      <div *ngFor="let b of chartType.branches">
+        <div class="drill-bar clickable" (click)="openHierarchyDetail(chartForce.name + ' — ' + b.name + ' — ' + chartType.name, b.items)">
+          <span class="drill-label">{{ b.name }}</span>
+          <span class="drill-track"><span class="drill-fill" [style.width.%]="barWidth(b.count, chartMax)"></span></span>
+          <strong>{{ b.count }}</strong>
+        </div>
+        <div class="drill-bar drill-sub clickable" *ngFor="let su of b.subs" (click)="openHierarchyDetail(chartForce.name + ' — ' + b.name + ' — ' + su.name + ' — ' + chartType.name, su.items)">
+          <span class="drill-label">{{ su.name }}</span>
+          <span class="drill-track"><span class="drill-fill drill-fill-sub" [style.width.%]="barWidth(su.count, chartMax)"></span></span>
+          <strong>{{ su.count }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
     <h2>Fleet by Force, Branch and Sub-unit</h2>
     <div class="hierarchy-report">
       <div class="hierarchy-force" *ngFor="let f of hierarchyReport">
