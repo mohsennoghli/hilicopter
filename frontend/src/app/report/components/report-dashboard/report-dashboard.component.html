@@ -1,5 +1,5 @@
 <div class="page-head">
-  <h1 class="icon-title"><app-icon name="gauge"></app-icon>Reports — Fleet Readiness</h1>
+  <h1 class="icon-title"><app-icon name="gauge"></app-icon>Management Dashboard — Fleet Readiness</h1>
   <p>Charts computed live from the fleet, defects, work orders, inspections and programs. Click a chart, a bar or a card to see its records.</p>
 </div>
 <div class="list-actions">
@@ -46,6 +46,25 @@
       <div class="kpi-num">{{ summary.openWorkOrders }}</div>
       <div class="kpi-cap">Work orders not yet closed</div>
       <span class="kpi-expand">›</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Readiness Chart — Ready / Grounded</h2>
+    <div class="drill-bar clickable" (click)="openDetail('fleetStatus', 'AIRWORTHY')">
+      <span class="drill-label">Ready</span>
+      <span class="drill-track"><span class="drill-fill" [style.width.%]="barWidth(summary.readyAssets, summary.totalAssets)"></span></span>
+      <strong>{{ summary.readyAssets }}</strong>
+    </div>
+    <div class="drill-bar clickable" (click)="openDetail('fleetStatus', 'GROUNDED')">
+      <span class="drill-label">Grounded</span>
+      <span class="drill-track"><span class="drill-fill drill-fill-bad" [style.width.%]="barWidth(summary.groundedAssets, summary.totalAssets)"></span></span>
+      <strong>{{ summary.groundedAssets }}</strong>
+    </div>
+    <div class="drill-bar clickable" (click)="openDetail('fleetStatus', 'IN_MAINTENANCE')">
+      <span class="drill-label">In Maintenance</span>
+      <span class="drill-track"><span class="drill-fill drill-fill-warn" [style.width.%]="barWidth(summary.inMaintenanceAssets, summary.totalAssets)"></span></span>
+      <strong>{{ summary.inMaintenanceAssets }}</strong>
     </div>
   </div>
 

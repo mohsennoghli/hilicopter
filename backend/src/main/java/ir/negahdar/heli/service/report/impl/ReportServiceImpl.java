@@ -209,13 +209,29 @@ public class ReportServiceImpl implements ReportService {
         for (Asset a : assets) {
             rows.add(new ReportDetailDto.Row(
                     List.of(str(a.getCode()), str(a.getType()), str(a.getSerialNumber()),
-                            str(a.getStatus()), str(a.getTotalHours()),
+                            str(a.getStatus()), groundingCause(a), str(a.getTotalHours()),
                             str(a.getNextMaintenanceDue())),
                     "/unit-items/" + a.getId()));
         }
         return new ReportDetailDto(title, assets.size(),
-                List.of("Code", "Type", "Serial", "Status", "Total Hours",
+                List.of("Code", "Type", "Serial", "Status", "Cause", "Total Hours",
                         "Next Maintenance Due"), rows);
+    }
+
+    /** Why this aircraft is grounded: open grounding faults first. */
+    private String groundingCause(Asset a) {
+        List<Defect> open = defectRepository.findByAssetId(a.getId()).stream()
+                .filter(d -> d.getStatus() == DefectStatus.OPEN
+                        || d.getStatus() == DefectStatus.IN_PROGRESS)
+                .toList();
+        List<Defect> grounding = open.stream()
+                .filter(d -> Boolean.TRUE.equals(d.getGrounding())).toList();
+        List<Defect> cause = grounding.isEmpty() ? open : grounding;
+        if (cause.isEmpty()) { return "—"; }
+        String titles = cause.stream().limit(3)
+                .map(d -> str(d.getTitle()) + " (ATA " + str(d.getAtaChapter()) + ")")
+                .reduce((x, y) -> x + "؛ " + y).orElse("—");
+        return cause.size() > 3 ? titles + " +" + (cause.size() - 3) : titles;
     }
 
     private ReportDetailDto defectDetail(String title, List<Defect> defects) {

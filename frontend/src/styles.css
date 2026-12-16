@@ -471,3 +471,6 @@ body.rtl .inline-form label input:not([type="checkbox"]), body.rtl .inline-form 
 .drill-fill { display: block; height: 100%; background: #1f7a4d; }
 .drill-fill-sub { background: #7fb069; }
 .drill-sub { margin-inline-start: 36px; }
+
+.drill-fill-bad { background: #c0392b; }
+.drill-fill-warn { background: #e67e22; }
