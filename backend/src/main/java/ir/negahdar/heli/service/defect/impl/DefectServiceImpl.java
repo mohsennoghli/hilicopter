@@ -14,6 +14,10 @@ import ir.negahdar.heli.model.defect.DefectDto;
 import ir.negahdar.heli.model.defect.DefectRequest;
 import ir.negahdar.heli.model.defect.DefectSourceType;
 import ir.negahdar.heli.model.defect.DefectStatus;
+import ir.negahdar.heli.model.defect.DefectSymbolHistory;
+import ir.negahdar.heli.model.defect.DefectSymbolHistoryDto;
+import ir.negahdar.heli.model.defect.SymbolEventSource;
+import ir.negahdar.heli.model.defect.SymbolEventType;
 import ir.negahdar.heli.model.defect.DeferRequest;
 import ir.negahdar.heli.model.defect.DeferredFault;
 import ir.negahdar.heli.model.defect.DeferredFaultDto;
@@ -33,6 +37,7 @@ import ir.negahdar.heli.model.defect.TiFinding;
 import ir.negahdar.heli.model.defect.TiFindingDto;
 import ir.negahdar.heli.model.defect.TiFindingRequest;
 import ir.negahdar.heli.repository.defect.DefectRepository;
+import ir.negahdar.heli.repository.defect.DefectSymbolHistoryRepository;
 import ir.negahdar.heli.repository.defect.DeferredFaultRepository;
 import ir.negahdar.heli.repository.defect.Form13RecordRepository;
 import ir.negahdar.heli.repository.defect.RecurringDefectRepository;
@@ -41,7 +46,9 @@ import ir.negahdar.heli.repository.defect.TiFindingRepository;
 import ir.negahdar.heli.service.defect.DefectService;
 import ir.negahdar.heli.model.asset.Asset;
 import ir.negahdar.heli.service.asset.AssetService;
+import ir.negahdar.heli.model.workorder.WorkOrder;
 import ir.negahdar.heli.model.workorder.WorkOrderDto;
+import ir.negahdar.heli.model.workorder.WorkOrderStatus;
 import ir.negahdar.heli.service.workorder.WorkOrderService;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -57,6 +64,7 @@ import ir.negahdar.heli.service.defect.Form13Service;
 public class DefectServiceImpl implements DefectService {
 
     private final DefectRepository defectRepository;
+    private final DefectSymbolHistoryRepository symbolHistoryRepository;
     private final RecurringDefectRepository recurringDefectRepository;
     private final RelatedActionRepository relatedActionRepository;
     private final TiFindingRepository tiFindingRepository;
@@ -67,6 +75,7 @@ public class DefectServiceImpl implements DefectService {
     private final WorkOrderService workOrderService;
 
     public DefectServiceImpl(DefectRepository defectRepository,
+                             DefectSymbolHistoryRepository symbolHistoryRepository,
                              RecurringDefectRepository recurringDefectRepository,
                              RelatedActionRepository relatedActionRepository,
                              TiFindingRepository tiFindingRepository,
@@ -76,6 +85,7 @@ public class DefectServiceImpl implements DefectService {
                              ComponentService componentService,
                              WorkOrderService workOrderService) {
         this.defectRepository = defectRepository;
+        this.symbolHistoryRepository = symbolHistoryRepository;
         this.recurringDefectRepository = recurringDefectRepository;
         this.relatedActionRepository = relatedActionRepository;
         this.tiFindingRepository = tiFindingRepository;
@@ -140,12 +150,21 @@ public class DefectServiceImpl implements DefectService {
         defect.setForm13(openForm13For(defect.getAsset()));
         defect.setCreatedAt(LocalDateTime.now());
         Defect saved = defectRepository.save(defect);
-        // Phase E (CH-28): count repetitions and, on the 3rd occurrence,
-        // flag the fault recurring and transfer it to form -14.
-        checkRecurringAndAutoTransfer(saved);
-        // The auto-transfer above may have moved the fault to IN_14; return
-        // the fault as it now stands.
-        return toDto(defectRepository.findById(saved.getId()).orElse(saved));
+        // Form 13 stage 1: the create-time symbol is the first history
+        // event. A due-transfer defect (source set) is marked as coming
+        // from the due engine, never as a technical-inspector assignment.
+        boolean fromDueEngine = saved.getSourceType() != null;
+        recordSymbolHistory(saved, SymbolEventType.INITIAL, null, saved.getStatusSymbol(),
+                saved.getReportedBy(), fromDueEngine ? "SYSTEM" : "REPORTER",
+                fromDueEngine ? SymbolEventSource.DUE_ENGINE : SymbolEventSource.MANUAL_REPORT,
+                null, null);
+        // Repetition counting is reporting-only: the same-title automatic
+        // transfer to -14 is disabled (Form 13 stage 1) because repetition
+        // is defined by tracing the same defect's registration/transfer
+        // chain, not by same-title occurrences. Manual transfer to -14
+        // and its symbol rules are unchanged.
+        checkRecurring(saved);
+        return toDto(saved);
     }
 
     @Override
@@ -345,10 +364,57 @@ public class DefectServiceImpl implements DefectService {
         if (defect.getStatus() == DefectStatus.CLOSED || defect.getStatus() == DefectStatus.CARRIED_FORWARD) {
             throw new InvalidStateException("Symbol cannot be assigned to a CLOSED or CARRIED_FORWARD fault: " + id);
         }
-        defect.setStatusSymbol(request.symbol());
+        applySymbolChange(defect, request.symbol(), SymbolEventType.ASSIGN,
+                request.tiPid(), "TECHNICAL_INSPECTOR",
+                SymbolEventSource.TECHNICAL_INSPECTOR, null, null);
         defect.setSymbolAssignedBy(request.tiPid());
         defect.setSymbolAssignedDate(request.date() == null ? LocalDate.now() : request.date());
         return toDto(defectRepository.save(defect));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DefectSymbolHistoryDto> listSymbolHistory(Long defectId) {
+        findDefect(defectId);
+        return symbolHistoryRepository.findByDefectIdOrderByCreatedAtAscIdAsc(defectId)
+                .stream().map(DefectSymbolHistoryDto::from).toList();
+    }
+
+    /**
+     * The single point through which a defect's status symbol changes
+     * (Form 13 stage 1): sets the symbol and writes the history row in
+     * the same transaction. No other code path may overwrite the symbol.
+     * Actor name/role are recorded as given; there is no authentication
+     * or access control yet, and no authority is derived from them.
+     */
+    private void applySymbolChange(Defect defect, StatusSymbol newSymbol,
+                                   SymbolEventType eventType, String actorName,
+                                   String actorRole, SymbolEventSource source,
+                                   String reason, Long sourceDefectId) {
+        StatusSymbol previous = defect.getStatusSymbol();
+        defect.setStatusSymbol(newSymbol);
+        recordSymbolHistory(defect, eventType, previous, newSymbol,
+                actorName, actorRole, source, reason, sourceDefectId);
+    }
+
+    private void recordSymbolHistory(Defect defect, SymbolEventType eventType,
+                                     StatusSymbol fromSymbol, StatusSymbol toSymbol,
+                                     String actorName, String actorRole,
+                                     SymbolEventSource source, String reason,
+                                     Long sourceDefectId) {
+        DefectSymbolHistory history = new DefectSymbolHistory();
+        history.setDefect(defect);
+        history.setEventType(eventType);
+        history.setFromSymbol(fromSymbol);
+        history.setToSymbol(toSymbol);
+        history.setActorName(actorName);
+        history.setActorRole(actorRole);
+        // actorUserId stays null until authentication exists.
+        history.setSource(source);
+        history.setReason(reason);
+        history.setSourceDefectId(sourceDefectId);
+        history.setCreatedAt(LocalDateTime.now());
+        symbolHistoryRepository.save(history);
     }
 
     @Override
@@ -426,26 +492,16 @@ public class DefectServiceImpl implements DefectService {
                 ? DeferredReasonType.INSPECTION : DeferredReasonType.FAULT;
     }
 
-    /** CH-26/CH-30: only a non-grounding Red - or Red / fault may go to -14. */
-    private boolean isTransferableToFourteen(Defect defect) {
-        return !Boolean.TRUE.equals(defect.getGrounding())
-                && (defect.getStatusSymbol() == StatusSymbol.DASH
-                || defect.getStatusSymbol() == StatusSymbol.DIAGONAL);
-    }
-
     /**
-     * Phase E (CH-28): automatic 3-times detection. The matching rule is
-     * exact: same asset + same title (the failure mode) + same ATA chapter,
-     * counted over every -13 fault row for that asset — the count includes
-     * the fault just created. The recurring row is created on the first
-     * occurrence and updated on every later one (occurrenceCount follows
-     * the count, isRecurring turns true at 3). On exactly the 3rd
-     * occurrence the fault is automatically transferred to -14 — but only
-     * when it is transferable (non-grounding Red - / Red /); an X,
-     * circled X or grounding 3rd occurrence is only flagged recurring,
-     * never auto-transferred.
+     * Same-title repetition counting, REPORTING ONLY (Form 13 stage 1).
+     * The count (same asset + same title + same ATA chapter, including
+     * the fault just created) still maintains the recurring-defect row
+     * and its flag at 3 occurrences, but it no longer transfers anything
+     * to form -14 automatically: repetition for the -14 rule is defined
+     * by tracing the same defect's registration/transfer chain, which is
+     * a later stage. Manual transfer to -14 is unchanged.
      */
-    private void checkRecurringAndAutoTransfer(Defect defect) {
+    private void checkRecurring(Defect defect) {
         long occurrences = defectRepository.countByAssetIdAndTitleAndAtaChapter(
                 defect.getAsset().getId(), defect.getTitle(), defect.getAtaChapter());
         RecurringDefect row = recurringDefectRepository
@@ -466,14 +522,6 @@ public class DefectServiceImpl implements DefectService {
         row.setOccurrenceCount((int) occurrences);
         row.setRecurring(occurrences >= 3);
         recurringDefectRepository.save(row);
-        if (occurrences == 3 && isTransferableToFourteen(defect)
-                && (defect.getStatus() == DefectStatus.OPEN
-                || defect.getStatus() == DefectStatus.IN_PROGRESS)) {
-            transferToFourteen(defect,
-                    "Automatic transfer: same fault reported 3 times (Form -14).",
-                    "System (3-times rule)", LocalDate.now().plusDays(30),
-                    "System (3-times rule)", null);
-        }
     }
 
     @Override
@@ -496,6 +544,11 @@ public class DefectServiceImpl implements DefectService {
         Defect next = copyForReEntry(defect);
         next.setForm13(nextForm13ForCarryForward(defect));
         Defect savedNext = defectRepository.save(next);
+        // The carried fault keeps the exact same symbol; the transfer
+        // itself is recorded on its timeline, pointing at the origin.
+        recordSymbolHistory(savedNext, SymbolEventType.CARRY_FORWARD,
+                defect.getStatusSymbol(), savedNext.getStatusSymbol(),
+                null, null, SymbolEventSource.CARRY_FORWARD, reason, defect.getId());
         defect.setStatus(DefectStatus.CARRIED_FORWARD);
         defect.setCarriedForwardTo(savedNext);
         defectRepository.save(defect);
@@ -518,6 +571,9 @@ public class DefectServiceImpl implements DefectService {
         // open -13 of the asset (auto-created when none is open).
         next.setForm13(openForm13For(next.getAsset()));
         next = defectRepository.save(next);
+        recordSymbolHistory(next, SymbolEventType.RE_ENTER,
+                original.getStatusSymbol(), next.getStatusSymbol(),
+                null, null, SymbolEventSource.RE_ENTRY_FROM_14, note, original.getId());
         deferred.setStatus(DeferredFaultStatus.RE_ENTERED);
         deferred.setReEnteredFault(next);
         // CH-29: the fault returns to -13 today.
@@ -532,6 +588,13 @@ public class DefectServiceImpl implements DefectService {
      * Copy a fault for re-entry (carry-forward or -14-1 re-entry): all of the
      * Fault Information Block, Part I, travels to the new block; Part II
      * (correcting information) does not — the new fault is open work.
+     *
+     * Corrected carry-forward rule (Form 13, 2026-12-18): carry-forward is
+     * based on the fault being unresolved, never on its symbol. A grounding
+     * Red X fault carries forward exactly like any other unresolved fault,
+     * keeping its symbol, description, grounding/limitation state and its
+     * open work order; the transfer neither corrects the fault nor makes
+     * the aircraft free to fly, and the symbol is never auto-downgraded.
      */
     private Defect copyForReEntry(Defect source) {
         Defect next = new Defect();
@@ -541,7 +604,16 @@ public class DefectServiceImpl implements DefectService {
         next.setDescription(source.getDescription());
         next.setAtaChapter(source.getAtaChapter());
         next.setStatusSymbol(source.getStatusSymbol());
-        next.setStatus(DefectStatus.OPEN);
+        // An open work order travels with the fault and the fault stays
+        // IN_PROGRESS; a completed/verified/cancelled order is history
+        // and is not re-linked, so a fresh order can be issued later.
+        WorkOrder workOrder = source.getWorkOrder();
+        boolean openWorkOrder = workOrder != null
+                && workOrder.getStatus() != WorkOrderStatus.COMPLETED
+                && workOrder.getStatus() != WorkOrderStatus.VERIFIED
+                && workOrder.getStatus() != WorkOrderStatus.CANCELLED;
+        next.setWorkOrder(openWorkOrder ? workOrder : null);
+        next.setStatus(openWorkOrder ? DefectStatus.IN_PROGRESS : DefectStatus.OPEN);
         next.setReportedBy(source.getReportedBy());
         next.setFlightHoursAtReport(source.getFlightHoursAtReport());
         next.setFlightCyclesAtReport(source.getFlightCyclesAtReport());
@@ -556,6 +628,12 @@ public class DefectServiceImpl implements DefectService {
         next.setTimeDiscovered(source.getTimeDiscovered());
         next.setCorrosionFlag(source.getCorrosionFlag());
         next.setGrounding(source.getGrounding());
+        // Symbol provenance and transfer source travel too, so the carried
+        // fault does not lose who assigned its symbol or where it came from.
+        next.setSymbolAssignedBy(source.getSymbolAssignedBy());
+        next.setSymbolAssignedDate(source.getSymbolAssignedDate());
+        next.setSourceType(source.getSourceType());
+        next.setSourceId(source.getSourceId());
         next.setCreatedAt(LocalDateTime.now());
         return next;
     }

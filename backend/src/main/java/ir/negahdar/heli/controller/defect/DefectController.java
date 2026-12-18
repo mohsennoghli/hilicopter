@@ -7,6 +7,7 @@ import ir.negahdar.heli.model.defect.DefectDetailDto;
 import ir.negahdar.heli.model.defect.DefectDto;
 import ir.negahdar.heli.model.defect.DefectRequest;
 import ir.negahdar.heli.model.defect.DefectStatus;
+import ir.negahdar.heli.model.defect.DefectSymbolHistoryDto;
 import ir.negahdar.heli.model.defect.DeferRequest;
 import ir.negahdar.heli.model.defect.DeferredFaultDto;
 import ir.negahdar.heli.model.defect.MostSeriousDto;
@@ -124,6 +125,12 @@ public class DefectController {
     public DefectDto assignSymbol(@PathVariable Long id,
                                   @Valid @RequestBody SymbolAssignmentRequest request) {
         return defectService.assignSymbol(id, request);
+    }
+
+    /** Form 13 stage 1: symbol-change history (timeline) of one fault. */
+    @GetMapping("/{id}/symbol-history")
+    public List<DefectSymbolHistoryDto> symbolHistory(@PathVariable Long id) {
+        return defectService.listSymbolHistory(id);
     }
 
     /** Phase D (CH-24): convert the fault into a work order (DRAFT, auto-numbered WO-XXXX). */

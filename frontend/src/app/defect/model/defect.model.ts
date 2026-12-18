@@ -120,6 +120,22 @@ export interface DeferredFault {
   reasonType?: string;
 }
 
+/** Form 13 stage 1: one recorded status-symbol event on a defect. */
+export interface DefectSymbolHistory {
+  id: number;
+  defectId: number;
+  eventType: string;
+  fromSymbol: string;
+  toSymbol: string;
+  actorName: string;
+  actorRole: string;
+  source: string;
+  reason: string;
+  flightRecordId: number;
+  sourceDefectId: number;
+  createdAt: string;
+}
+
 export interface DefectDetail {
   defect: Defect;
   relatedActions: RelatedAction[];

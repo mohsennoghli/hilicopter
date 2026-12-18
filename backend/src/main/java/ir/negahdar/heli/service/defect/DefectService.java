@@ -9,6 +9,7 @@ import ir.negahdar.heli.model.defect.DefectDetailDto;
 import ir.negahdar.heli.model.defect.DefectDto;
 import ir.negahdar.heli.model.defect.DefectRequest;
 import ir.negahdar.heli.model.defect.DefectStatus;
+import ir.negahdar.heli.model.defect.DefectSymbolHistoryDto;
 import ir.negahdar.heli.model.defect.DeferRequest;
 import ir.negahdar.heli.model.defect.DeferredFaultDto;
 import ir.negahdar.heli.model.defect.MostSeriousDto;
@@ -85,6 +86,9 @@ public interface DefectService {
      * or the X / circled X defer/correct rules.
      */
     DefectDto assignSymbol(Long id, SymbolAssignmentRequest request);
+
+    /** Symbol-change timeline of one defect, oldest event first (Form 13 stage 1). */
+    List<DefectSymbolHistoryDto> listSymbolHistory(Long defectId);
 
     /**
      * Phase D (CH-24): convert a fault into a work order. The order is

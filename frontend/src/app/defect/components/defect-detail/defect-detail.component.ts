@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { DefectDetail, RelatedAction, TiFinding } from '../../model/defect.model';
+import { DefectDetail, DefectSymbolHistory, RelatedAction, TiFinding } from '../../model/defect.model';
 import { DefectService } from '../../service/defect.service';
 
 @Component({
@@ -11,6 +11,7 @@ import { DefectService } from '../../service/defect.service';
 })
 export class DefectDetailComponent implements OnInit {
   detail: DefectDetail | null = null;
+  symbolHistory: DefectSymbolHistory[] = [];
   loading = false;
   error = '';
   notice = '';
@@ -73,6 +74,10 @@ export class DefectDetailComponent implements OnInit {
     this.defectService.getDefect(id).subscribe(
       d => { this.detail = d; this.symbolForm.symbol = d.defect.statusSymbol || 'DASH'; this.loading = false; },
       () => { this.error = 'Failed to load defect.'; this.loading = false; }
+    );
+    this.defectService.getSymbolHistory(id).subscribe(
+      h => { this.symbolHistory = h; },
+      () => { this.symbolHistory = []; }
     );
   }
 

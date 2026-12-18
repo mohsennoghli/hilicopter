@@ -64,6 +64,23 @@
   <p *ngIf="!isOpen" class="empty">Symbol assignment is closed for this fault (status {{ d.status }}).</p>
 </div>
 
+<div *ngIf="detail" class="card">
+  <h2 class="icon-title"><app-icon name="file-text"></app-icon>Symbol History</h2>
+  <p>Every status-symbol assignment or change on this fault, oldest first. A carried-forward fault keeps its symbol; the transfer is recorded here, pointing at the origin fault.</p>
+  <table *ngIf="symbolHistory.length">
+    <thead><tr><th>When</th><th>Event</th><th>From</th><th>To</th><th>Actor</th><th>Role</th><th>Source</th><th>Reason</th><th>Origin Fault</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let h of symbolHistory">
+        <td>{{ h.createdAt }}</td><td>{{ h.eventType }}</td>
+        <td>{{ h.fromSymbol || '—' }}</td><td><strong>{{ h.toSymbol }}</strong></td>
+        <td>{{ h.actorName }}</td><td>{{ h.actorRole }}</td><td>{{ h.source }}</td>
+        <td>{{ h.reason }}</td><td>{{ h.sourceDefectId ? ('#' + h.sourceDefectId) : '' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="!symbolHistory.length" class="empty">No symbol history recorded yet.</p>
+</div>
+
 <div *ngIf="detail && isOpen" class="card">
   <h2 class="icon-title"><app-icon name="wrench"></app-icon>Work Order</h2>
   <p *ngIf="d.workOrderId">This fault already has work order {{ d.workOrderNumber || ('#' + d.workOrderId) }}.</p>
@@ -184,7 +201,7 @@
   </form>
 
   <h3>3) Carry Forward (“CF”)</h3>
-  <p>The defect is closed with a “CF” symbol and all of its data is re-opened on a new -13-1 fault.</p>
+  <p>An unresolved defect is carried to the next -13 with all of its data, whatever its symbol: a grounding Red X fault keeps its symbol, grounding state and open work order. Carrying forward neither corrects the fault nor frees the aircraft to fly.</p>
   <form class="inline-form" (ngSubmit)="saveCarryForward()">
     <label>Reason <input type="text" [(ngModel)]="carryForm.reason" name="cfReason"></label>
     <label>Carried From Date <input type="date" [(ngModel)]="carryForm.carriedFromDate" name="cfDate"></label>

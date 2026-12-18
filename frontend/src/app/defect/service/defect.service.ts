@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Defect, DefectDetail, DefectRequest, DeferredFault, Form13Record, MostSerious, RecurringDefect, RelatedAction, TiFinding } from '../model/defect.model';
+import { Defect, DefectDetail, DefectRequest, DefectSymbolHistory, DeferredFault, Form13Record, MostSerious, RecurringDefect, RelatedAction, TiFinding } from '../model/defect.model';
 import { WorkOrder } from '../../work-order/model/work-order.model';
 
 /**
@@ -67,6 +67,11 @@ export class DefectService {
 
   assignDefectSymbol(id: number, s: { symbol: string; tiPid: string; date?: string }): Observable<Defect> {
     return this.http.patch<Defect>(`${this.base}/defects/${id}/symbol`, s);
+  }
+
+  /** Form 13 stage 1: symbol-change timeline of one defect, oldest first. */
+  getSymbolHistory(defectId: number): Observable<DefectSymbolHistory[]> {
+    return this.http.get<DefectSymbolHistory[]>(`${this.base}/defects/${defectId}/symbol-history`);
   }
 
 /** Phase D (CH-24): convert a defect into a work order (DRAFT, auto-numbered WO-XXXX). */
