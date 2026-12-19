@@ -14,5 +14,6 @@ public record ActivityCardDto(
         ActivityCardSource source,
         LocalDate createdDate,
         String applicableTypes,
+        String aircraftType,
         String sourceRef) {
 }

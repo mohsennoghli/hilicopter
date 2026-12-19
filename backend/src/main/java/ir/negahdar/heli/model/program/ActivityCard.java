@@ -57,6 +57,13 @@ public class ActivityCard {
     private String applicableTypes;
 
     /**
+     * Aircraft type this card belongs to. Each type has many activity
+     * cards; a card belongs to one type.
+     */
+    @Column(length = 50, name = "aircraft_type")
+    private String aircraftType;
+
+    /**
      * Source traceability: document, section, page, item, phase, system,
      * interval, source type, fidelity and lineage note, as one text.
      */
@@ -154,4 +161,7 @@ public class ActivityCard {
         this.sourceRef = sourceRef;
     }
 
+
+    public String getAircraftType() { return aircraftType; }
+    public void setAircraftType(String aircraftType) { this.aircraftType = aircraftType; }
 }

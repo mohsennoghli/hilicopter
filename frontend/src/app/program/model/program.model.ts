@@ -41,6 +41,7 @@ export interface ActivityCard {
   estManHours: number;
   source: string;
   createdDate: string;
+  aircraftType: string;
 }
 
 export interface AdSbRecord {

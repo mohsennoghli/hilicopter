@@ -23,6 +23,12 @@ export class ActivityCardListComponent implements OnInit {
   form: Partial<ActivityCard> = this.emptyForm();
 
   sources = ['AMP', 'OEM_MANUAL', 'AD', 'SB', 'OPERATOR'];
+  types = ['Bell 214A', 'AH-1J', 'CH-47C', 'AB-206', 'Bell 212', 'AB-205',
+    'Mi-17', 'Mi-171', 'Shahed 285', 'Shahed 278', 'SH-3D', 'RH-53D', 'Mi-24', 'Mi-28NE'];
+  typeFilter = '';
+  get filteredCards(): ActivityCard[] {
+    return this.typeFilter ? this.cards.filter(c => c.aircraftType === this.typeFilter) : this.cards;
+  }
 
   constructor(private programService: ProgramService) { }
 
@@ -40,7 +46,7 @@ export class ActivityCardListComponent implements OnInit {
 
   /** Current page of the activity cards grid. */
   get pagedCards(): ActivityCard[] {
-    return this.cards.slice((this.page - 1) * this.pageSize, this.page * this.pageSize);
+    return this.filteredCards.slice((this.page - 1) * this.pageSize, this.page * this.pageSize);
   }
 
   onPageChange(p: number): void { this.page = p; }
@@ -48,7 +54,7 @@ export class ActivityCardListComponent implements OnInit {
   onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; }
 
   emptyForm(): Partial<ActivityCard> {
-    return { taskNumber: '', ataChapter: '', title: '', description: '', reference: '', estManHours: null, source: 'AMP' };
+    return { taskNumber: '', ataChapter: '', title: '', description: '', reference: '', estManHours: null, source: 'AMP', aircraftType: 'Bell 214A' };
   }
 
   startCreate(): void {

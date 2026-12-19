@@ -1031,6 +1031,8 @@ export const FA_TRANSLATIONS: { [key: string]: string } = {
   "VIEWER": "مشاهده‌گر",
   "Yes": "بله",
   "Yes — aircraft grounded": "بله — بالگرد زمین‌گیر است",
+  "All Types": "همه تایپ‌ها",
+  "Aircraft Type": "تایپ پرنده",
   "Management Dashboard \u2014 Fleet Readiness": "داشبورد مدیریتی — آمادگی ناوگان",
   "Management Dashboard": "داشبورد مدیریتی",
   "Cause": "علت",

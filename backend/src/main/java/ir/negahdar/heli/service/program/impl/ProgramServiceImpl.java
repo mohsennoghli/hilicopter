@@ -165,6 +165,7 @@ public class ProgramServiceImpl implements ProgramService {
         card.setReference(request.reference());
         card.setEstManHours(request.estManHours());
         card.setSource(request.source());
+        card.setAircraftType(request.aircraftType());
     }
 
     @Override
@@ -438,6 +439,6 @@ public class ProgramServiceImpl implements ProgramService {
         return new ActivityCardDto(c.getId(), c.getTaskNumber(), c.getAtaChapter(),
                 c.getTitle(), c.getDescription(), c.getReference(),
                 c.getEstManHours(), c.getSource(), c.getCreatedDate(),
-                c.getApplicableTypes(), c.getSourceRef());
+                c.getApplicableTypes(), c.getAircraftType(), c.getSourceRef());
     }
 }

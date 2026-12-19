@@ -14,5 +14,6 @@ public record ActivityCardRequest(
         String reference,
         BigDecimal estManHours,
         @NotNull ActivityCardSource source,
+        @Size(max = 50) String aircraftType,
         LocalDate createdDate) {
 }
