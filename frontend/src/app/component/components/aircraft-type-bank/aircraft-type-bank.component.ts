@@ -66,12 +66,14 @@ export class AircraftTypeBankComponent implements OnInit {
   }
 
   emptyTypeForm(): Partial<AircraftType> {
-    return { code: '', name: '' };
+    return { code: '', name: '', manufacturer: '', role: '', engineCount: null, description: '' };
   }
 
   startEditType(t: AircraftType): void {
     this.editingTypeId = t.id;
-    this.typeForm = { code: t.code, name: t.name };
+    this.typeForm = { code: t.code, name: t.name,
+      manufacturer: t.manufacturer || '', role: t.role || '',
+      engineCount: t.engineCount, description: t.description || '' };
     this.error = ''; this.saved = '';
   }
 
@@ -104,12 +106,14 @@ export class AircraftTypeBankComponent implements OnInit {
 
   emptyCatalogForm(): Partial<PartCatalogItem> {
     return { aircraftTypeCode: this.selectedTypeCode, partNumber: '', nomenclature: '',
-             manufacturer: '', lifeLimitHours: null, lifeLimitCycles: null };
+             manufacturer: '', lifeLimitHours: null, lifeLimitCycles: null,
+             assemblyName: '', position: '' };
   }
 
   startEditCatalog(i: PartCatalogItem): void {
     this.editingCatalogId = i.id;
-    this.catalogForm = { ...i, manufacturer: i.manufacturer || '' };
+    this.catalogForm = { ...i, manufacturer: i.manufacturer || '',
+      assemblyName: i.assemblyName || '', position: i.position || '' };
     this.error = ''; this.saved = '';
   }
 
@@ -121,7 +125,9 @@ export class AircraftTypeBankComponent implements OnInit {
   saveCatalog(): void {
     this.error = ''; this.saved = '';
     const payload = { ...this.catalogForm, aircraftTypeCode: this.selectedTypeCode,
-                      manufacturer: this.catalogForm.manufacturer || null };
+                      manufacturer: this.catalogForm.manufacturer || null,
+                      assemblyName: this.catalogForm.assemblyName || null,
+                      position: this.catalogForm.position || null };
     const req = this.editingCatalogId != null
       ? this.componentService.updatePartCatalogItem(this.editingCatalogId, payload)
       : this.componentService.createPartCatalogItem(payload);

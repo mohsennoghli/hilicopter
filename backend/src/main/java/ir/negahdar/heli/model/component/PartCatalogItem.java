@@ -43,6 +43,13 @@ public class PartCatalogItem {
     @Column(name = "life_limit_cycles")
     private Integer lifeLimitCycles;
 
+    /** Parent assembly the part belongs to (e.g. Main Rotor). */
+    @Column(length = 200, name = "assembly_name")
+    private String assemblyName;
+
+    @Column(length = 100)
+    private String position;
+
     public PartCatalogItem() {
     }
 
@@ -60,4 +67,8 @@ public class PartCatalogItem {
     public void setLifeLimitHours(BigDecimal lifeLimitHours) { this.lifeLimitHours = lifeLimitHours; }
     public Integer getLifeLimitCycles() { return lifeLimitCycles; }
     public void setLifeLimitCycles(Integer lifeLimitCycles) { this.lifeLimitCycles = lifeLimitCycles; }
+    public String getAssemblyName() { return assemblyName; }
+    public void setAssemblyName(String assemblyName) { this.assemblyName = assemblyName; }
+    public String getPosition() { return position; }
+    public void setPosition(String position) { this.position = position; }
 }

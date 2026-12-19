@@ -86,6 +86,10 @@ public class PartCatalogServiceImpl implements PartCatalogService {
                 });
     }
 
+    private String blankToNull(String v) {
+        return v == null || v.isBlank() ? null : v.trim();
+    }
+
     private void apply(PartCatalogItem item, PartCatalogItemRequest request) {
         item.setAircraftTypeCode(request.aircraftTypeCode().trim());
         item.setPartNumber(request.partNumber().trim());
@@ -94,6 +98,8 @@ public class PartCatalogServiceImpl implements PartCatalogService {
                 || request.manufacturer().isBlank() ? null : request.manufacturer().trim());
         item.setLifeLimitHours(request.lifeLimitHours());
         item.setLifeLimitCycles(request.lifeLimitCycles());
+        item.setAssemblyName(blankToNull(request.assemblyName()));
+        item.setPosition(blankToNull(request.position()));
     }
 
     private PartCatalogItemDto toDto(PartCatalogItem i) {
@@ -101,6 +107,7 @@ public class PartCatalogServiceImpl implements PartCatalogService {
                 .map(AircraftType::getName).orElse(null);
         return new PartCatalogItemDto(i.getId(), i.getAircraftTypeCode(), typeName,
                 i.getPartNumber(), i.getNomenclature(), i.getManufacturer(),
-                i.getLifeLimitHours(), i.getLifeLimitCycles());
+                i.getLifeLimitHours(), i.getLifeLimitCycles(),
+                i.getAssemblyName(), i.getPosition());
     }
 }

@@ -12,5 +12,7 @@ public record PartCatalogItemRequest(
         @NotBlank @Size(max = 200) String nomenclature,
         @Size(max = 100) String manufacturer,
         BigDecimal lifeLimitHours,
-        Integer lifeLimitCycles) {
+        Integer lifeLimitCycles,
+        @Size(max = 200) String assemblyName,
+        @Size(max = 100) String position) {
 }

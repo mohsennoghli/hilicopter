@@ -15,6 +15,18 @@
   <label>Type Name *
     <input type="text" [(ngModel)]="typeForm.name" name="typeName" required>
   </label>
+  <label>Manufacturer
+    <input type="text" [(ngModel)]="typeForm.manufacturer" name="typeManufacturer">
+  </label>
+  <label>Role
+    <input type="text" [(ngModel)]="typeForm.role" name="typeRole">
+  </label>
+  <label>Engine Count
+    <input type="number" min="1" max="4" [(ngModel)]="typeForm.engineCount" name="typeEngineCount">
+  </label>
+  <label>Description
+    <input type="text" [(ngModel)]="typeForm.description" name="typeDescription">
+  </label>
   <div class="form-actions">
     <button type="submit">{{ editingTypeId ? 'Save' : 'Add Type' }}</button>
     <button type="button" *ngIf="editingTypeId" (click)="cancelType()">Cancel</button>
@@ -23,12 +35,16 @@
 
 <table *ngIf="!loading">
   <thead>
-    <tr><th>Modreska Code</th><th>Type Name</th><th></th></tr>
+    <tr><th>Modreska Code</th><th>Type Name</th><th>Manufacturer</th><th>Role</th><th>Engine Count</th><th>Description</th><th></th></tr>
   </thead>
   <tbody>
     <tr *ngFor="let t of types">
       <td>{{ t.code }}</td>
       <td>{{ t.name }}</td>
+      <td>{{ t.manufacturer }}</td>
+      <td>{{ t.role }}</td>
+      <td>{{ t.engineCount }}</td>
+      <td>{{ t.description }}</td>
       <td>
         <button (click)="startEditType(t)">Edit</button>
         <button (click)="deleteType(t)">Delete</button>
@@ -60,6 +76,12 @@
   <label>Life Limit (Cycles)
     <input type="number" min="0" [(ngModel)]="catalogForm.lifeLimitCycles" name="bankLimitCycles">
   </label>
+  <label>Parent Assembly
+    <input type="text" [(ngModel)]="catalogForm.assemblyName" name="bankAssemblyName">
+  </label>
+  <label>Position
+    <input type="text" [(ngModel)]="catalogForm.position" name="bankPosition">
+  </label>
   <div class="form-actions">
     <button type="submit">{{ editingCatalogId ? 'Save' : 'Add Part to Bank' }}</button>
     <button type="button" *ngIf="editingCatalogId" (click)="cancelCatalog()">Cancel</button>
@@ -68,13 +90,15 @@
 
 <table *ngIf="!loading">
   <thead>
-    <tr><th>Part Number</th><th>Nomenclature</th><th>Manufacturer</th><th>Life Limit (Hours)</th><th>Life Limit (Cycles)</th><th></th></tr>
+    <tr><th>Part Number</th><th>Nomenclature</th><th>Manufacturer</th><th>Parent Assembly</th><th>Position</th><th>Life Limit (Hours)</th><th>Life Limit (Cycles)</th><th></th></tr>
   </thead>
   <tbody>
     <tr *ngFor="let i of catalog">
       <td>{{ i.partNumber }}</td>
       <td>{{ i.nomenclature }}</td>
       <td>{{ i.manufacturer }}</td>
+      <td>{{ i.assemblyName }}</td>
+      <td>{{ i.position }}</td>
       <td>{{ i.lifeLimitHours }}</td>
       <td>{{ i.lifeLimitCycles }}</td>
       <td>

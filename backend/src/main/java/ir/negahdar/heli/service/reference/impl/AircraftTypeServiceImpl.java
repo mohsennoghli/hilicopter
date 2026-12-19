@@ -89,9 +89,19 @@ public class AircraftTypeServiceImpl implements AircraftTypeService {
     private void apply(AircraftType type, AircraftTypeRequest request) {
         type.setCode(request.code().trim());
         type.setName(request.name().trim());
+        type.setManufacturer(blankToNull(request.manufacturer()));
+        type.setRole(blankToNull(request.role()));
+        type.setEngineCount(request.engineCount());
+        type.setDescription(blankToNull(request.description()));
+    }
+
+    private String blankToNull(String v) {
+        return v == null || v.isBlank() ? null : v.trim();
     }
 
     private AircraftTypeDto toDto(AircraftType t) {
-        return new AircraftTypeDto(t.getId(), t.getCode(), t.getName());
+        return new AircraftTypeDto(t.getId(), t.getCode(), t.getName(),
+                t.getManufacturer(), t.getRole(), t.getEngineCount(),
+                t.getDescription());
     }
 }

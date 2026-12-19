@@ -119,6 +119,10 @@ export interface AircraftType {
   id: number;
   code: string;
   name: string;
+  manufacturer: string;
+  role: string;
+  engineCount: number;
+  description: string;
 }
 
 /** One entry of the parts bank of an aircraft type. */
@@ -131,4 +135,6 @@ export interface PartCatalogItem {
   manufacturer: string;
   lifeLimitHours: number;
   lifeLimitCycles: number;
+  assemblyName: string;
+  position: string;
 }

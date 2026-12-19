@@ -1031,6 +1031,8 @@ export const FA_TRANSLATIONS: { [key: string]: string } = {
   "VIEWER": "مشاهده‌گر",
   "Yes": "بله",
   "Yes — aircraft grounded": "بله — بالگرد زمین‌گیر است",
+  "Engine Count": "تعداد موتور",
+  "Role": "نقش",
   "Failed to delete bank part.": "حذف قطعه بانک ناموفق بود.",
   "Failed to save bank part.": "ذخیره قطعه بانک ناموفق بود.",
   "Failed to delete aircraft type.": "حذف تایپ پرنده ناموفق بود.",

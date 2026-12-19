@@ -26,6 +26,19 @@ public class AircraftType {
     @Column(nullable = false, unique = true, length = 100)
     private String name;
 
+    @Column(length = 100)
+    private String manufacturer;
+
+    /** Role of the type: transport, attack, naval, training, ... */
+    @Column(length = 100)
+    private String role;
+
+    @Column(name = "engine_count")
+    private Integer engineCount;
+
+    @Column(length = 500)
+    private String description;
+
     public AircraftType() {
     }
 
@@ -35,4 +48,12 @@ public class AircraftType {
     public void setCode(String code) { this.code = code; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+    public String getManufacturer() { return manufacturer; }
+    public void setManufacturer(String manufacturer) { this.manufacturer = manufacturer; }
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+    public Integer getEngineCount() { return engineCount; }
+    public void setEngineCount(Integer engineCount) { this.engineCount = engineCount; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 }

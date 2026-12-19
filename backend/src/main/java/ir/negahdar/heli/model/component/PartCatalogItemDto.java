@@ -10,5 +10,7 @@ public record PartCatalogItemDto(
         String nomenclature,
         String manufacturer,
         BigDecimal lifeLimitHours,
-        Integer lifeLimitCycles) {
+        Integer lifeLimitCycles,
+        String assemblyName,
+        String position) {
 }
