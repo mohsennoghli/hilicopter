@@ -1,9 +1,16 @@
 spring:
+  # Default database is file-based H2 so the app runs with no
+  # PostgreSQL installed. PostgreSQL is kept for later in the
+  # "postgres" profile: --spring.profiles.active=postgres
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/heli_maintenance}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
-    driver-class-name: org.postgresql.Driver
+    url: jdbc:h2:file:${HELI_DATA_DIR:./data}/heli_maintenance;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: ${H2_CONSOLE_ENABLED:true}
+      path: /h2-console
   jpa:
     hibernate:
       ddl-auto: validate
