@@ -1,0 +1,87 @@
+<h1 class="icon-title"><app-icon name="layers"></app-icon>Aircraft Types &amp; Parts Bank</h1>
+<p>Each aircraft type is defined once for the whole system with its unique 10-digit Modreska code. The parts of a type are defined in its parts bank; a sub-assembly part attached to a helicopter is picked from this bank and given a unique serial number.</p>
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+<div *ngIf="saved" class="saved">{{ saved }}</div>
+
+<h2>Aircraft Types</h2>
+<form (ngSubmit)="saveType()" class="inline-form">
+  <label>Modreska Code *
+    <input type="text" [(ngModel)]="typeForm.code" name="typeCode" required
+           pattern="[0-9]{10}" maxlength="10" inputmode="numeric"
+           title="Modreska code must be exactly 10 digits">
+  </label>
+  <label>Type Name *
+    <input type="text" [(ngModel)]="typeForm.name" name="typeName" required>
+  </label>
+  <div class="form-actions">
+    <button type="submit">{{ editingTypeId ? 'Save' : 'Add Type' }}</button>
+    <button type="button" *ngIf="editingTypeId" (click)="cancelType()">Cancel</button>
+  </div>
+</form>
+
+<table *ngIf="!loading">
+  <thead>
+    <tr><th>Modreska Code</th><th>Type Name</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let t of types">
+      <td>{{ t.code }}</td>
+      <td>{{ t.name }}</td>
+      <td>
+        <button (click)="startEditType(t)">Edit</button>
+        <button (click)="deleteType(t)">Delete</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Parts Bank</h2>
+<label>Aircraft Type
+  <select [(ngModel)]="selectedTypeCode" name="bankType" (ngModelChange)="onTypeSelect()">
+    <option *ngFor="let t of types" [value]="t.code">{{ t.name }} — {{ t.code }}</option>
+  </select>
+</label>
+
+<form (ngSubmit)="saveCatalog()" class="inline-form">
+  <label>Part Number *
+    <input type="text" [(ngModel)]="catalogForm.partNumber" name="bankPartNumber" required>
+  </label>
+  <label>Nomenclature *
+    <input type="text" [(ngModel)]="catalogForm.nomenclature" name="bankNomenclature" required>
+  </label>
+  <label>Manufacturer
+    <input type="text" [(ngModel)]="catalogForm.manufacturer" name="bankManufacturer">
+  </label>
+  <label>Life Limit (Hours)
+    <input type="number" step="0.1" min="0" [(ngModel)]="catalogForm.lifeLimitHours" name="bankLimitHours">
+  </label>
+  <label>Life Limit (Cycles)
+    <input type="number" min="0" [(ngModel)]="catalogForm.lifeLimitCycles" name="bankLimitCycles">
+  </label>
+  <div class="form-actions">
+    <button type="submit">{{ editingCatalogId ? 'Save' : 'Add Part to Bank' }}</button>
+    <button type="button" *ngIf="editingCatalogId" (click)="cancelCatalog()">Cancel</button>
+  </div>
+</form>
+
+<table *ngIf="!loading">
+  <thead>
+    <tr><th>Part Number</th><th>Nomenclature</th><th>Manufacturer</th><th>Life Limit (Hours)</th><th>Life Limit (Cycles)</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let i of catalog">
+      <td>{{ i.partNumber }}</td>
+      <td>{{ i.nomenclature }}</td>
+      <td>{{ i.manufacturer }}</td>
+      <td>{{ i.lifeLimitHours }}</td>
+      <td>{{ i.lifeLimitCycles }}</td>
+      <td>
+        <button (click)="startEditCatalog(i)">Edit</button>
+        <button (click)="deleteCatalog(i)">Delete</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p *ngIf="!loading && catalog.length === 0" class="empty">No parts in the bank for this type.</p>

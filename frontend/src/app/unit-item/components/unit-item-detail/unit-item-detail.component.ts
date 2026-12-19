@@ -6,7 +6,7 @@ import { Defect, DefectRequest, Form13Record, MostSerious, RecurringDefect } fro
 import { TestRecord, WorkOrder } from '../../../work-order/model/work-order.model';
 import { ActivityCard, AdSbRecord, Inspection, InspectionCompleteRequest, InspectionItem, InspectionUpdateRequest, MaintenanceProgram, Modification, ProgramRequest, Reference } from '../../../program/model/program.model';
 import { DueTransferResult, EndDayResult, FlightRecord, FlightRecordRequest, FlightRecordUpdateRequest } from '../../../flight/model/flight.model';
-import { AssemblyRequest, Cannibalization, CannibalizationRequest, CarryForward, LifeExtension, PartItem, PartRequest } from '../../../component/model/component.model';
+import { AssemblyRequest, Cannibalization, CannibalizationRequest, CarryForward, LifeExtension, PartCatalogItem, PartItem, PartRequest } from '../../../component/model/component.model';
 import { UnitItemService } from '../../service/unit-item.service';
 import { DefectService } from '../../../defect/service/defect.service';
 import { WorkOrderService } from '../../../work-order/service/work-order.service';
@@ -102,6 +102,10 @@ export class UnitItemDetailComponent implements OnInit {
   /** Save error of the register-part form; shown inside the modal only. */
   partError = '';
   partForm: Partial<PartRequest> = this.emptyPartForm();
+  /** Parts bank entries of this helicopter's type, for picking a part. */
+  partCatalog: PartCatalogItem[] = [];
+  /** Chosen bank entry id; null means manual entry. */
+  selectedCatalogId: number | null = null;
   /** Id of the part being edited; null while registering a new part. */
   editingPartId: number | null = null;
   /** True while the assembly form is open as a modal dialog. */
@@ -810,12 +814,16 @@ export class UnitItemDetailComponent implements OnInit {
   startCreatePart(): void {
     this.editingPartId = null;
     this.partForm = this.emptyPartForm();
+    this.selectedCatalogId = null;
+    this.loadPartCatalog();
     this.partError = '';
     this.partModalOpen = true;
   }
 
   startEditPart(p: PartItem): void {
     this.editingPartId = p.id;
+    this.selectedCatalogId = null;
+    this.loadPartCatalog();
     this.partForm = {
       assemblyId: p.assemblyId != null ? p.assemblyId : null,
       partNumber: p.partNumber, serialNumber: p.serialNumber,
@@ -837,6 +845,27 @@ export class UnitItemDetailComponent implements OnInit {
       () => this.reloadParts(),
       err => { this.partError = (err && err.error && err.error.message) || 'Failed to delete part.'; }
     );
+  }
+
+  /** Load the parts bank of this helicopter's type. */
+  loadPartCatalog(): void {
+    if (this.item == null) { this.partCatalog = []; return; }
+    this.componentService.getPartCatalog(undefined, this.item.type).subscribe(
+      list => this.partCatalog = list,
+      () => this.partCatalog = []
+    );
+  }
+
+  /** Picking a bank part fills number/name/manufacturer/life limits;
+   *  the unique serial is still entered by hand. */
+  onCatalogPick(): void {
+    const entry = this.partCatalog.find(i => i.id === this.selectedCatalogId);
+    if (!entry) { return; }
+    this.partForm.partNumber = entry.partNumber;
+    this.partForm.nomenclature = entry.nomenclature;
+    this.partForm.manufacturer = entry.manufacturer || '';
+    this.partForm.lifeLimitHours = entry.lifeLimitHours;
+    this.partForm.lifeLimitCycles = entry.lifeLimitCycles;
   }
 
   cancelPart(): void {

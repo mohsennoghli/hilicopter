@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AssemblyRequest, Cannibalization, CannibalizationRequest, CarryForward, LifeExtension, PartItem, PartRequest } from '../model/component.model';
+import { AircraftType, AssemblyRequest, Cannibalization, CannibalizationRequest, CarryForward, LifeExtension, PartCatalogItem, PartItem, PartRequest } from '../model/component.model';
 import { Assembly } from '../../unit-item/model/unit-item.model';
 
 /**
@@ -70,6 +70,41 @@ export class ComponentService {
     if (partId != null) { params = params.set('partId', String(partId)); }
     if (assetId != null) { params = params.set('assetId', String(assetId)); }
     return this.http.get<LifeExtension[]>(`${this.base}/life-extensions`, { params });
+  }
+
+  getAircraftTypes(): Observable<AircraftType[]> {
+    return this.http.get<AircraftType[]>(`${this.base}/aircraft-types`);
+  }
+
+  createAircraftType(t: Partial<AircraftType>): Observable<AircraftType> {
+    return this.http.post<AircraftType>(`${this.base}/aircraft-types`, t);
+  }
+
+  updateAircraftType(id: number, t: Partial<AircraftType>): Observable<AircraftType> {
+    return this.http.put<AircraftType>(`${this.base}/aircraft-types/${id}`, t);
+  }
+
+  deleteAircraftType(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/aircraft-types/${id}`);
+  }
+
+  getPartCatalog(typeCode?: string, typeName?: string): Observable<PartCatalogItem[]> {
+    let params = new HttpParams();
+    if (typeCode) { params = params.set('typeCode', typeCode); }
+    if (typeName) { params = params.set('typeName', typeName); }
+    return this.http.get<PartCatalogItem[]>(`${this.base}/part-catalog`, { params });
+  }
+
+  createPartCatalogItem(i: Partial<PartCatalogItem>): Observable<PartCatalogItem> {
+    return this.http.post<PartCatalogItem>(`${this.base}/part-catalog`, i);
+  }
+
+  updatePartCatalogItem(id: number, i: Partial<PartCatalogItem>): Observable<PartCatalogItem> {
+    return this.http.put<PartCatalogItem>(`${this.base}/part-catalog/${id}`, i);
+  }
+
+  deletePartCatalogItem(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/part-catalog/${id}`);
   }
 
   createLifeExtension(e: Partial<LifeExtension>): Observable<LifeExtension> {

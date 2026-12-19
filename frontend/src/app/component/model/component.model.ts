@@ -113,3 +113,22 @@ export interface CarryForward {
   status: string;
   createdDate: string;
 }
+
+/** Aircraft type defined once system-wide; code is the 10-digit Modreska code. */
+export interface AircraftType {
+  id: number;
+  code: string;
+  name: string;
+}
+
+/** One entry of the parts bank of an aircraft type. */
+export interface PartCatalogItem {
+  id: number;
+  aircraftTypeCode: string;
+  aircraftTypeName: string;
+  partNumber: string;
+  nomenclature: string;
+  manufacturer: string;
+  lifeLimitHours: number;
+  lifeLimitCycles: number;
+}

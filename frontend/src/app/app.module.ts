@@ -19,6 +19,7 @@ import { ActivityCardListComponent } from './program/components/activity-card-li
 import { DirectiveListComponent } from './program/components/directive-list/directive-list.component';
 import { TestRecordListComponent } from './work-order/components/test-record-list/test-record-list.component';
 import { LifeExtensionListComponent } from './component/components/life-extension-list/life-extension-list.component';
+import { AircraftTypeBankComponent } from './component/components/aircraft-type-bank/aircraft-type-bank.component';
 import { ReferenceListComponent } from './program/components/reference-list/reference-list.component';
 import { StandardFailureListComponent } from './program/components/standard-failure-list/standard-failure-list.component';
 import { ExplodedViewFigureListComponent } from './program/components/exploded-view-figure-list/exploded-view-figure-list.component';
@@ -43,6 +44,7 @@ const routes: Routes = [
   { path: 'work-orders/:id', component: WorkOrderDetailComponent },
   { path: 'work-orders', component: WorkOrderListComponent },
   { path: 'activity-cards', component: ActivityCardListComponent },
+  { path: 'aircraft-types', component: AircraftTypeBankComponent },
   { path: 'directives', component: DirectiveListComponent },
   { path: 'test-records', component: TestRecordListComponent },
   { path: 'life-extensions', component: LifeExtensionListComponent },
@@ -75,6 +77,7 @@ const routes: Routes = [
     DirectiveListComponent,
     TestRecordListComponent,
     LifeExtensionListComponent,
+    AircraftTypeBankComponent,
     ReferenceListComponent,
     StandardFailureListComponent,
     ExplodedViewFigureListComponent,

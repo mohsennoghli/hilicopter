@@ -651,6 +651,12 @@
             <option *ngFor="let a of flatAssemblies" [ngValue]="a.id">{{ a.label }}</option>
           </select>
         </label>
+        <label>Pick from Parts Bank
+          <select [(ngModel)]="selectedCatalogId" name="partCatalogPick" (ngModelChange)="onCatalogPick()">
+            <option [ngValue]="null">— Manual entry —</option>
+            <option *ngFor="let i of partCatalog" [ngValue]="i.id">{{ i.partNumber }} — {{ i.nomenclature }}</option>
+          </select>
+        </label>
         <label>Part Number *
           <input type="text" [(ngModel)]="partForm.partNumber" name="partNumber" required>
         </label>
