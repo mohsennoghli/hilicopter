@@ -11,6 +11,12 @@ import java.util.Set;
  * examples; the set above is the same rule applied to all 14 types.
  * The frontend does NOT duplicate this list — it derives twin-engine from
  * the engines rows (two rows means twin).
+ *
+ * This list is only the fallback: the engine count of the type in the
+ * central aircraft-types registry decides first (2 or more means
+ * twin-engine), so a newly defined twin-engine type gets two engines
+ * without a code change. This set covers a type that is missing from
+ * the registry or has no engine count recorded there.
  */
 public final class TwinEngineTypes {
 

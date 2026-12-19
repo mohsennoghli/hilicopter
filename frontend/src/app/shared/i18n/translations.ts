@@ -1049,7 +1049,9 @@ export const FA_TRANSLATIONS: { [key: string]: string } = {
   "Add Part to Bank": "افزودن قطعه به بانک",
   "Add Type": "افزودن تایپ",
   "Type Name": "نام تایپ",
+  "Type Name *": "نام تایپ *",
   "Modreska Code": "کد مدرسکا",
+  "Modreska Code *": "کد مدرسکا *",
   "Parts Bank": "بانک قطعات",
   "Aircraft Types": "تایپ‌های پرنده",
   "Aircraft Types & Parts Bank": "تایپ‌های پرنده و بانک قطعات",
@@ -1163,6 +1165,18 @@ export const FA_TRANSLATIONS: { [key: string]: string } = {
 };
 
 export const FA_PHRASES: Array<[string, string]> = [
+  ["Aircraft type is not defined in the aircraft types registry:", "تایپ پرنده در رجیستری تایپ‌های پرنده تعریف نشده است:"],
+  ["Aircraft type has inspection templates and cannot be deleted:", "این تایپ پرنده قالب بازرسی دارد و قابل حذف نیست:"],
+  ["Aircraft type has activity cards and cannot be deleted:", "این تایپ پرنده کارت فعالیت دارد و قابل حذف نیست:"],
+  ["Aircraft type has parts in the bank and cannot be deleted:", "این تایپ پرنده در بانک قطعات دارد و قابل حذف نیست:"],
+  ["Aircraft type has helicopters and cannot be deleted:", "این تایپ پرنده بالگرد دارد و قابل حذف نیست:"],
+  ["Part number already exists in the bank for this type:", "شماره قطعه قبلاً در بانک این تایپ وجود دارد:"],
+  ["Aircraft type name must be at most 50 characters", "نام تایپ پرنده باید حداکثر ۵۰ نویسه باشد"],
+  ["Aircraft type (Modreska code) not found:", "تایپ پرنده (کد مدرسکا) یافت نشد:"],
+  ["Aircraft type name already exists:", "نام تایپ پرنده قبلاً وجود دارد:"],
+  ["Modreska code already exists:", "کد مدرسکا قبلاً وجود دارد:"],
+  ["Aircraft type not found:", "تایپ پرنده یافت نشد:"],
+  ["Part catalog item not found:", "قطعه بانک یافت نشد:"],
   [") is no longer installed on the donor aircraft", ") دیگر روی بالگرد دهنده نصب نیست"],
   ["; it cannot be removed for", "؛ برای این جابه‌جایی قابل جداسازی نیست:"],
   [") is still installed on an aircraft; it must be REMOVED before it can be installed for", ") هنوز روی یک بالگرد نصب است؛ قبل از نصب برای این جابه‌جایی باید جدا شود:"],

@@ -13,7 +13,7 @@
            title="Modreska code must be exactly 10 digits">
   </label>
   <label>Type Name *
-    <input type="text" [(ngModel)]="typeForm.name" name="typeName" required>
+    <input type="text" [(ngModel)]="typeForm.name" name="typeName" required maxlength="50">
   </label>
   <label>Manufacturer
     <input type="text" [(ngModel)]="typeForm.manufacturer" name="typeManufacturer">
@@ -46,8 +46,10 @@
       <td>{{ t.engineCount }}</td>
       <td>{{ t.description }}</td>
       <td>
-        <button (click)="startEditType(t)">Edit</button>
-        <button (click)="deleteType(t)">Delete</button>
+        <span class="row-actions">
+          <button (click)="startEditType(t)">Edit</button>
+          <button (click)="deleteType(t)">Delete</button>
+        </span>
       </td>
     </tr>
   </tbody>
@@ -102,8 +104,10 @@
       <td>{{ i.lifeLimitHours }}</td>
       <td>{{ i.lifeLimitCycles }}</td>
       <td>
-        <button (click)="startEditCatalog(i)">Edit</button>
-        <button (click)="deleteCatalog(i)">Delete</button>
+        <span class="row-actions">
+          <button (click)="startEditCatalog(i)">Edit</button>
+          <button (click)="deleteCatalog(i)">Delete</button>
+        </span>
       </td>
     </tr>
   </tbody>

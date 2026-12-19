@@ -43,7 +43,8 @@ export class AircraftTypeBankComponent implements OnInit {
       list => {
         this.types = list;
         this.loading = false;
-        if (!this.selectedTypeCode && list.length > 0) {
+        if (list.length > 0
+            && !list.some(t => t.code === this.selectedTypeCode)) {
           this.selectedTypeCode = list[0].code;
         }
         this.loadCatalog();
@@ -84,11 +85,23 @@ export class AircraftTypeBankComponent implements OnInit {
 
   saveType(): void {
     this.error = ''; this.saved = '';
+    const editing = this.types.find(t => t.id === this.editingTypeId);
+    const previousCode = editing ? editing.code : '';
     const req = this.editingTypeId != null
       ? this.componentService.updateAircraftType(this.editingTypeId, this.typeForm)
       : this.componentService.createAircraftType(this.typeForm);
     req.subscribe(
-      () => { this.saved = 'Aircraft type saved.'; this.cancelType(); this.loadTypes(); },
+      savedType => {
+        this.saved = 'Aircraft type saved.';
+        // A Modreska code change carries the parts bank with it:
+        // keep showing the bank of the same type under its new code.
+        if (previousCode && this.selectedTypeCode === previousCode
+            && savedType && savedType.code) {
+          this.selectedTypeCode = savedType.code;
+        }
+        this.cancelType();
+        this.loadTypes();
+      },
       err => { this.error = (err && err.error && err.error.message) || 'Failed to save aircraft type.'; }
     );
   }

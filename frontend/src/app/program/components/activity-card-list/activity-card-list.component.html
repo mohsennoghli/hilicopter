@@ -11,7 +11,7 @@
   <label>Aircraft Type
     <select [(ngModel)]="typeFilter" name="typeFilter" (ngModelChange)="page = 1">
       <option value="">All Types</option>
-      <option *ngFor="let t of types" [value]="t">{{ t }}</option>
+      <option *ngFor="let t of types" [value]="t.name">{{ typeLabel(t) }}</option>
     </select>
   </label>
   <button type="button" (click)="startCreate()"><app-icon name="plus"></app-icon>New Activity Card</button>
@@ -58,7 +58,7 @@
     <label>Est. Man-Hours <input type="number" step="0.5" [(ngModel)]="form.estManHours" name="estManHours"></label>
     <label>Aircraft Type *
       <select [(ngModel)]="form.aircraftType" name="aircraftType" required>
-        <option *ngFor="let t of types" [value]="t">{{ t }}</option>
+        <option *ngFor="let t of types" [value]="t.name">{{ typeLabel(t) }}</option>
       </select>
     </label>
     <label>Source *

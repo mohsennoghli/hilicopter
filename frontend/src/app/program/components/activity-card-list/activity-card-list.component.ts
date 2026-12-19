@@ -2,6 +2,9 @@ import { Component, OnInit } from '@angular/core';
 
 import { ActivityCard } from '../../model/program.model';
 import { ProgramService } from '../../service/program.service';
+import { ComponentService } from '../../../component/service/component.service';
+import { AircraftTypeOption, aircraftTypeLabel, aircraftTypeOptions,
+  fallbackAircraftTypeOptions } from '../../../shared/aircraft-type-options';
 
 @Component({
   selector: 'app-activity-card-list',
@@ -23,17 +26,35 @@ export class ActivityCardListComponent implements OnInit {
   form: Partial<ActivityCard> = this.emptyForm();
 
   sources = ['AMP', 'OEM_MANUAL', 'AD', 'SB', 'OPERATOR'];
-  types = ['Bell 214A', 'AH-1J', 'CH-47C', 'AB-206', 'Bell 212', 'AB-205',
-    'Mi-17', 'Mi-171', 'Shahed 285', 'Shahed 278', 'SH-3D', 'RH-53D', 'Mi-24', 'Mi-28NE'];
+  /**
+   * Aircraft types of the central registry (name + Modreska code)
+   * for the type filter and the card form; the built-in 14 fleet
+   * types are the fallback until the registry loads.
+   */
+  types: AircraftTypeOption[] = fallbackAircraftTypeOptions();
+  typeLabel(option: AircraftTypeOption): string { return aircraftTypeLabel(option); }
   typeFilter = '';
   get filteredCards(): ActivityCard[] {
     return this.typeFilter ? this.cards.filter(c => c.aircraftType === this.typeFilter) : this.cards;
   }
 
-  constructor(private programService: ProgramService) { }
+  constructor(private programService: ProgramService,
+              private componentService: ComponentService) { }
 
   ngOnInit(): void {
     this.load();
+    this.componentService.getAircraftTypes().subscribe(
+      types => {
+        if (types && types.length > 0) {
+          this.types = aircraftTypeOptions(types);
+          if (this.editingId == null
+              && !this.types.some(t => t.name === this.form.aircraftType)) {
+            this.form.aircraftType = this.types[0].name;
+          }
+        }
+      },
+      () => { /* Registry unavailable: the fallback list stays. */ }
+    );
   }
 
   load(): void {
@@ -54,7 +75,7 @@ export class ActivityCardListComponent implements OnInit {
   onPageSizeChange(size: number): void { this.pageSize = size; this.page = 1; }
 
   emptyForm(): Partial<ActivityCard> {
-    return { taskNumber: '', ataChapter: '', title: '', description: '', reference: '', estManHours: null, source: 'AMP', aircraftType: 'Bell 214A' };
+    return { taskNumber: '', ataChapter: '', title: '', description: '', reference: '', estManHours: null, source: 'AMP', aircraftType: this.types[0].name };
   }
 
   startCreate(): void {

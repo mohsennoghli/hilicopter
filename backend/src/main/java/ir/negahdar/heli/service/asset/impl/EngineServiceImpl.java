@@ -4,10 +4,10 @@ import ir.negahdar.heli.exception.common.ResourceNotFoundException;
 import ir.negahdar.heli.model.asset.Asset;
 import ir.negahdar.heli.model.asset.Engine;
 import ir.negahdar.heli.model.asset.EngineDto;
-import ir.negahdar.heli.model.asset.TwinEngineTypes;
 import ir.negahdar.heli.repository.asset.AssetRepository;
 import ir.negahdar.heli.repository.asset.EngineRepository;
 import ir.negahdar.heli.service.asset.EngineService;
+import ir.negahdar.heli.service.reference.AircraftTypeService;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,11 +20,16 @@ public class EngineServiceImpl implements EngineService {
 
     private final EngineRepository engineRepository;
     private final AssetRepository assetRepository;
+    // Twin-engine comes from the engine count of the type in the
+    // central registry (built-in fleet list only as fallback).
+    private final AircraftTypeService aircraftTypeService;
 
     public EngineServiceImpl(EngineRepository engineRepository,
-                             AssetRepository assetRepository) {
+                             AssetRepository assetRepository,
+                             AircraftTypeService aircraftTypeService) {
         this.engineRepository = engineRepository;
         this.assetRepository = assetRepository;
+        this.aircraftTypeService = aircraftTypeService;
     }
 
     @Override
@@ -39,7 +44,7 @@ public class EngineServiceImpl implements EngineService {
     @Transactional
     public void createEnginesForAsset(Asset asset) {
         createEngine(asset, 1);
-        if (TwinEngineTypes.isTwinEngine(asset.getType())) {
+        if (aircraftTypeService.isTwinEngineType(asset.getType())) {
             createEngine(asset, 2);
         }
     }

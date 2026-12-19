@@ -1,10 +1,10 @@
+import { FALLBACK_AIRCRAFT_TYPE_NAMES } from '../shared/aircraft-type-options';
+
 /** Iranian helicopter fleet: the 14 types in service (Army Aviation and Navy).
+ *  Type choices in the forms come from the central aircraft-types
+ *  registry; this list is only the fallback when it cannot be loaded.
  *  Photos are Iranian helicopters from Wikimedia Commons (see README credits). */
-export const IRANIAN_HELICOPTER_TYPES: string[] = [
-  'Bell 214A', 'AH-1J', 'CH-47C', 'AB-206', 'Bell 212', 'AB-205',
-  'Mi-17', 'Mi-171', 'Shahed 285', 'Shahed 278', 'SH-3D', 'RH-53D',
-  'Mi-24', 'Mi-28NE'
-];
+export const IRANIAN_HELICOPTER_TYPES: string[] = FALLBACK_AIRCRAFT_TYPE_NAMES;
 
 /** One photo per helicopter type. Mi-171 reuses the Mi-17 photo, RH-53D the
  *  SH-3D photo and Mi-28NE the Mi-24 photo: no usable Commons photo of an

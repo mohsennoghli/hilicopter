@@ -13,7 +13,9 @@ import { ProgramService } from '../../../program/service/program.service';
 import { ComponentService } from '../../../component/service/component.service';
 import { ReportDetail, ReportDetailRow } from '../../../report/model/report.model';
 import { ReportService } from '../../../report/service/report.service';
-import { IRANIAN_HELICOPTER_TYPES, photoForType } from '../../type-photos';
+import { photoForType } from '../../type-photos';
+import { AircraftTypeOption, aircraftTypeLabel, aircraftTypeOptions,
+  fallbackAircraftTypeOptions } from '../../../shared/aircraft-type-options';
 import { FA_TRANSLATIONS } from '../../../shared/i18n/translations';
 
 @Component({
@@ -39,8 +41,15 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
   filterSerial = '';
   filterRegistration = '';
   filterStatus = '';
-  /** New-asset form values (type/status dropdowns). */
-  assetTypes = IRANIAN_HELICOPTER_TYPES;
+  /**
+   * New-asset type dropdown: the types of the central registry
+   * (name + Modreska code), so a type defined in the «Aircraft
+   * Types & Parts Bank» form can be picked here at once. The
+   * built-in 14 fleet types stay as the fallback until the
+   * registry loads (and if it cannot be loaded).
+   */
+  assetTypes: AircraftTypeOption[] = fallbackAircraftTypeOptions();
+  typeLabel(option: AircraftTypeOption): string { return aircraftTypeLabel(option); }
   assetStatuses = ['AIRWORTHY', 'GROUNDED', 'IN_MAINTENANCE', 'RETIRED'];
   /** True while the new-asset form is open as a modal dialog. */
   assetModalOpen = false;
@@ -366,6 +375,26 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadAll();
+    this.loadAircraftTypes();
+  }
+
+  /** Type dropdown options from the central registry. */
+  private loadAircraftTypes(): void {
+    this.componentService.getAircraftTypes().subscribe(
+      types => {
+        if (types && types.length > 0) {
+          this.assetTypes = aircraftTypeOptions(types);
+          // Keep the new-asset form on a type that exists: after a
+          // rename the old default may no longer be in the registry.
+          if (this.editingAssetId == null
+              && !this.assetTypes.some(t => t.name === this.assetForm.type)) {
+            this.assetForm.type = this.assetTypes[0].name;
+          }
+          this.applyFilter();
+        }
+      },
+      () => { /* Registry unavailable: the fallback list stays. */ }
+    );
   }
 
   ngOnDestroy(): void {
@@ -380,7 +409,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
     // A full type name (e.g. set by clicking a type in the hierarchy)
     // matches exactly, so Mi-17 does not also bring Mi-171; a partial
     // entry typed in the search box still matches as a substring.
-    const exactType = this.assetTypes.some(t => t.toLowerCase() === type);
+    const exactType = this.assetTypes.some(t => t.name.toLowerCase() === type);
     const serial = this.filterSerial.trim().toLowerCase();
     const reg = this.filterRegistration.trim().toLowerCase();
     const status = this.filterStatus;
@@ -435,7 +464,7 @@ export class UnitItemListComponent implements OnInit, OnDestroy {
 
   emptyAssetForm(): Partial<AssetRequest> {
     return {
-      code: '', name: '', type: 'Bell 214A', serialNumber: '', registration: '', location: '',
+      code: '', name: '', type: this.assetTypes[0].name, serialNumber: '', registration: '', location: '',
       status: 'AIRWORTHY', totalHours: 0, totalCycles: 0, nextMaintenanceDue: ''
     };
   }

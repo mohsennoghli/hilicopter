@@ -5,6 +5,9 @@ import { InspectionItem, InspectionTemplate, Reference } from '../../model/progr
 import { UnitItemService } from '../../../unit-item/service/unit-item.service';
 import { ProgramService } from '../../service/program.service';
 import { LanguageService } from '../../../shared/i18n/language.service';
+import { ComponentService } from '../../../component/service/component.service';
+import { AircraftTypeOption, aircraftTypeLabel, aircraftTypeOptions }
+  from '../../../shared/aircraft-type-options';
 
 @Component({
   selector: 'app-inspection-template-list',
@@ -30,6 +33,10 @@ export class InspectionTemplateListComponent implements OnInit {
   modalOpen = false;
   form: Partial<InspectionTemplate> = this.emptyForm();
 
+  /** Types of the central registry (name + Modreska code). */
+  registryTypes: AircraftTypeOption[] = [];
+  typeLabel(option: AircraftTypeOption): string { return aircraftTypeLabel(option); }
+
   /** Template row being applied to an aircraft. */
   applyingTemplate: InspectionTemplate | null = null;
   /** True while the apply-to-aircraft form is open as a modal dialog. */
@@ -37,13 +44,19 @@ export class InspectionTemplateListComponent implements OnInit {
   applyAssetId: number | null = null;
   applyError = '';
 
-  constructor(private language: LanguageService, private unitItemService: UnitItemService, private programService: ProgramService) { }
+  constructor(private language: LanguageService, private unitItemService: UnitItemService,
+              private programService: ProgramService,
+              private componentService: ComponentService) { }
 
   ngOnInit(): void {
     this.load();
     this.programService.getInspectionItems().subscribe(list => this.items = list);
     this.programService.getReferences().subscribe(list => this.references = list);
     this.unitItemService.getUnitItems().subscribe(list => this.assets = list);
+    this.componentService.getAircraftTypes().subscribe(
+      types => { this.registryTypes = aircraftTypeOptions(types); },
+      () => { /* Registry unavailable: fleet types below still work. */ }
+    );
   }
 
   load(): void {
@@ -54,11 +67,20 @@ export class InspectionTemplateListComponent implements OnInit {
     );
   }
 
-  /** Helicopter models that have at least one aircraft in the fleet. */
-  get models(): string[] {
-    const seen = new Set<string>();
-    for (const a of this.assets) { if (a.type) { seen.add(a.type); } }
-    return Array.from(seen).sort();
+  /**
+   * Helicopter models for the filter and the form: every type of the
+   * central registry (so a newly defined type can get templates
+   * before its first helicopter exists), plus any fleet type that is
+   * not in the registry yet.
+   */
+  get models(): AircraftTypeOption[] {
+    const byName = new Map<string, AircraftTypeOption>();
+    for (const t of this.registryTypes) { byName.set(t.name, t); }
+    for (const a of this.assets) {
+      if (a.type && !byName.has(a.type)) { byName.set(a.type, { name: a.type, code: '' }); }
+    }
+    return Array.from(byName.values())
+      .sort((x, y) => x.name.localeCompare(y.name));
   }
 
   /** Current page of the templates grid. */

@@ -79,11 +79,11 @@ multipart('Excel unit-item import','/api/unit-items/import','test.xlsx',buf.getv
 card = call('Create activity card','POST','/api/activity-cards',{
  'taskNumber':f'TASK-{suffix}','ataChapter':'62','title':'API smoke inspection',
  'description':'Created by API smoke test','reference':'TEST-REF','estManHours':2.5,
- 'source':'AMP','createdDate':'2026-12-14'})
+ 'source':'AMP','aircraftType':'Bell 214A','createdDate':'2026-12-14'})
 card_id = card['id'] if card else 1
 call('Update activity card','PUT',f'/api/activity-cards/{card_id}',{
  'taskNumber':f'TASK-{suffix}','ataChapter':'62','title':'API smoke inspection updated',
- 'description':'Updated','reference':'TEST-REF-2','estManHours':3,'source':'AMP','createdDate':'2026-12-14'})
+ 'description':'Updated','reference':'TEST-REF-2','estManHours':3,'source':'AMP','aircraftType':'Bell 214A','createdDate':'2026-12-14'})
 
 program = call('Create program -16','POST','/api/programs',{
  'assetId':asset_id,'activityCardId':card_id,'title':'API smoke program','intervalHours':25,

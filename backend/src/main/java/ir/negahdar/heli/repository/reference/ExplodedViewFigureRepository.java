@@ -13,4 +13,7 @@ public interface ExplodedViewFigureRepository extends JpaRepository<ExplodedView
 
     /** Insertion order is the manual's table-of-contents order. */
     List<ExplodedViewFigure> findAllByOrderByIdAsc();
+
+    /** Rows whose comma-separated applicable-types list may contain the token. */
+    List<ExplodedViewFigure> findByApplicableTypesContaining(String fragment);
 }

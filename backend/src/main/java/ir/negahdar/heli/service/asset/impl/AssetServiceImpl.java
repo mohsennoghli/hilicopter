@@ -25,6 +25,7 @@ import ir.negahdar.heli.repository.asset.HistoricalRecordRepository;
 import ir.negahdar.heli.repository.asset.LogbookEntryRepository;
 import ir.negahdar.heli.service.asset.AssetService;
 import ir.negahdar.heli.service.asset.EngineService;
+import ir.negahdar.heli.service.reference.AircraftTypeService;
 import ir.negahdar.heli.model.program.Inspection;
 import ir.negahdar.heli.model.program.InspectionStatus;
 import ir.negahdar.heli.model.program.Program;
@@ -74,6 +75,9 @@ public class AssetServiceImpl implements AssetService {
     // asset also creates its engines (CC-02): engine 1 always, engine 2
     // for twin-engine types.
     private final EngineService engineService;
+    // The type of a new helicopter is picked from the central aircraft
+    // types registry; a type that is not defined there is rejected.
+    private final AircraftTypeService aircraftTypeService;
     private final ProgramRepository programRepository;
     private final InspectionRepository inspectionRepository;
     // One transaction per imported row (PROPAGATION_REQUIRES_NEW): a failed
@@ -88,6 +92,7 @@ public class AssetServiceImpl implements AssetService {
                              DefectRepository defectRepository,
                              AssemblyRepository assemblyRepository,
                              EngineService engineService,
+                             AircraftTypeService aircraftTypeService,
                              ProgramRepository programRepository,
                              InspectionRepository inspectionRepository,
                              PlatformTransactionManager transactionManager) {
@@ -97,6 +102,7 @@ public class AssetServiceImpl implements AssetService {
         this.defectRepository = defectRepository;
         this.assemblyRepository = assemblyRepository;
         this.engineService = engineService;
+        this.aircraftTypeService = aircraftTypeService;
         this.programRepository = programRepository;
         this.inspectionRepository = inspectionRepository;
         this.rowTransaction = new TransactionTemplate(transactionManager);
@@ -113,10 +119,14 @@ public class AssetServiceImpl implements AssetService {
         if (assetRepository.findBySerialNumber(request.serialNumber()).isPresent()) {
             throw new InvalidStateException("Serial number already exists: " + request.serialNumber());
         }
+        // Central registry: the type must be defined once in the
+        // aircraft types form (with its Modreska code); a helicopter
+        // cannot be registered under a type that does not exist there.
+        String typeName = aircraftTypeService.requireRegisteredTypeName(request.type());
         Asset asset = new Asset();
         asset.setCode(request.code());
         asset.setName(request.name());
-        asset.setType(request.type());
+        asset.setType(typeName);
         asset.setSerialNumber(request.serialNumber());
         asset.setRegistration(request.registration());
         asset.setLocation(request.location());

@@ -32,8 +32,8 @@ import ir.negahdar.heli.repository.reference.ReferenceRepository;
 import ir.negahdar.heli.service.program.ProgramService;
 import ir.negahdar.heli.model.asset.Asset;
 import ir.negahdar.heli.model.asset.Engine;
-import ir.negahdar.heli.model.asset.TwinEngineTypes;
 import ir.negahdar.heli.service.asset.AssetService;
+import ir.negahdar.heli.service.reference.AircraftTypeService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -53,6 +53,9 @@ public class ProgramServiceImpl implements ProgramService {
     private final ReferenceRepository referenceRepository;
     private final ModificationRepository modificationRepository;
     private final AssetService assetService;
+    // Activity cards belong to a type from the central registry, and
+    // the twin-engine rule reads the registry engine count.
+    private final AircraftTypeService aircraftTypeService;
 
     public ProgramServiceImpl(ProgramRepository programRepository,
                               ActivityCardRepository activityCardRepository,
@@ -60,7 +63,8 @@ public class ProgramServiceImpl implements ProgramService {
                               InspectionItemRepository inspectionItemRepository,
                               ReferenceRepository referenceRepository,
                               ModificationRepository modificationRepository,
-                              AssetService assetService) {
+                              AssetService assetService,
+                              AircraftTypeService aircraftTypeService) {
         this.programRepository = programRepository;
         this.activityCardRepository = activityCardRepository;
         this.inspectionRepository = inspectionRepository;
@@ -68,6 +72,7 @@ public class ProgramServiceImpl implements ProgramService {
         this.referenceRepository = referenceRepository;
         this.modificationRepository = modificationRepository;
         this.assetService = assetService;
+        this.aircraftTypeService = aircraftTypeService;
     }
 
     @Override
@@ -165,7 +170,10 @@ public class ProgramServiceImpl implements ProgramService {
         card.setReference(request.reference());
         card.setEstManHours(request.estManHours());
         card.setSource(request.source());
-        card.setAircraftType(request.aircraftType());
+        // Central registry: a card belongs to a type defined in the
+        // aircraft types form; an undefined type is rejected.
+        card.setAircraftType(
+                aircraftTypeService.requireRegisteredTypeName(request.aircraftType()));
     }
 
     @Override
@@ -299,7 +307,7 @@ public class ProgramServiceImpl implements ProgramService {
      * aircraft the serial stays optional free text.
      */
     private String requireEngineSerialForTwin(Asset asset, String engineSerial) {
-        if (asset != null && TwinEngineTypes.isTwinEngine(asset.getType())
+        if (asset != null && aircraftTypeService.isTwinEngineType(asset.getType())
                 && engineSerial == null) {
             throw new InvalidStateException(
                     "Engine serial is required for a twin-engine aircraft — pick Engine 1 or Engine 2.");

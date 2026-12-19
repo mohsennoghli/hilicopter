@@ -213,7 +213,7 @@
         </label>
         <label *ngIf="editingAssetId == null">Type *
           <select [(ngModel)]="assetForm.type" name="assetType" required>
-            <option *ngFor="let t of assetTypes" [value]="t">{{ t }}</option>
+            <option *ngFor="let t of assetTypes" [value]="t.name">{{ typeLabel(t) }}</option>
           </select>
         </label>
         <label>Serial Number *

@@ -12,4 +12,7 @@ public interface StandardFailureRepository extends JpaRepository<StandardFailure
     Optional<StandardFailure> findByCode(String code);
 
     List<StandardFailure> findAllByOrderByCodeAsc();
+
+    /** Rows whose comma-separated applicable-types list may contain the token. */
+    List<StandardFailure> findByApplicableTypesContaining(String fragment);
 }

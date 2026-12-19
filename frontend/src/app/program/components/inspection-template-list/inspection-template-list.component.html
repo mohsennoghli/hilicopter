@@ -10,7 +10,7 @@
   <label>Model
     <select [(ngModel)]="modelFilter" name="modelFilter" (ngModelChange)="onModelFilterChange()">
       <option value="">— All models —</option>
-      <option *ngFor="let m of models" [value]="m">{{ m }}</option>
+      <option *ngFor="let m of models" [value]="m.name">{{ typeLabel(m) }}</option>
     </select>
   </label>
   <button type="button" (click)="startCreate()"><app-icon name="plus"></app-icon>New Inspection Template</button>
@@ -55,7 +55,7 @@
         <label>Helicopter Model *
           <select [(ngModel)]="form.helicopterModel" name="helicopterModel" required>
             <option [ngValue]="null">— Select —</option>
-            <option *ngFor="let m of models" [value]="m">{{ m }}</option>
+            <option *ngFor="let m of models" [value]="m.name">{{ typeLabel(m) }}</option>
           </select>
         </label>
         <label>Inspection Item *

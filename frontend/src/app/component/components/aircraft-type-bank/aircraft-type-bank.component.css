@@ -1,0 +1,2 @@
+/* Edit/Delete stay side by side in the table action column. */
+.row-actions { flex-wrap: nowrap !important; }
